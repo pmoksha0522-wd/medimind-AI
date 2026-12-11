@@ -1,0 +1,758 @@
+/* ===================================================================
+   MediMind AI Health Assistant - Full Page Chatbot Styles
+   Professional Healthcare UI with Brand Colors and Modern Design
+   =================================================================== */
+
+:root {
+  --aha-primary: #159d81;
+  --aha-primary-dark: #087d68;
+  --aha-primary-light: #e4f7f1;
+  --aha-teal: #14b8a6;
+  --aha-cyan: #67e8f9;
+  --aha-bg: #f5f8f8;
+  --aha-surface: #ffffff;
+  --aha-surface-alt: #f0f7f4;
+  --aha-text: #20332f;
+  --aha-muted: #84938f;
+  --aha-border: #e9efed;
+  --aha-error: #ef4444;
+  --aha-warning: #f59e0b;
+  --aha-success: #10b981;
+  --aha-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.06);
+  --aha-shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.1);
+  --aha-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ===================================================================
+   Full Page Layout
+   =================================================================== */
+.ai-health-assistant {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100%;
+  background: var(--aha-bg);
+  color: var(--aha-text);
+  font-family: 'DM Sans', sans-serif;
+  overflow: hidden;
+}
+
+/* ===================================================================
+   Header Section
+   =================================================================== */
+.aha-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 32px;
+  background: var(--aha-surface);
+  border-bottom: 1px solid var(--aha-border);
+  box-shadow: var(--aha-shadow);
+  flex-shrink: 0;
+}
+
+.aha-logo-section {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.aha-logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--aha-primary-light) 0%, #d4f1e8 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--aha-primary);
+  flex-shrink: 0;
+}
+
+.aha-logo-section h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--aha-text);
+  letter-spacing: -0.5px;
+}
+
+.aha-logo-section p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--aha-muted);
+  font-weight: 500;
+}
+
+.aha-new-chat-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  background: var(--aha-primary);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--aha-transition);
+  box-shadow: var(--aha-shadow);
+}
+
+.aha-new-chat-btn:hover {
+  background: var(--aha-primary-dark);
+  box-shadow: var(--aha-shadow-lg);
+  transform: translateY(-1px);
+}
+
+.aha-new-chat-btn:active {
+  transform: translateY(0);
+}
+
+/* ===================================================================
+   Main Container
+   =================================================================== */
+.aha-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ===================================================================
+   Messages Area
+   =================================================================== */
+.aha-messages-area {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 32px;
+  background: var(--aha-bg);
+}
+
+/* Welcome Screen */
+.aha-welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin: auto;
+  max-width: 600px;
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.aha-welcome-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--aha-primary-light) 0%, #d4f1e8 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--aha-primary);
+  margin-bottom: 8px;
+}
+
+.aha-welcome h2 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--aha-text);
+  letter-spacing: -0.5px;
+}
+
+.aha-welcome-subtitle {
+  margin: 0;
+  font-size: 15px;
+  color: var(--aha-muted);
+  line-height: 1.6;
+  max-width: 450px;
+}
+
+/* Medical Disclaimer */
+.aha-disclaimer {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 16px;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: 10px;
+  margin: 12px 0;
+  color: #991b1b;
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: left;
+  width: 100%;
+}
+
+.aha-disclaimer svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.aha-disclaimer strong {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.aha-disclaimer p {
+  margin: 0;
+}
+
+/* Disclaimer Acceptance */
+.aha-disclaimer-action {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  width: 100%;
+  margin: 8px 0 20px;
+}
+
+.aha-disclaimer-action input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: var(--aha-primary);
+}
+
+.aha-disclaimer-action label {
+  cursor: pointer;
+  color: var(--aha-text);
+  font-weight: 500;
+  flex: 1;
+}
+
+/* Suggested Questions */
+.aha-suggested {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.aha-suggested-label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--aha-text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.aha-suggested-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.aha-suggested-btn {
+  padding: 12px 14px;
+  background: var(--aha-surface);
+  border: 1.5px solid var(--aha-border);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--aha-text);
+  cursor: pointer;
+  transition: var(--aha-transition);
+  line-height: 1.5;
+  text-align: left;
+}
+
+.aha-suggested-btn:hover:not(:disabled) {
+  border-color: var(--aha-primary);
+  background: var(--aha-primary-light);
+  transform: translateY(-2px);
+  box-shadow: var(--aha-shadow);
+}
+
+.aha-suggested-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Messages Container */
+.aha-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 8px 0;
+}
+
+/* Individual Messages */
+.aha-message {
+  display: flex;
+  gap: 12px;
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.aha-message-user {
+  justify-content: flex-end;
+}
+
+.aha-message-assistant {
+  justify-content: flex-start;
+}
+
+.aha-message-avatar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
+  height: fit-content;
+}
+
+.aha-avatar-user,
+.aha-avatar-ai {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.aha-avatar-user {
+  background: linear-gradient(135deg, var(--aha-primary-light) 0%, #d4f1e8 100%);
+  color: var(--aha-primary);
+}
+
+.aha-avatar-ai {
+  background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+  color: #6b7280;
+}
+
+.aha-message-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 60%;
+  align-items: flex-start;
+}
+
+.aha-message-user .aha-message-content {
+  align-items: flex-end;
+}
+
+.aha-message-bubble {
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.6;
+  word-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+.aha-message-user .aha-message-bubble {
+  background: var(--aha-primary);
+  color: white;
+  border-radius: 18px 18px 4px 18px;
+}
+
+.aha-message-assistant .aha-message-bubble {
+  background: var(--aha-surface);
+  color: var(--aha-text);
+  border: 1px solid var(--aha-border);
+  border-radius: 18px 18px 18px 4px;
+  box-shadow: var(--aha-shadow);
+}
+
+/* Typing Animation */
+.aha-typing {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 16px;
+}
+
+.aha-typing span {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--aha-muted);
+  animation: typing 1.4s infinite;
+}
+
+.aha-typing span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.aha-typing span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes typing {
+  0%, 60%, 100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-8px);
+  }
+}
+
+/* Emergency Badge */
+.aha-emergency-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #991b1b;
+  margin-top: 4px;
+}
+
+/* Error & Emergency Banner */
+.aha-error {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: 8px;
+  color: #991b1b;
+  font-size: 13px;
+  font-weight: 500;
+  margin-top: 12px;
+}
+
+.aha-error.aha-emergency {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #7f1d1d;
+  font-weight: 600;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+/* ===================================================================
+   Input Area
+   =================================================================== */
+.aha-input-area {
+  padding: 20px 32px;
+  background: var(--aha-surface);
+  border-top: 1px solid var(--aha-border);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.aha-input-notice {
+  font-size: 12px;
+  color: var(--aha-muted);
+  padding: 8px 12px;
+  background: var(--aha-surface-alt);
+  border-radius: 6px;
+  text-align: center;
+}
+
+.aha-input-wrapper {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.aha-input {
+  flex: 1;
+  padding: 12px 16px;
+  border: 1.5px solid var(--aha-border);
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--aha-text);
+  background: var(--aha-surface);
+  transition: var(--aha-transition);
+  resize: none;
+  max-height: 120px;
+  min-height: 44px;
+}
+
+.aha-input:focus {
+  outline: none;
+  border-color: var(--aha-primary);
+  box-shadow: 0 0 0 3px rgba(21, 157, 129, 0.08);
+}
+
+.aha-input:disabled {
+  background: var(--aha-surface-alt);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.aha-send-btn {
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 10px;
+  background: var(--aha-primary);
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--aha-transition);
+  flex-shrink: 0;
+}
+
+.aha-send-btn:hover:not(:disabled) {
+  background: var(--aha-primary-dark);
+  box-shadow: var(--aha-shadow);
+  transform: translateY(-2px);
+}
+
+.aha-send-btn:disabled {
+  background: var(--aha-muted);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.aha-send-btn .spinner {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.aha-input-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--aha-muted);
+  text-align: center;
+}
+
+/* ===================================================================
+   Footer Section
+   =================================================================== */
+.aha-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 32px;
+  background: linear-gradient(to right, var(--aha-primary-light), #e8f7f3);
+  border-top: 1px solid var(--aha-border);
+  flex-shrink: 0;
+}
+
+.aha-continue-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 28px;
+  background: var(--aha-primary);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--aha-transition);
+  box-shadow: var(--aha-shadow);
+  letter-spacing: -0.3px;
+}
+
+.aha-continue-btn:hover {
+  background: var(--aha-primary-dark);
+  box-shadow: var(--aha-shadow-lg);
+  transform: translateY(-2px);
+}
+
+.aha-continue-btn:active {
+  transform: translateY(0);
+}
+
+.aha-footer-text {
+  margin: 0;
+  font-size: 12px;
+  color: var(--aha-muted);
+}
+
+/* ===================================================================
+   Scrollbar Styling
+   =================================================================== */
+.aha-messages-area::-webkit-scrollbar {
+  width: 8px;
+}
+
+.aha-messages-area::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.aha-messages-area::-webkit-scrollbar-thumb {
+  background: var(--aha-border);
+  border-radius: 4px;
+}
+
+.aha-messages-area::-webkit-scrollbar-thumb:hover {
+  background: var(--aha-muted);
+}
+
+/* ===================================================================
+   Responsive Design
+   =================================================================== */
+@media (max-width: 768px) {
+  .aha-header {
+    padding: 16px 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .aha-logo-section h1 {
+    font-size: 18px;
+  }
+
+  .aha-container {
+    padding: 0;
+  }
+
+  .aha-messages-area {
+    padding: 16px 20px;
+  }
+
+  .aha-message-content {
+    max-width: 80%;
+  }
+
+  .aha-input-area {
+    padding: 16px 20px;
+  }
+
+  .aha-footer {
+    padding: 16px 20px;
+  }
+
+  .aha-welcome {
+    padding: 20px 16px;
+  }
+
+  .aha-suggested-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .aha-logo-section {
+    gap: 12px;
+  }
+
+  .aha-logo {
+    width: 40px;
+    height: 40px;
+  }
+
+  .aha-logo-section h1 {
+    font-size: 16px;
+  }
+
+  .aha-logo-section p {
+    font-size: 11px;
+  }
+
+  .aha-new-chat-btn {
+    padding: 8px 14px;
+    font-size: 12px;
+  }
+
+  .aha-message-content {
+    max-width: 90%;
+  }
+
+  .aha-message-bubble {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+
+  .aha-welcome h2 {
+    font-size: 22px;
+  }
+
+  .aha-welcome-subtitle {
+    font-size: 13px;
+  }
+
+  .aha-input {
+    min-height: 40px;
+    padding: 10px 14px;
+  }
+
+  .aha-send-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .aha-continue-btn {
+    width: 100%;
+    padding: 12px 20px;
+  }
+
+  .aha-disclaimer {
+    font-size: 12px;
+  }
+}
+
+/* ===================================================================
+   Print Styles
+   =================================================================== */
+@media print {
+  .aha-header,
+  .aha-input-area,
+  .aha-footer,
+  .aha-new-chat-btn {
+    display: none;
+  }
+
+  .ai-health-assistant {
+    height: auto;
+  }
+
+  .aha-container {
+    overflow: visible;
+  }
+
+  .aha-messages-area {
+    overflow: visible;
+  }
+}

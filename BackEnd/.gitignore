@@ -1,0 +1,45 @@
+# Environment Variables
+.env
+.env.local
+.env.*.local
+
+# Node Modules
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# IDE and Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Logs
+logs/
+*.log
+
+# Temporary Files
+*.tmp
+.cache/
+temp/
+
+# OS Specific
+.DS_Store
+Thumbs.db
+
+# Sensitive Data
+uploads/
+private/
+secrets/
+credentials/
+patient_data/
+medical_reports/
+
