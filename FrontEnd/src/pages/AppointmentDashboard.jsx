@@ -6,6 +6,9 @@ import {
   CheckCircle,
   Clock,
   AlertCircle,
+  Home,
+  MapPin,
+  Phone,
   X,
   Eye,
   Send,
@@ -16,6 +19,29 @@ import {
 import "../styles/appointment-dashboard.css";
 
 const API_URL = "http://localhost:5000/api/appointments";
+
+const CONSULTATION_TYPE_LABELS = {
+  video: "Video Call Consultation",
+  phone: "Phone Call Consultation",
+  "home-visit": "Home Visit Consultation",
+  clinic: "Clinic Consultation",
+  "in-person": "In-Person Consultation",
+};
+
+const formatConsultationType = (type) => {
+  const key = String(type || "").toLowerCase();
+  return CONSULTATION_TYPE_LABELS[key] || type || "Consultation";
+};
+
+const isVideoType = (type) => String(type || "").toLowerCase() === "video";
+
+const renderConsultationIcon = (type) => {
+  const key = String(type || "").toLowerCase();
+  if (key === "video") return <Video size={16} />;
+  if (key === "phone") return <Phone size={16} />;
+  if (key === "home-visit") return <Home size={16} />;
+  return <MapPin size={16} />;
+};
 
 export default function AppointmentDashboard() {
   const { user } = useAuth();
@@ -77,25 +103,6 @@ export default function AppointmentDashboard() {
     } catch (error) {
       console.error("Error sending reminder:", error);
       alert("Failed to send reminder");
-    }
-  };
-
-  const handleGenerateVideoLink = async (appointmentId) => {
-    try {
-      const token = localStorage.getItem("token");
-      const response = await axios.post(
-        `${API_URL}/${appointmentId}/video-link`,
-        { provider: "google-meet" },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-
-      if (response.data.success) {
-        alert("Video link generated: " + response.data.videoLink);
-        window.open(response.data.videoLink, "_blank");
-      }
-    } catch (error) {
-      console.error("Error generating video link:", error);
-      alert("Failed to generate video link");
     }
   };
 
@@ -288,6 +295,15 @@ export default function AppointmentDashboard() {
                       {appointment.consultationService}
                     </span>
                   </div>
+                  <div className="mm-apt-detail-item">
+                    {renderConsultationIcon(appointment.consultationType)}
+                    <span className="mm-apt-service">
+                      {formatConsultationType(appointment.consultationType)}
+                    </span>
+                    {isVideoType(appointment.consultationType) && (
+                      <span className="mm-apt-video-badge">Video Call</span>
+                    )}
+                  </div>
                 </div>
 
                 <div className="mm-apt-card-actions">
@@ -307,15 +323,6 @@ export default function AppointmentDashboard() {
                         <Send size={14} />
                         Send Reminder
                       </button>
-                      {appointment.consultationType === "phone" && (
-                        <button
-                          className="mm-apt-action-btn mm-apt-action-video"
-                          onClick={() => handleGenerateVideoLink(appointment._id)}
-                        >
-                          <Video size={14} />
-                          Join Video
-                        </button>
-                      )}
                     </>
                   )}
                   {!["completed", "cancelled", "rejected"].includes(appointment.status) && (
@@ -391,19 +398,78 @@ export default function AppointmentDashboard() {
                   <div>
                     <p className="mm-apt-modal-label">Type</p>
                     <p className="mm-apt-modal-value">
-                      {selectedAppointment.consultationType.toUpperCase()}
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                        {selectedAppointment.consultationType &&
+                          renderConsultationIcon(selectedAppointment.consultationType)}
+                        {formatConsultationType(selectedAppointment.consultationType)}
+                      </span>
+                      {isVideoType(selectedAppointment.consultationType) && (
+                        <span className="mm-apt-video-badge">Video Call</span>
+                      )}
                     </p>
                   </div>
                   <div>
                     <p className="mm-apt-modal-label">Status</p>
                     <p className="mm-apt-modal-value">
-                      {selectedAppointment.status.toUpperCase()}
+                      {String(selectedAppointment.status || "").toUpperCase()}
                     </p>
                   </div>
                 </div>
+                {isVideoType(selectedAppointment.consultationType) && (
+                  <div className="mm-apt-video-notice">
+                    <Video size={16} />
+                    <span>
+                      Video Call Consultation appointment. Secure joining details
+                      will be shared once available; no video link is generated
+                      here.
+                    </span>
+                  </div>
+                )}
               </div>
 
-              {selectedAppointment.followUpNotes.length > 0 && (
+              <div className="mm-apt-modal-section">
+                <h3>Patient Details</h3>
+                <div className="mm-apt-modal-grid">
+                  <div>
+                    <p className="mm-apt-modal-label">Booked For</p>
+                    <p className="mm-apt-modal-value">
+                      {selectedAppointment.bookingFor === "someone-else"
+                        ? "Someone Else"
+                        : "Myself"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="mm-apt-modal-label">Patient Name</p>
+                    <p className="mm-apt-modal-value">
+                      {selectedAppointment.patientDetails?.name ||
+                        selectedAppointment.patient?.name ||
+                        "—"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="mm-apt-modal-label">Age</p>
+                    <p className="mm-apt-modal-value">
+                      {selectedAppointment.patientDetails?.age ?? "—"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="mm-apt-modal-label">Mobile</p>
+                    <p className="mm-apt-modal-value">
+                      {selectedAppointment.patientDetails?.phone || "—"}
+                    </p>
+                  </div>
+                  {selectedAppointment.bookingFor === "someone-else" && (
+                    <div>
+                      <p className="mm-apt-modal-label">Relationship</p>
+                      <p className="mm-apt-modal-value">
+                        {selectedAppointment.patientDetails?.relationship || "—"}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {selectedAppointment.followUpNotes?.length > 0 && (
                 <div className="mm-apt-modal-section">
                   <h3>Doctor Notes</h3>
                   {selectedAppointment.followUpNotes.map((note, idx) => (

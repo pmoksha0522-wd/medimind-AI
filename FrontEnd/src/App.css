@@ -1,3 +1,43 @@
+.app-layout-with-nav {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: #f8fafb;
+}
+
+.page-content-with-nav {
+  flex: 1;
+  max-width: 1600px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 30px 20px;
+  animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 768px) {
+  .page-content-with-nav {
+    padding: 20px 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-content-with-nav {
+    padding: 15px 10px;
+  }
+}
+
+/* Keep old styles for compatibility */
 .counter {
   font-size: 16px;
   padding: 5px 10px;

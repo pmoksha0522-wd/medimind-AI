@@ -13,6 +13,7 @@ import {
   RefreshCw,
   CheckCheck,
 } from "lucide-react";
+import DatePicker, { getTodayString } from "../components/DatePicker";
 import "../styles/doctor-dashboard.css";
 
 const API_URL = "http://localhost:5000/api/appointments";
@@ -441,12 +442,19 @@ export default function DoctorAppointmentDashboard() {
 
                 <div className="mm-doc-followup-inputs">
                   <div>
-                    <label className="mm-doc-modal-label">Schedule Follow-up?</label>
-                    <input
-                      type="date"
-                      className="mm-doc-input"
+                    <label
+                      className="mm-doc-modal-label"
+                      htmlFor="doc-followup-date"
+                    >
+                      Schedule Follow-up?
+                    </label>
+                    <DatePicker
+                      id="doc-followup-date"
                       value={followUpDate}
-                      onChange={(e) => setFollowUpDate(e.target.value)}
+                      onChange={setFollowUpDate}
+                      min={getTodayString()}
+                      placeholder="DD/MM/YYYY"
+                      ariaLabel="Follow-up date"
                     />
                   </div>
                   <div>

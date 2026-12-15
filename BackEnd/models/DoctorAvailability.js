@@ -28,7 +28,7 @@ const doctorAvailabilitySchema = new mongoose.Schema(
     ],
     consultationType: {
       type: String,
-      enum: ["phone", "clinic", "home-visit"],
+      enum: ["phone", "clinic", "home-visit", "video", "in-person"],
       required: true
     },
     isAvailable: {

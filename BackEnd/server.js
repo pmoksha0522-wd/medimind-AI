@@ -18,6 +18,8 @@ import reportRoutes from "./routes/reportRoutes.js";
 import reminderRoutes from "./routes/reminderRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
 import chatbotRoutes from "./routes/chatbotRoutes.js";
+import adminRoutes from "./routes/adminRoutes.js";
+import healthAnalysisRoutes from "./routes/healthAnalysisRoutes.js";
 
 dotenv.config();
 
@@ -34,6 +36,14 @@ app.use(cors({
 
 app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ limit: "50mb", extended: true }));
+
+// Medical reports must be accessed only through the authenticated report API.
+app.use("/uploads/medical-reports", (req, res) => {
+  res.status(404).json({
+    success: false,
+    message: "Report files must be accessed through the secure reports endpoint."
+  });
+});
 
 // Serve uploads directory
 app.use("/uploads", express.static(uploadsDir));
@@ -62,8 +72,10 @@ app.use("/api/symptoms", symptomRoutes);
 app.use("/api/predictions", predictionRoutes);
 app.use("/api/reports", reportRoutes);
 app.use("/api/reminders", reminderRoutes);
+app.use("/api/health-analysis", healthAnalysisRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/chatbot", chatbotRoutes);
+app.use("/api/admin", adminRoutes);
 
 const PORT = process.env.PORT || 5000;
 

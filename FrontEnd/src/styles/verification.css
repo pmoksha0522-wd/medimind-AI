@@ -1,0 +1,324 @@
+/* =====================================================
+   VERIFICATION PAGE STYLES
+   ===================================================== */
+
+.mm-verification-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* ===== Verification Icon ===== */
+.mm-verification-icon-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.mm-verification-icon {
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(20, 184, 166, 0.2), rgba(103, 232, 249, 0.1));
+  border: 2px solid rgba(20, 184, 166, 0.4);
+  color: #14b8a6;
+  animation: verificationPulse 2s ease-in-out infinite;
+}
+
+@keyframes verificationPulse {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* ===== Verification Header ===== */
+.mm-verification-header {
+  margin-bottom: 24px;
+}
+
+.mm-verification-header h1 {
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+
+.mm-verification-header p {
+  font-size: 13px;
+  color: var(--auth-muted);
+  line-height: 1.6;
+}
+
+/* ===== Verification Form ===== */
+.mm-verification-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 24px 0;
+}
+
+/* ===== Static Code Display ===== */
+.mm-verification-code-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px;
+  background: linear-gradient(135deg, rgba(20, 184, 166, 0.08), rgba(103, 232, 249, 0.05));
+  border: 2px solid rgba(20, 184, 166, 0.2);
+  border-radius: 12px;
+  margin-bottom: 24px;
+}
+
+.mm-verification-code-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--auth-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 0;
+}
+
+.mm-verification-static-code {
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: 8px;
+  color: #14b8a6;
+  font-family: "Monaco", "Courier New", monospace;
+  font-kerning: none;
+  text-align: center;
+  padding: 12px;
+  background: rgba(20, 184, 166, 0.1);
+  border-radius: 8px;
+  user-select: all;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.mm-verification-static-code:hover {
+  background: rgba(20, 184, 166, 0.15);
+  box-shadow: 0 0 12px rgba(20, 184, 166, 0.2);
+}
+
+.mm-verification-code-hint {
+  font-size: 11px;
+  color: var(--auth-muted);
+  margin: 0;
+  font-style: italic;
+}
+
+/* ===== Input Section ===== */
+.mm-verification-input-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.mm-verification-input-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--auth-text);
+  text-align: left;
+  margin: 0;
+}
+
+/* ===== Code Boxes Container ===== */
+.mm-verification-code-boxes {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+}
+
+/* ===== Individual Digit Box ===== */
+.mm-verification-digit-box {
+  width: 60px;
+  height: 60px;
+  font-size: 24px;
+  font-weight: 700;
+  text-align: center;
+  border: 2px solid rgba(20, 184, 166, 0.3);
+  border-radius: 10px;
+  background: rgba(20, 184, 166, 0.05);
+  color: #14b8a6;
+  font-family: "Monaco", "Courier New", monospace;
+  font-kerning: none;
+  transition: all 0.2s ease;
+  outline: none;
+  cursor: text;
+}
+
+.mm-verification-digit-box:hover:not(:disabled) {
+  border-color: rgba(20, 184, 166, 0.5);
+  background: rgba(20, 184, 166, 0.08);
+}
+
+.mm-verification-digit-box:focus {
+  border-color: #14b8a6;
+  background: rgba(20, 184, 166, 0.12);
+  box-shadow: 0 0 12px rgba(20, 184, 166, 0.3);
+}
+
+.mm-verification-digit-box:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  border-color: rgba(20, 184, 166, 0.15);
+}
+
+.mm-verification-digit-box::placeholder {
+  color: rgba(20, 184, 166, 0.4);
+}
+
+/* Remove number input arrows */
+.mm-verification-digit-box::-webkit-outer-spin-button,
+.mm-verification-digit-box::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* ===== Timer ===== */
+.mm-verification-timer,
+.mm-verification-expired,
+.mm-verification-attempts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mm-verification-timer {
+  background: rgba(20, 184, 166, 0.1);
+  color: #14b8a6;
+  border: 1px solid rgba(20, 184, 166, 0.3);
+}
+
+.mm-verification-timer svg {
+  flex-shrink: 0;
+}
+
+.mm-verification-timer strong {
+  color: #14b8a6;
+  font-weight: 700;
+}
+
+.mm-verification-expired {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  justify-content: center;
+}
+
+.mm-verification-attempts {
+  background: rgba(249, 115, 22, 0.1);
+  color: #f97316;
+  border: 1px solid rgba(249, 115, 22, 0.3);
+  justify-content: center;
+}
+
+/* ===== Footer Info ===== */
+.mm-verification-footer-info {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(103, 232, 249, 0.1);
+  text-align: center;
+}
+
+.mm-verification-dev-note {
+  font-size: 11px;
+  color: var(--auth-muted);
+  margin: 0;
+  font-style: italic;
+}
+
+.mm-verification-dev-note strong {
+  color: #a855f7;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* ===== Responsive Design ===== */
+@media (max-width: 480px) {
+  .mm-verification-icon {
+    width: 56px;
+    height: 56px;
+  }
+
+  .mm-verification-icon svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .mm-verification-header h1 {
+    font-size: 20px;
+  }
+
+  .mm-verification-header p {
+    font-size: 12px;
+  }
+
+  .mm-verification-code-display {
+    padding: 16px;
+    gap: 10px;
+  }
+
+  .mm-verification-static-code {
+    font-size: 28px;
+    letter-spacing: 6px;
+    padding: 10px;
+  }
+
+  .mm-verification-code-boxes {
+    gap: 10px;
+  }
+
+  .mm-verification-digit-box {
+    width: 50px;
+    height: 50px;
+    font-size: 20px;
+    border-radius: 8px;
+  }
+
+  .mm-verification-timer,
+  .mm-verification-expired,
+  .mm-verification-attempts {
+    font-size: 11px;
+    padding: 8px 10px;
+  }
+}
+
+@media (max-width: 350px) {
+  .mm-verification-code-display {
+    padding: 12px;
+  }
+
+  .mm-verification-static-code {
+    font-size: 22px;
+    letter-spacing: 4px;
+  }
+
+  .mm-verification-code-boxes {
+    gap: 8px;
+  }
+
+  .mm-verification-digit-box {
+    width: 44px;
+    height: 44px;
+    font-size: 18px;
+  }
+}

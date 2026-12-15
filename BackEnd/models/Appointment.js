@@ -249,6 +249,26 @@
 
 import mongoose from "mongoose";
 
+const APPOINTMENT_REASON_VALUES = [
+  "Fever",
+  "Infection",
+  "Headache",
+  "Body Pain",
+  "Cough and Cold",
+  "Stomach Problems",
+  "Skin Problems",
+  "General Health Checkup",
+  "Follow-up Consultation",
+  "Other",
+  "Fever or infection",
+  "Pain or discomfort",
+  "Respiratory problems",
+  "Heart-related concerns",
+  "Digestive problems",
+  "General health concerns",
+  "Mental wellness"
+];
+
 const appointmentSchema = new mongoose.Schema(
   {
     appointmentId: {
@@ -283,7 +303,7 @@ const appointmentSchema = new mongoose.Schema(
 
     consultationType: {
       type: String,
-      enum: ["phone", "clinic", "home-visit"],
+      enum: ["phone", "clinic", "home-visit", "video", "in-person"],
       required: true,
       default: "phone"
     },
@@ -323,33 +343,27 @@ const appointmentSchema = new mongoose.Schema(
 
     reason: {
       type: String,
-      enum: [
-        "Fever or infection",
-        "Pain or discomfort",
-        "Respiratory problems",
-        "Skin problems",
-        "Heart-related concerns",
-        "Digestive problems",
-        "General health concerns",
-        "Mental wellness",
-        "Other"
-      ],
+      enum: APPOINTMENT_REASON_VALUES,
       required: true
+    },
+
+    reasons: {
+      type: [{ type: String, enum: APPOINTMENT_REASON_VALUES }],
+      default: undefined
     },
 
     symptoms: {
       type: String,
-      required: true
+      default: ""
     },
 
     symptomStartDate: {
-      type: Date,
-      required: true
+      type: Date
     },
 
     symptomDuration: {
       type: String,
-      required: true
+      default: ""
     },
 
     previousDoctorConsultation: {
@@ -381,15 +395,15 @@ const appointmentSchema = new mongoose.Schema(
       },
       state: {
         type: String,
-        required: true
+        default: ""
       },
       city: {
         type: String,
-        required: true
+        default: ""
       },
       areaOrPincode: {
         type: String,
-        required: true
+        default: ""
       },
       fullAddress: {
         type: String,
@@ -510,6 +524,79 @@ const appointmentSchema = new mongoose.Schema(
     termsAccepted: {
       type: Boolean,
       default: false
+    },
+
+    // Medical Questionnaire
+    patientQuestionnaire: {
+      patient: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        default: null
+      },
+      doctor: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        default: null
+      },
+      basicInfo: {
+        fullName: String,
+        age: Number,
+        gender: String,
+        mobileNumber: String,
+        emailAddress: String,
+        appointmentReason: String,
+        appointmentReasons: {
+          type: [{ type: String, enum: APPOINTMENT_REASON_VALUES }],
+          default: undefined
+        }
+      },
+      bookingFor: {
+        type: String,
+        enum: ["myself", "someone-else", "patient"],
+        default: "myself"
+      },
+      recipientDetails: {
+        name: String,
+        age: Number,
+        gender: String,
+        mobileNumber: String,
+        emailAddress: String,
+        relationship: String
+      },
+      reasons: {
+        type: [{ type: String, enum: APPOINTMENT_REASON_VALUES }],
+        default: undefined
+      },
+      symptoms: {
+        type: String,
+        default: ""
+      },
+      consultationType: {
+        type: String,
+        default: ""
+      },
+      medicalQuestions: [
+        {
+          questionNumber: {
+            type: Number,
+            required: true
+          },
+          question: {
+            type: String,
+            required: true
+          },
+          answer: {
+            type: String,
+            enum: ["yes", "no"],
+            required: true
+          }
+        }
+      ],
+      completedAt: Date,
+      isCompleted: {
+        type: Boolean,
+        default: false
+      }
     }
   },
   { timestamps: true }

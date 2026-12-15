@@ -1,66 +1,123 @@
-
 import mongoose from "mongoose";
+
+const doseLogSchema = new mongoose.Schema(
+  {
+    date: {
+      type: String,
+      required: true,
+      match: /^\d{4}-\d{2}-\d{2}$/
+    },
+    time: {
+      type: String,
+      required: true,
+      match: /^([01]\d|2[0-3]):[0-5]\d$/
+    },
+    status: {
+      type: String,
+      enum: ["Pending", "Taken", "Missed", "Skipped"],
+      default: "Pending"
+    },
+    markedAt: {
+      type: Date,
+      default: Date.now
+    }
+  },
+  { _id: false }
+);
 
 const reminderSchema = new mongoose.Schema(
   {
-    user: {
+    recordId: {
+      type: String,
+      unique: true,
+      sparse: true,
+      trim: true
+    },
+
+    patient: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true
     },
 
-    title: {
-      type: String,
-      required: true,
-      trim: true
-    },
-
-    description: {
-      type: String,
-      default: ""
-    },
-
-    reminderType: {
-      type: String,
-      enum: ["medicine", "appointment", "checkup", "other"],
-      default: "medicine"
-    },
-
     medicineName: {
       type: String,
-      default: ""
+      required: true,
+      trim: true,
+      maxlength: 120
     },
 
     dosage: {
       type: String,
-      default: ""
+      required: true,
+      trim: true,
+      maxlength: 100
+    },
+
+    medicineType: {
+      type: String,
+      enum: ["Tablet", "Capsule", "Syrup", "Injection", "Other"],
+      required: true,
+      default: "Tablet"
     },
 
     frequency: {
       type: String,
-      enum: ["once", "daily", "weekly", "monthly"],
-      default: "daily"
+      enum: ["Once Daily", "Twice Daily", "Three Times Daily", "Custom"],
+      required: true,
+      default: "Once Daily"
     },
 
-    scheduledAt: {
-      type: Date,
-      required: true
+    reminderTimes: {
+      type: [String],
+      required: true,
+      validate: {
+        validator: (times) => Array.isArray(times) && times.length > 0,
+        message: "At least one reminder time is required"
+      }
     },
 
-    isActive: {
-      type: Boolean,
-      default: true
+    startDate: {
+      type: String,
+      required: true,
+      match: /^\d{4}-\d{2}-\d{2}$/
     },
 
-    isCompleted: {
-      type: Boolean,
-      default: false
+    endDate: {
+      type: String,
+      required: true,
+      match: /^\d{4}-\d{2}-\d{2}$/
+    },
+
+    foodInstructions: {
+      type: String,
+      enum: ["Before Food", "After Food", "With Food"],
+      default: "After Food"
+    },
+
+    additionalNotes: {
+      type: String,
+      default: "",
+      trim: true,
+      maxlength: 2000
+    },
+
+    doseStatus: {
+      type: String,
+      enum: ["Pending", "Taken", "Missed", "Skipped"],
+      default: "Pending"
+    },
+
+    doseLogs: {
+      type: [doseLogSchema],
+      default: []
     }
   },
   { timestamps: true }
 );
 
-reminderSchema.index({ user: 1, scheduledAt: 1 });
+reminderSchema.index({ patient: 1, createdAt: -1 });
+reminderSchema.index({ patient: 1, startDate: 1, endDate: 1 });
 
 const Reminder =
   mongoose.models.Reminder ||

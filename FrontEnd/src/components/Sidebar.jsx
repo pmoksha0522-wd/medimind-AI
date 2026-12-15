@@ -16,14 +16,14 @@ import {
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
-const menu = [
+const baseMenu = [
   { name: "Dashboard", path: "/", icon: LayoutDashboard },
   { name: "AI Prediction", path: "/prediction", icon: Activity },
   { name: "Symptom Checker", path: "/symptoms", icon: Stethoscope },
   { name: "Medical Reports", path: "/reports", icon: FileText },
   { name: "Appointments", path: "/appointments", icon: CalendarDays },
   { name: "Appointment Dashboard", path: "/appointment-dashboard", icon: CalendarDays },
-  { name: "Doctor Dashboard", path: "/doctor-dashboard", icon: Stethoscope },
+  { name: "Dashboard", path: "/doctor-dashboard", icon: LayoutDashboard },
   { name: "Browse Doctors", path: "/browse-doctors", icon: HeartPulse },
   { name: "Book Appointment", path: "/consultation-services", icon: HeartPulse },
   { name: "Medicine Reminders", path: "/reminders", icon: Pill },
@@ -33,13 +33,41 @@ const menu = [
 ];
 
 export default function Sidebar() {
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = () => {
     logout();
     navigate("/login", { replace: true });
   };
+
+  // Filter menu items based on role
+  const getFilteredMenu = () => {
+    if (!user) return [];
+
+    if (user.role === "patient") {
+      // For patients: show Dashboard (not doctor's Dashboard) and hide the standalone Notifications page
+      return baseMenu.filter(
+        item => item.path !== "/doctor-dashboard" && item.path !== "/notifications"
+      );
+    } else if (user.role === "doctor") {
+      // For doctors: show only doctor-specific items
+      return baseMenu.filter(item => {
+        // Exclude patient-only items
+        if (["/prediction", "/symptom-checker", "/browse-doctors", "/consultation-services", "/appointment-dashboard", "/analytics"].includes(item.path)) {
+          return false;
+        }
+        return true;
+      });
+    } else if (user.role === "admin") {
+      // For admin: show Dashboard (not doctor's Dashboard)
+      return baseMenu.filter(item => item.path !== "/doctor-dashboard");
+    }
+
+    return baseMenu;
+  };
+
+  const menu = getFilteredMenu();
 
   return (
     <aside className="sidebar">

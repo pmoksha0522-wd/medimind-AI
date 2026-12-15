@@ -9,6 +9,7 @@ import {
   getDoctorDetails,
   getAvailableSlots,
   createAppointment,
+  createAppointmentByDoctor,
   getPatientAppointments,
   getDoctorAppointments,
   updateAppointmentStatus,
@@ -20,7 +21,9 @@ import {
   generateVideoConsultationLink,
   recordVideoConsultationSession,
   getPatientAppointmentDashboard,
-  getDoctorAppointmentDashboard
+  getDoctorAppointmentDashboard,
+  savePatientQuestionnaire,
+  getAppointmentQuestionnaire
 } from "../controllers/appointmentController.js";
 
 const router = express.Router();
@@ -62,6 +65,7 @@ router.get("/slots", getAvailableSlots);
 
 // Protected routes
 router.post("/", protect, upload.array("documents", 5), createAppointment);
+router.post("/doctor/create", protect, createAppointmentByDoctor);
 router.get("/my-appointments", protect, getPatientAppointments);
 router.get("/doctor/appointments", protect, getDoctorAppointments);
 router.get("/:appointmentId", protect, getAppointmentDetails);
@@ -83,5 +87,9 @@ router.put("/:appointmentId/video-session", protect, recordVideoConsultationSess
 // Dashboard
 router.get("/dashboard/patient", protect, getPatientAppointmentDashboard);
 router.get("/dashboard/doctor", protect, getDoctorAppointmentDashboard);
+
+// Patient Questionnaire
+router.post("/:appointmentId/questionnaire", protect, savePatientQuestionnaire);
+router.get("/:appointmentId/questionnaire", protect, getAppointmentQuestionnaire);
 
 export default router;

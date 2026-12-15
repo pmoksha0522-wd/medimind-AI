@@ -1,8 +1,38 @@
-
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Activity,
+  AlertCircle,
+  Calendar,
+  CheckCircle2,
+  Download,
+  Eye,
+  FileText,
+  Filter,
+  FolderOpen,
+  Image as ImageIcon,
+  Loader2,
+  Pencil,
+  Pill,
+  Plus,
+  RefreshCw,
+  ScanLine,
+  Search,
+  ShieldCheck,
+  Trash2,
+  Upload,
+  X
+} from "lucide-react";
+import DatePicker, { getTodayString } from "../components/DatePicker";
+import "../styles/patientPages.css";
 import "./Reports.css";
 
 const API_URL = "http://localhost:5000/api/reports";
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
+const ALLOWED_MIME_TYPES = [
+  "application/pdf",
+  "image/jpeg",
+  "image/png"
+];
 
 const categories = [
   { value: "blood-test", label: "Blood Test" },
@@ -13,18 +43,84 @@ const categories = [
   { value: "other", label: "Other" }
 ];
 
-const emptyForm = {
+const createEmptyForm = () => ({
   title: "",
   reportType: "blood-test",
   description: "",
-  reportDate: new Date().toISOString().slice(0, 10)
+  reportDate: getTodayString()
+});
+
+const authHeaders = () => {
+  const token = localStorage.getItem("token");
+  return token ? { Authorization: `Bearer ${token}` } : {};
+};
+
+const formatDate = (value, includeTime = false) => {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  const day = date.toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric"
+  });
+  if (!includeTime) return day;
+  const time = date.toLocaleTimeString(undefined, {
+    hour: "numeric",
+    minute: "2-digit"
+  });
+  return `${day} · ${time}`;
+};
+
+const formatFileSize = (bytes) => {
+  if (!bytes || bytes <= 0) return "";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+};
+
+const getCategoryLabel = (value) =>
+  categories.find((item) => item.value === value)?.label || "Other";
+
+const getCategoryIcon = (value) => {
+  if (value === "blood-test") return Activity;
+  if (value === "x-ray" || value === "mri" || value === "ct-scan") {
+    return ScanLine;
+  }
+  if (value === "prescription") return Pill;
+  return FolderOpen;
+};
+
+const getFileKind = (report) => {
+  const mime = (report.fileMimeType || "").toLowerCase();
+  const name = (report.fileName || "").toLowerCase();
+  if (mime === "application/pdf" || name.endsWith(".pdf")) return "PDF";
+  if (
+    mime === "image/jpeg" ||
+    mime === "image/png" ||
+    name.endsWith(".jpg") ||
+    name.endsWith(".jpeg") ||
+    name.endsWith(".png")
+  ) {
+    return "Image";
+  }
+  return "File";
+};
+
+const FileKindIcon = ({ report }) => {
+  const isImage = getFileKind(report) === "Image";
+  return isImage ? (
+    <ImageIcon size={18} aria-hidden="true" />
+  ) : (
+    <FileText size={18} aria-hidden="true" />
+  );
 };
 
 function Reports() {
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
-  const [form, setForm] = useState(emptyForm);
+  const [form, setForm] = useState(createEmptyForm);
   const [selectedFile, setSelectedFile] = useState(null);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
@@ -33,42 +129,44 @@ function Reports() {
   const [dragging, setDragging] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [editForm, setEditForm] = useState({});
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [deletingId, setDeletingId] = useState("");
+  const [busyKey, setBusyKey] = useState("");
   const [showUpload, setShowUpload] = useState(false);
 
   const fileInputRef = useRef(null);
+  const today = getTodayString();
 
-  const token = localStorage.getItem("token");
-
-  const authHeaders = {
-    Authorization: `Bearer ${token}`
-  };
-
-  const loadReports = async () => {
+  const loadReports = async (silent = false) => {
     try {
-      setLoading(true);
-      setError("");
+      if (!silent) {
+        setLoading(true);
+      }
 
       const response = await fetch(API_URL, {
-        headers: authHeaders
+        headers: authHeaders()
       });
-
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
         throw new Error(data.message || "Unable to load reports.");
       }
 
       setReports(data.reports || []);
+      if (!silent) {
+        setError("");
+      }
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Unable to load reports.");
     } finally {
-      setLoading(false);
+      if (!silent) {
+        setLoading(false);
+      }
     }
   };
 
   useEffect(() => {
     loadReports();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const stats = useMemo(() => {
@@ -84,7 +182,9 @@ function Reports() {
 
     reports.forEach((report) => {
       if (result[report.reportType] !== undefined) {
-        result[report.reportType]++;
+        result[report.reportType] += 1;
+      } else {
+        result.other += 1;
       }
     });
 
@@ -92,38 +192,46 @@ function Reports() {
   }, [reports]);
 
   const filteredReports = useMemo(() => {
+    const query = search.trim().toLowerCase();
+
     return reports.filter((report) => {
       const matchesSearch =
-        report.title?.toLowerCase().includes(search.toLowerCase()) ||
-        report.description?.toLowerCase().includes(search.toLowerCase()) ||
-        report.fileName?.toLowerCase().includes(search.toLowerCase());
+        !query ||
+        (report.title || "").toLowerCase().includes(query) ||
+        (report.description || "").toLowerCase().includes(query) ||
+        (report.fileName || "").toLowerCase().includes(query);
 
-      const matchesFilter =
-        filter === "all" || report.reportType === filter;
+      const matchesFilter = filter === "all" || report.reportType === filter;
 
       return matchesSearch && matchesFilter;
     });
   }, [reports, search, filter]);
 
-  const getCategoryName = (value) => {
-    return categories.find((item) => item.value === value)?.label || "Other";
+  const clearFeedback = () => {
+    setError("");
+    setMessage("");
+  };
+
+  const toggleUploadPanel = () => {
+    setShowUpload((prev) => !prev);
+    clearFeedback();
+  };
+
+  const openUploadPanel = () => {
+    setShowUpload(true);
+    clearFeedback();
   };
 
   const getFile = (file) => {
-    if (!file) {
-      setError("Please select a file.");
-      return;
-    }
+    if (!file) return;
 
-    const allowed = ["application/pdf", "image/jpeg", "image/png"];
-
-    if (!allowed.includes(file.type)) {
+    if (!ALLOWED_MIME_TYPES.includes(file.type)) {
       setError("Only PDF, JPG and PNG files are allowed.");
       return;
     }
 
-    if (file.size > 10 * 1024 * 1024) {
-      setError("File size must be less than 10 MB.");
+    if (file.size > MAX_FILE_SIZE) {
+      setError("File size must be 10 MB or smaller.");
       return;
     }
 
@@ -131,40 +239,62 @@ function Reports() {
     setSelectedFile(file);
   };
 
-  const handleUpload = async (e) => {
-    e.preventDefault();
+  const removeSelectedFile = () => {
+    setSelectedFile(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
+  const handleUpload = async (event) => {
+    event.preventDefault();
+    clearFeedback();
+
+    const cleanTitle = form.title.trim();
 
     if (!selectedFile) {
       setError("Please select a medical report file.");
       return;
     }
 
+    if (!cleanTitle) {
+      setError("Report title is required.");
+      return;
+    }
+
+    if (!form.reportDate) {
+      setError("Report date is required.");
+      return;
+    }
+
+    if (form.reportDate > today) {
+      setError("Report date cannot be in the future.");
+      return;
+    }
+
     try {
       setUploading(true);
-      setError("");
-      setMessage("");
 
       const formData = new FormData();
       formData.append("file", selectedFile);
-      formData.append("title", form.title);
+      formData.append("title", cleanTitle);
       formData.append("reportType", form.reportType);
-      formData.append("description", form.description);
+      formData.append("description", form.description.trim());
       formData.append("reportDate", form.reportDate);
 
       const response = await fetch(API_URL, {
         method: "POST",
-        headers: authHeaders,
+        headers: authHeaders(),
         body: formData
       });
-
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
         throw new Error(data.message || "Report upload failed.");
       }
 
       setMessage("Medical report uploaded successfully!");
-      setForm(emptyForm);
+      setForm(createEmptyForm());
       setSelectedFile(null);
       setShowUpload(false);
 
@@ -172,26 +302,32 @@ function Reports() {
         fileInputRef.current.value = "";
       }
 
-      await loadReports();
+      await loadReports(true);
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Report upload failed.");
     } finally {
       setUploading(false);
     }
   };
 
   const openReport = async (report, download = false) => {
-    try {
-      setError("");
+    const key = `${report._id}:${download ? "download" : "view"}`;
+    if (busyKey) return;
 
-      const response = await fetch(
-        `${API_URL}/${report._id}/file`,
-        { headers: authHeaders }
-      );
+    try {
+      setBusyKey(key);
+      clearFeedback();
+
+      const response = await fetch(`${API_URL}/${report._id}/file`, {
+        headers: authHeaders()
+      });
 
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
-        throw new Error(data.message || "Unable to open report.");
+        throw new Error(
+          data.message ||
+            (download ? "Unable to download report." : "Unable to open report.")
+        );
       }
 
       const blob = await response.blob();
@@ -200,7 +336,7 @@ function Reports() {
       if (download) {
         const link = document.createElement("a");
         link.href = objectUrl;
-        link.download = report.fileName || report.title;
+        link.download = report.fileName || report.title || "report";
         document.body.appendChild(link);
         link.click();
         link.remove();
@@ -210,11 +346,14 @@ function Reports() {
 
       setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Unable to open report.");
+    } finally {
+      setBusyKey("");
     }
   };
 
   const startEdit = (report) => {
+    clearFeedback();
     setEditingId(report._id);
     setEditForm({
       title: report.title || "",
@@ -226,31 +365,62 @@ function Reports() {
     });
   };
 
+  const cancelEdit = () => {
+    if (savingEdit) return;
+    setEditingId(null);
+    setEditForm({});
+  };
+
   const saveEdit = async (id) => {
+    clearFeedback();
+
+    const cleanTitle = (editForm.title || "").trim();
+    if (!cleanTitle) {
+      setError("Report title is required.");
+      return;
+    }
+    if (cleanTitle.length > 120) {
+      setError("Report title must be 120 characters or fewer.");
+      return;
+    }
+    if (editForm.reportDate && editForm.reportDate > today) {
+      setError("Report date cannot be in the future.");
+      return;
+    }
+    if ((editForm.description || "").length > 1000) {
+      setError("Description must be 1000 characters or fewer.");
+      return;
+    }
+
     try {
-      setError("");
-      setMessage("");
+      setSavingEdit(true);
 
       const response = await fetch(`${API_URL}/${id}`, {
         method: "PUT",
         headers: {
-          ...authHeaders,
+          ...authHeaders(),
           "Content-Type": "application/json"
         },
-        body: JSON.stringify(editForm)
+        body: JSON.stringify({
+          ...editForm,
+          title: cleanTitle,
+          description: (editForm.description || "").trim()
+        })
       });
-
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
         throw new Error(data.message || "Unable to update report.");
       }
 
       setEditingId(null);
+      setEditForm({});
       setMessage("Report details updated successfully.");
-      await loadReports();
+      await loadReports(true);
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Unable to update report.");
+    } finally {
+      setSavingEdit(false);
     }
   };
 
@@ -259,109 +429,346 @@ function Reports() {
       `Are you sure you want to delete "${report.title}"? This will also delete its uploaded file.`
     );
 
-    if (!confirmed) return;
+    if (!confirmed || deletingId) return;
 
     try {
-      setError("");
-      setMessage("");
+      setDeletingId(report._id);
+      clearFeedback();
 
       const response = await fetch(`${API_URL}/${report._id}`, {
         method: "DELETE",
-        headers: authHeaders
+        headers: authHeaders()
       });
-
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
         throw new Error(data.message || "Unable to delete report.");
       }
 
+      if (editingId === report._id) {
+        setEditingId(null);
+        setEditForm({});
+      }
+
       setMessage("Report deleted successfully.");
-      await loadReports();
+      await loadReports(true);
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Unable to delete report.");
+    } finally {
+      setDeletingId("");
     }
   };
 
+  const hasActiveFilters = Boolean(search.trim()) || filter !== "all";
+
   return (
-    <div className="reports-page">
-      <div className="reports-header">
-        <div>
-          <span className="reports-eyebrow">HEALTH RECORDS</span>
-          <h1>Medical Reports</h1>
-          <p>Upload, organize and securely manage your medical records.</p>
+    <div className="mm-patient-page reports-page">
+      <header className="mm-page-header">
+        <div className="mm-page-header-copy">
+          <p className="mm-eyebrow">HEALTH RECORDS</p>
+          <h1 className="mm-page-title">Medical Reports</h1>
+          <p className="mm-page-subtitle">
+            Upload, organize and securely manage your medical records in one
+            place.
+          </p>
         </div>
 
-        <button
-          className="report-primary-btn"
-          onClick={() => {
-            setShowUpload(!showUpload);
-            setMessage("");
-            setError("");
-          }}
-        >
-          <span>＋</span> Upload Report
-        </button>
-      </div>
+        <div className="rep-header-actions">
+          <span className="mm-page-badge">
+            <ShieldCheck size={15} aria-hidden="true" />
+            Secure Documents
+          </span>
+          <button
+            type="button"
+            className="mm-btn mm-btn-primary"
+            onClick={toggleUploadPanel}
+            aria-expanded={showUpload}
+          >
+            {showUpload ? (
+              <X size={16} aria-hidden="true" />
+            ) : (
+              <Plus size={16} aria-hidden="true" />
+            )}
+            {showUpload ? "Close Upload" : "Upload Report"}
+          </button>
+        </div>
+      </header>
 
-      {message && <div className="report-success">{message}</div>}
-      {error && <div className="report-error">{error}</div>}
+      {(error || message) && (
+        <div className="rep-alerts">
+          {error && (
+            <div className="mm-alert mm-alert-error" role="alert">
+              <AlertCircle size={16} aria-hidden="true" />
+              <p>{error}</p>
+            </div>
+          )}
+          {message && (
+            <div className="mm-alert mm-alert-success" role="status">
+              <CheckCircle2 size={16} aria-hidden="true" />
+              <p>{message}</p>
+            </div>
+          )}
+        </div>
+      )}
 
-      <section className="report-stats">
-        <div className="report-stat-card total-card">
-          <div className="stat-icon">📁</div>
-          <span>Total Reports</span>
-          <strong>{stats.total}</strong>
-          <small>Your uploaded medical records</small>
+      {showUpload && (
+        <section className="mm-card rep-upload-panel">
+          <div className="mm-section-heading">
+            <div>
+              <h2>Upload Medical Report</h2>
+              <p>Add a new PDF or image document to your health records.</p>
+            </div>
+            <button
+              type="button"
+              className="mm-btn mm-btn-ghost mm-btn-icon"
+              onClick={toggleUploadPanel}
+              aria-label="Close upload form"
+            >
+              <X size={17} aria-hidden="true" />
+            </button>
+          </div>
+
+          <form onSubmit={handleUpload} noValidate>
+            <fieldset className="rep-fieldset" disabled={uploading}>
+              <div
+                className={`rep-dropzone ${dragging ? "drag-active" : ""}`}
+                onDragOver={(event) => {
+                  event.preventDefault();
+                  if (!uploading) setDragging(true);
+                }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  setDragging(false);
+                  if (!uploading) getFile(event.dataTransfer.files?.[0]);
+                }}
+                onClick={() => {
+                  if (!uploading) fileInputRef.current?.click();
+                }}
+                role="button"
+                tabIndex={0}
+                aria-label="Choose a medical report file"
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    if (!uploading) fileInputRef.current?.click();
+                  }
+                }}
+              >
+                <span className="rep-drop-icon" aria-hidden="true">
+                  <Upload size={24} />
+                </span>
+                <h3>Drag &amp; drop your report here</h3>
+                <p>or click to browse files</p>
+                <span className="rep-drop-hint">
+                  PDF, JPG or PNG · Maximum 10 MB
+                </span>
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                  hidden
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) getFile(file);
+                    if (!file) setSelectedFile(null);
+                  }}
+                />
+              </div>
+
+              {selectedFile && (
+                <div className="rep-selected-file">
+                  <span className="rep-selected-icon" aria-hidden="true">
+                    {selectedFile.type === "application/pdf" ? (
+                      <FileText size={18} />
+                    ) : (
+                      <ImageIcon size={18} />
+                    )}
+                  </span>
+                  <div className="rep-selected-meta">
+                    <strong>{selectedFile.name}</strong>
+                    <small>{formatFileSize(selectedFile.size)}</small>
+                  </div>
+                  <button
+                    type="button"
+                    className="mm-btn mm-btn-danger mm-btn-sm"
+                    onClick={removeSelectedFile}
+                  >
+                    Remove
+                  </button>
+                </div>
+              )}
+
+              <div className="rep-form-grid">
+                <label className="rep-field rep-field-wide">
+                  <span className="mm-label">
+                    Report Title <span className="rep-required">*</span>
+                  </span>
+                  <input
+                    type="text"
+                    required
+                    maxLength={120}
+                    placeholder="e.g. Complete Blood Count"
+                    value={form.title}
+                    onChange={(event) =>
+                      setForm({ ...form, title: event.target.value })
+                    }
+                  />
+                </label>
+
+                <label className="rep-field">
+                  <span className="mm-label">
+                    Report Type <span className="rep-required">*</span>
+                  </span>
+                  <select
+                    value={form.reportType}
+                    onChange={(event) =>
+                      setForm({ ...form, reportType: event.target.value })
+                    }
+                  >
+                    {categories.map((item) => (
+                      <option key={item.value} value={item.value}>
+                        {item.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <div className="rep-field">
+                  <label className="mm-label" htmlFor="rep-report-date">
+                    Report Date <span className="rep-required">*</span>
+                  </label>
+                  <DatePicker
+                    id="rep-report-date"
+                    value={form.reportDate}
+                    onChange={(value) =>
+                      setForm({ ...form, reportDate: value })
+                    }
+                    max={today}
+                    placeholder="DD/MM/YYYY"
+                    ariaLabel="Report date"
+                  />
+                </div>
+
+                <label className="rep-field rep-field-full">
+                  <span className="mm-label">Description</span>
+                  <textarea
+                    rows={3}
+                    maxLength={1000}
+                    placeholder="Enter report details or notes..."
+                    value={form.description}
+                    onChange={(event) =>
+                      setForm({ ...form, description: event.target.value })
+                    }
+                  />
+                </label>
+              </div>
+
+              <div className="rep-form-actions">
+                <button
+                  type="button"
+                  className="mm-btn mm-btn-secondary"
+                  onClick={() => setShowUpload(false)}
+                  disabled={uploading}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="mm-btn mm-btn-primary"
+                  disabled={uploading}
+                >
+                  {uploading ? (
+                    <Loader2 size={16} className="mm-spin" aria-hidden="true" />
+                  ) : (
+                    <Upload size={16} aria-hidden="true" />
+                  )}
+                  {uploading ? "Uploading..." : "Upload Report"}
+                </button>
+              </div>
+            </fieldset>
+          </form>
+        </section>
+      )}
+
+      <section className="mm-stat-grid" aria-label="Report overview">
+        <div className="mm-card mm-stat-card">
+          <div className="mm-stat-top">
+            <span>Total Reports</span>
+            <span className="mm-stat-icon">
+              <FileText size={18} aria-hidden="true" />
+            </span>
+          </div>
+          <p className="mm-stat-value">{stats.total}</p>
+          <p className="mm-stat-note">Your uploaded medical records</p>
         </div>
 
-        <div className="report-stat-card">
-          <div className="stat-icon">🩸</div>
-          <span>Blood Tests</span>
-          <strong>{stats["blood-test"]}</strong>
-          <small>Blood test reports</small>
+        <div className="mm-card mm-stat-card">
+          <div className="mm-stat-top">
+            <span>Blood Tests</span>
+            <span className="mm-stat-icon red">
+              <Activity size={18} aria-hidden="true" />
+            </span>
+          </div>
+          <p className="mm-stat-value">{stats["blood-test"]}</p>
+          <p className="mm-stat-note">Blood test reports</p>
         </div>
 
-        <div className="report-stat-card">
-          <div className="stat-icon">🩻</div>
-          <span>Imaging Reports</span>
-          <strong>{stats["x-ray"] + stats.mri + stats["ct-scan"]}</strong>
-          <small>X-Ray, MRI and CT scans</small>
+        <div className="mm-card mm-stat-card">
+          <div className="mm-stat-top">
+            <span>Imaging Reports</span>
+            <span className="mm-stat-icon amber">
+              <ScanLine size={18} aria-hidden="true" />
+            </span>
+          </div>
+          <p className="mm-stat-value">
+            {stats["x-ray"] + stats.mri + stats["ct-scan"]}
+          </p>
+          <p className="mm-stat-note">X-Ray, MRI and CT scans</p>
         </div>
 
-        <div className="report-stat-card">
-          <div className="stat-icon">💊</div>
-          <span>Prescriptions</span>
-          <strong>{stats.prescription}</strong>
-          <small>Prescription records</small>
+        <div className="mm-card mm-stat-card">
+          <div className="mm-stat-top">
+            <span>Prescriptions</span>
+            <span className="mm-stat-icon green">
+              <Pill size={18} aria-hidden="true" />
+            </span>
+          </div>
+          <p className="mm-stat-value">{stats.prescription}</p>
+          <p className="mm-stat-note">Prescription records</p>
         </div>
       </section>
 
-      <section className="report-analytics">
-        <div className="report-section-heading">
+      <section className="mm-card rep-category-panel">
+        <div className="mm-section-heading">
           <div>
             <h2>Report Categories</h2>
-            <p>Overview of your medical records</p>
+            <p>Overview of your stored medical records by type</p>
           </div>
-          <span className="report-total-label">{stats.total} records</span>
+          <span className="mm-badge mm-badge-blue">
+            {stats.total} {stats.total === 1 ? "record" : "records"}
+          </span>
         </div>
 
-        <div className="category-bars">
+        <div className="rep-category-bars">
           {categories.map((category) => {
-            const count = stats[category.value];
-            const percentage = stats.total
-              ? (count / stats.total) * 100
-              : 0;
+            const count = stats[category.value] || 0;
+            const percentage = stats.total ? (count / stats.total) * 100 : 0;
+            const CategoryIcon = getCategoryIcon(category.value);
 
             return (
-              <div className="category-bar-item" key={category.value}>
-                <div className="category-bar-info">
-                  <span>{category.label}</span>
+              <div className="rep-category-item" key={category.value}>
+                <div className="rep-category-info">
+                  <span className="rep-category-name">
+                    <CategoryIcon size={14} aria-hidden="true" />
+                    {category.label}
+                  </span>
                   <strong>{count}</strong>
                 </div>
-                <div className="category-bar-track">
+                <div className="rep-category-track">
                   <div
-                    className="category-bar-fill"
+                    className="rep-category-fill"
                     style={{ width: `${percentage}%` }}
                   />
                 </div>
@@ -371,366 +778,368 @@ function Reports() {
         </div>
       </section>
 
-      {showUpload && (
-        <section className="report-upload-panel">
-          <div className="report-section-heading">
-            <div>
-              <h2>Upload Medical Report</h2>
-              <p>Add a new document to your health records.</p>
-            </div>
-            <button
-              className="report-close-btn"
-              onClick={() => setShowUpload(false)}
-            >
-              ✕
-            </button>
-          </div>
-
-          <form onSubmit={handleUpload}>
-            <div
-              className={`report-dropzone ${dragging ? "drag-active" : ""}`}
-              onDragOver={(e) => {
-                e.preventDefault();
-                setDragging(true);
-              }}
-              onDragLeave={() => setDragging(false)}
-              onDrop={(e) => {
-                e.preventDefault();
-                setDragging(false);
-                getFile(e.dataTransfer.files[0]);
-              }}
-              onClick={() => fileInputRef.current?.click()}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  fileInputRef.current?.click();
-                }
-              }}
-            >
-              <div className="drop-icon">☁</div>
-              <h3>Drag & Drop your report here</h3>
-              <p>or click to browse files</p>
-              <span>PDF, JPG or PNG · Maximum 10 MB</span>
-
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
-                hidden
-                onChange={(e) => getFile(e.target.files[0])}
-              />
-            </div>
-
-            {selectedFile && (
-              <div className="selected-file">
-                <span>📄</span>
-                <div>
-                  <strong>{selectedFile.name}</strong>
-                  <small>
-                    {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB
-                  </small>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedFile(null);
-                    if (fileInputRef.current) fileInputRef.current.value = "";
-                  }}
-                >
-                  Remove
-                </button>
-              </div>
-            )}
-
-            <div className="report-form-grid">
-              <label>
-                Report Title *
-                <input
-                  type="text"
-                  required
-                  maxLength={120}
-                  placeholder="e.g. Complete Blood Count"
-                  value={form.title}
-                  onChange={(e) =>
-                    setForm({ ...form, title: e.target.value })
-                  }
-                />
-              </label>
-
-              <label>
-                Report Type *
-                <select
-                  value={form.reportType}
-                  onChange={(e) =>
-                    setForm({ ...form, reportType: e.target.value })
-                  }
-                >
-                  {categories.map((item) => (
-                    <option key={item.value} value={item.value}>
-                      {item.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label>
-                Report Date *
-                <input
-                  type="date"
-                  required
-                  value={form.reportDate}
-                  onChange={(e) =>
-                    setForm({ ...form, reportDate: e.target.value })
-                  }
-                />
-              </label>
-
-              <label className="full-width">
-                Description
-                <textarea
-                  rows="3"
-                  maxLength={1000}
-                  placeholder="Enter report details..."
-                  value={form.description}
-                  onChange={(e) =>
-                    setForm({ ...form, description: e.target.value })
-                  }
-                />
-              </label>
-            </div>
-
-            <div className="report-form-actions">
-              <button
-                type="button"
-                className="report-cancel-btn"
-                onClick={() => setShowUpload(false)}
-              >
-                Cancel
-              </button>
-
-              <button
-                type="submit"
-                className="report-primary-btn"
-                disabled={uploading}
-              >
-                {uploading ? "Uploading..." : "Upload Report"}
-              </button>
-            </div>
-          </form>
-        </section>
-      )}
-
-      <section className="report-list-section">
-        <div className="report-section-heading">
+      <section className="mm-card rep-list-panel">
+        <div className="mm-section-heading">
           <div>
             <h2>All Medical Reports</h2>
-            <p>Search and manage your uploaded records.</p>
+            <p>Search, preview and manage your uploaded records.</p>
           </div>
+          {reports.length > 0 && (
+            <span className="mm-badge mm-badge-slate">
+              {filteredReports.length} of {reports.length} shown
+            </span>
+          )}
         </div>
 
-        <div className="report-toolbar">
-          <input
-            type="search"
-            placeholder="Search reports..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+        <div className="rep-toolbar">
+          <div className="rep-search">
+            <Search size={16} aria-hidden="true" />
+            <input
+              type="search"
+              placeholder="Search by title, file name, or description..."
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              aria-label="Search reports"
+            />
+          </div>
 
-          <select
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
+          <div className="rep-filter">
+            <Filter size={15} aria-hidden="true" />
+            <select
+              value={filter}
+              onChange={(event) => setFilter(event.target.value)}
+              aria-label="Filter by report category"
+            >
+              <option value="all">All Categories</option>
+              {categories.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <button
+            type="button"
+            className="mm-btn mm-btn-secondary"
+            onClick={() => loadReports()}
+            disabled={loading}
           >
-            <option value="all">All Categories</option>
-            {categories.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </select>
-
-          <button className="report-refresh-btn" onClick={loadReports}>
-            ↻ Refresh
+            {loading ? (
+              <Loader2 size={15} className="mm-spin" aria-hidden="true" />
+            ) : (
+              <RefreshCw size={15} aria-hidden="true" />
+            )}
+            Refresh
           </button>
         </div>
 
         {loading ? (
-          <div className="report-empty">Loading your medical reports...</div>
+          <div className="mm-loading-state">
+            <Loader2 size={24} className="mm-spin" aria-hidden="true" />
+            <p>Loading your medical reports...</p>
+          </div>
         ) : filteredReports.length === 0 ? (
-          <div className="report-empty">
-            <div>📂</div>
-            <h3>No medical reports found</h3>
-            <p>Upload your first medical report to get started.</p>
-            <button
-              className="report-primary-btn"
-              onClick={() => setShowUpload(true)}
-            >
-              Upload Your First Report
-            </button>
+          <div className="mm-empty">
+            <span className="mm-empty-icon" aria-hidden="true">
+              <FolderOpen size={26} />
+            </span>
+            <h3>
+              {reports.length === 0
+                ? "No medical reports yet"
+                : "No reports match your filters"}
+            </h3>
+            <p>
+              {reports.length === 0
+                ? "Upload your first medical report to securely store and access it anytime."
+                : "Try a different search term or category filter to find your report."}
+            </p>
+            {reports.length === 0 ? (
+              <button
+                type="button"
+                className="mm-btn mm-btn-primary"
+                onClick={openUploadPanel}
+              >
+                <Plus size={16} aria-hidden="true" />
+                Upload Your First Report
+              </button>
+            ) : (
+              hasActiveFilters && (
+                <button
+                  type="button"
+                  className="mm-btn mm-btn-secondary"
+                  onClick={() => {
+                    setSearch("");
+                    setFilter("all");
+                  }}
+                >
+                  Clear Filters
+                </button>
+              )
+            )}
           </div>
         ) : (
-          <div className="report-table-wrap">
-            <table className="report-table">
+          <div className="rep-table-wrap">
+            <table className="rep-table">
               <thead>
                 <tr>
-                  <th>Report</th>
-                  <th>Category</th>
-                  <th>Report Date</th>
-                  <th>File</th>
-                  <th>Actions</th>
+                  <th scope="col">Report</th>
+                  <th scope="col">Report Type</th>
+                  <th scope="col">Report Date</th>
+                  <th scope="col">File</th>
+                  <th scope="col">Actions</th>
                 </tr>
               </thead>
 
               <tbody>
-                {filteredReports.map((report) => (
-                  <React.Fragment key={report._id}>
-                    <tr>
-                      <td>
-                        <div className="report-name-cell">
-                          <span className="report-file-icon">📄</span>
-                          <div>
-                            <strong>{report.title}</strong>
-                            <small>{report.description || "No description"}</small>
-                          </div>
-                        </div>
-                      </td>
+                {filteredReports.map((report) => {
+                  const isEditing = editingId === report._id;
+                  const isDeleting = deletingId === report._id;
+                  const isViewing = busyKey === `${report._id}:view`;
+                  const isDownloading = busyKey === `${report._id}:download`;
+                  const fileSize = formatFileSize(report.fileSize);
 
-                      <td>
-                        <span className="report-category-tag">
-                          {getCategoryName(report.reportType)}
-                        </span>
-                      </td>
-
-                      <td>
-                        {report.reportDate
-                          ? new Date(report.reportDate).toLocaleDateString()
-                          : "—"}
-                      </td>
-
-                      <td>
-                        <span className="report-file-name">
-                          {report.fileName || "Report file"}
-                        </span>
-                      </td>
-
-                      <td>
-                        <div className="report-actions">
-                          <button
-                            title="Preview"
-                            onClick={() => openReport(report)}
-                          >
-                            View
-                          </button>
-                          <button
-                            title="Download"
-                            onClick={() => openReport(report, true)}
-                          >
-                            Download
-                          </button>
-                          <button
-                            title="Edit"
-                            onClick={() => startEdit(report)}
-                          >
-                            Edit
-                          </button>
-                          <button
-                            className="delete-action"
-                            title="Delete"
-                            onClick={() => deleteReport(report)}
-                          >
-                            Delete
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-
-                    {editingId === report._id && (
-                      <tr>
-                        <td colSpan="5">
-                          <div className="report-edit-panel">
-                            <h3>Edit Report Details</h3>
-                            <div className="report-form-grid">
-                              <label>
-                                Title
-                                <input
-                                  value={editForm.title}
-                                  onChange={(e) =>
-                                    setEditForm({
-                                      ...editForm,
-                                      title: e.target.value
-                                    })
-                                  }
-                                />
-                              </label>
-
-                              <label>
-                                Category
-                                <select
-                                  value={editForm.reportType}
-                                  onChange={(e) =>
-                                    setEditForm({
-                                      ...editForm,
-                                      reportType: e.target.value
-                                    })
-                                  }
-                                >
-                                  {categories.map((item) => (
-                                    <option key={item.value} value={item.value}>
-                                      {item.label}
-                                    </option>
-                                  ))}
-                                </select>
-                              </label>
-
-                              <label>
-                                Report Date
-                                <input
-                                  type="date"
-                                  value={editForm.reportDate}
-                                  onChange={(e) =>
-                                    setEditForm({
-                                      ...editForm,
-                                      reportDate: e.target.value
-                                    })
-                                  }
-                                />
-                              </label>
-
-                              <label className="full-width">
-                                Description
-                                <textarea
-                                  rows="2"
-                                  value={editForm.description}
-                                  onChange={(e) =>
-                                    setEditForm({
-                                      ...editForm,
-                                      description: e.target.value
-                                    })
-                                  }
-                                />
-                              </label>
-                            </div>
-
-                            <div className="report-form-actions">
-                              <button
-                                className="report-cancel-btn"
-                                onClick={() => setEditingId(null)}
-                              >
-                                Cancel
-                              </button>
-                              <button
-                                className="report-primary-btn"
-                                onClick={() => saveEdit(report._id)}
-                              >
-                                Save Changes
-                              </button>
+                  return (
+                    <React.Fragment key={report._id}>
+                      <tr className={isEditing ? "rep-row-editing" : ""}>
+                        <td data-label="Report">
+                          <div className="rep-name-cell">
+                            <span
+                              className="rep-file-icon"
+                              aria-hidden="true"
+                            >
+                              <FileKindIcon report={report} />
+                            </span>
+                            <div className="rep-name-text">
+                              <strong>{report.title}</strong>
+                              <small>
+                                {report.description || "No description"}
+                              </small>
                             </div>
                           </div>
                         </td>
+
+                        <td data-label="Report Type">
+                          <span className="mm-badge mm-badge-blue">
+                            {getCategoryLabel(report.reportType)}
+                          </span>
+                        </td>
+
+                        <td data-label="Report Date">
+                          <span className="rep-date-cell">
+                            <Calendar size={14} aria-hidden="true" />
+                            {formatDate(report.reportDate)}
+                          </span>
+                        </td>
+
+                        <td data-label="File">
+                          <div className="rep-file-cell">
+                            <span className="rep-file-name">
+                              {report.fileName || "Report file"}
+                            </span>
+                            <span className="rep-file-meta">
+                              {getFileKind(report)}
+                              {fileSize ? ` · ${fileSize}` : ""}
+                            </span>
+                            <span className="rep-upload-date">
+                              Uploaded {formatDate(report.createdAt, true)}
+                            </span>
+                          </div>
+                        </td>
+
+                        <td data-label="Actions">
+                          <div className="rep-actions">
+                            <button
+                              type="button"
+                              className="mm-btn mm-btn-secondary mm-btn-sm"
+                              title="View report"
+                              onClick={() => openReport(report)}
+                              disabled={Boolean(busyKey)}
+                            >
+                              {isViewing ? (
+                                <Loader2
+                                  size={14}
+                                  className="mm-spin"
+                                  aria-hidden="true"
+                                />
+                              ) : (
+                                <Eye size={14} aria-hidden="true" />
+                              )}
+                              View
+                            </button>
+                            <button
+                              type="button"
+                              className="mm-btn mm-btn-secondary mm-btn-sm"
+                              title="Download report"
+                              onClick={() => openReport(report, true)}
+                              disabled={Boolean(busyKey)}
+                            >
+                              {isDownloading ? (
+                                <Loader2
+                                  size={14}
+                                  className="mm-spin"
+                                  aria-hidden="true"
+                                />
+                              ) : (
+                                <Download size={14} aria-hidden="true" />
+                              )}
+                              Download
+                            </button>
+                            <button
+                              type="button"
+                              className="mm-btn mm-btn-ghost mm-btn-sm"
+                              title="Edit report details"
+                              onClick={() => startEdit(report)}
+                              disabled={isEditing || isDeleting}
+                            >
+                              <Pencil size={14} aria-hidden="true" />
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              className="mm-btn mm-btn-danger mm-btn-sm"
+                              title="Delete report"
+                              onClick={() => deleteReport(report)}
+                              disabled={isDeleting}
+                            >
+                              {isDeleting ? (
+                                <Loader2
+                                  size={14}
+                                  className="mm-spin"
+                                  aria-hidden="true"
+                                />
+                              ) : (
+                                <Trash2 size={14} aria-hidden="true" />
+                              )}
+                              {isDeleting ? "Deleting..." : "Delete"}
+                            </button>
+                          </div>
+                        </td>
                       </tr>
-                    )}
-                  </React.Fragment>
-                ))}
+
+                      {isEditing && (
+                        <tr className="rep-edit-row">
+                          <td colSpan={5}>
+                            <div className="rep-edit-panel">
+                              <div className="rep-edit-head">
+                                <h3>Edit Report Details</h3>
+                                <p>
+                                  Update the information saved for{" "}
+                                  {report.fileName || report.title}.
+                                </p>
+                              </div>
+
+                              <div className="rep-form-grid">
+                                <label className="rep-field rep-field-wide">
+                                  <span className="mm-label">
+                                    Report Title{" "}
+                                    <span className="rep-required">*</span>
+                                  </span>
+                                  <input
+                                    type="text"
+                                    maxLength={120}
+                                    value={editForm.title || ""}
+                                    onChange={(event) =>
+                                      setEditForm({
+                                        ...editForm,
+                                        title: event.target.value
+                                      })
+                                    }
+                                  />
+                                </label>
+
+                                <label className="rep-field">
+                                  <span className="mm-label">Report Type</span>
+                                  <select
+                                    value={editForm.reportType || "other"}
+                                    onChange={(event) =>
+                                      setEditForm({
+                                        ...editForm,
+                                        reportType: event.target.value
+                                      })
+                                    }
+                                  >
+                                    {categories.map((item) => (
+                                      <option
+                                        key={item.value}
+                                        value={item.value}
+                                      >
+                                        {item.label}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </label>
+
+                                <div className="rep-field">
+                                  <label
+                                    className="mm-label"
+                                    htmlFor="rep-edit-report-date"
+                                  >
+                                    Report Date
+                                  </label>
+                                  <DatePicker
+                                    id="rep-edit-report-date"
+                                    value={editForm.reportDate || ""}
+                                    onChange={(value) =>
+                                      setEditForm({
+                                        ...editForm,
+                                        reportDate: value
+                                      })
+                                    }
+                                    max={today}
+                                    placeholder="DD/MM/YYYY"
+                                    ariaLabel="Report date"
+                                  />
+                                </div>
+
+                                <label className="rep-field rep-field-full">
+                                  <span className="mm-label">Description</span>
+                                  <textarea
+                                    rows={2}
+                                    maxLength={1000}
+                                    value={editForm.description || ""}
+                                    onChange={(event) =>
+                                      setEditForm({
+                                        ...editForm,
+                                        description: event.target.value
+                                      })
+                                    }
+                                  />
+                                </label>
+                              </div>
+
+                              <div className="rep-form-actions">
+                                <button
+                                  type="button"
+                                  className="mm-btn mm-btn-secondary"
+                                  onClick={cancelEdit}
+                                  disabled={savingEdit}
+                                >
+                                  Cancel
+                                </button>
+                                <button
+                                  type="button"
+                                  className="mm-btn mm-btn-primary"
+                                  onClick={() => saveEdit(report._id)}
+                                  disabled={savingEdit}
+                                >
+                                  {savingEdit && (
+                                    <Loader2
+                                      size={15}
+                                      className="mm-spin"
+                                      aria-hidden="true"
+                                    />
+                                  )}
+                                  {savingEdit ? "Saving..." : "Save Changes"}
+                                </button>
+                              </div>
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                    </React.Fragment>
+                  );
+                })}
               </tbody>
             </table>
           </div>

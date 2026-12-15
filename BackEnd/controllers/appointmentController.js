@@ -1,7 +1,11 @@
+import mongoose from "mongoose";
 import Appointment from "../models/Appointment.js";
 import DoctorAvailability from "../models/DoctorAvailability.js";
 import User from "../models/User.js";
 import Notification from "../models/Notification.js";
+
+const escapeRegex = (value) =>
+  String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // Generate unique appointment ID
 const generateAppointmentId = () => {
@@ -10,6 +14,131 @@ const generateAppointmentId = () => {
   const random = Math.random().toString(36).substring(2, 6).toUpperCase();
   return `${prefix}-${timestamp}-${random}`;
 };
+
+const CONSULTATION_TYPES = ["video", "in-person", "phone", "clinic", "home-visit"];
+
+const CONSULTATION_SERVICES = [
+  "Standard Consultation",
+  "Specialist Consultation",
+  "Follow-up Consultation",
+  "Second Opinion Consultation",
+  "Preventive Health Consultation"
+];
+
+const CONSULTATION_REASONS = [
+  "Fever",
+  "Infection",
+  "Headache",
+  "Body Pain",
+  "Cough and Cold",
+  "Stomach Problems",
+  "Skin Problems",
+  "General Health Checkup",
+  "Follow-up Consultation",
+  "Other"
+];
+
+const LEGACY_CONSULTATION_REASONS = [
+  "Fever or infection",
+  "Pain or discomfort",
+  "Respiratory problems",
+  "Heart-related concerns",
+  "Digestive problems",
+  "General health concerns",
+  "Mental wellness"
+];
+
+const ALLOWED_CONSULTATION_REASONS = new Set([
+  ...CONSULTATION_REASONS,
+  ...LEGACY_CONSULTATION_REASONS
+]);
+
+const CONSULTATION_TYPE_LABELS = {
+  video: "Video Call Consultation",
+  "in-person": "In-Person Consultation",
+  phone: "Phone Call Consultation",
+  clinic: "Clinic Consultation",
+  "home-visit": "Home Visit Consultation"
+};
+
+// Legacy availability types remain supported for the new consultation choices.
+const getAvailabilityConsultationTypes = (consultationType) => {
+  if (consultationType === "video") return ["video", "phone"];
+  if (consultationType === "in-person") return ["in-person", "clinic"];
+  if (consultationType === "clinic") return ["clinic", "in-person"];
+  return [consultationType];
+};
+
+const parseReasonsInput = (rawReasons, legacyReason) => {
+  let values = [];
+
+  if (Array.isArray(rawReasons)) {
+    values = rawReasons;
+  } else if (typeof rawReasons === "string" && rawReasons.trim()) {
+    const trimmed = rawReasons.trim();
+    if (trimmed.startsWith("[")) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        values = Array.isArray(parsed) ? parsed : [trimmed];
+      } catch {
+        values = [trimmed];
+      }
+    } else {
+      values = trimmed.split(",");
+    }
+  }
+
+  if (values.length === 0 && typeof legacyReason === "string") {
+    values = [legacyReason];
+  }
+
+  const normalized = [];
+  values.forEach((item) => {
+    const value = typeof item === "string" ? item.trim() : "";
+    if (value && !normalized.includes(value)) {
+      normalized.push(value);
+    }
+  });
+
+  return normalized;
+};
+
+const validatePatientReasons = (reasons, rawSymptoms) => {
+  if (!reasons.length) {
+    return { error: "Please select at least one reason for consultation" };
+  }
+
+  if (reasons.some((reason) => !ALLOWED_CONSULTATION_REASONS.has(reason))) {
+    return { error: "Please select a valid reason for consultation" };
+  }
+
+  const symptoms = typeof rawSymptoms === "string" ? rawSymptoms.trim() : "";
+  const hasOther = reasons.includes("Other");
+
+  if (hasOther && !symptoms) {
+    return { error: "Please describe your symptoms" };
+  }
+
+  return {
+    normalizedReasons: reasons,
+    legacyReason: hasOther ? "Other" : reasons[0],
+    symptoms: hasOther ? symptoms : ""
+  };
+};
+
+const isValidEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || "").trim());
+
+const isValidPhone = (value) => {
+  const digits = String(value || "").replace(/\D/g, "");
+  return digits.length >= 7 && digits.length <= 15;
+};
+
+const normalizeGender = (value) => {
+  const gender = String(value || "").trim().toLowerCase();
+  return ["male", "female", "other"].includes(gender) ? gender : "";
+};
+
+// Canonical patient questionnaire questions (legacy completed records only)
 
 // Get all consultation services
 export const getConsultationServices = async (req, res) => {
@@ -87,26 +216,68 @@ export const getConsultationServices = async (req, res) => {
 // Get available doctors based on filters
 export const getAvailableDoctors = async (req, res) => {
   try {
-    const { specialization, consultationType, date, location } = req.query;
+    const {
+      specialization,
+      consultationType,
+      search,
+      availability,
+      sort
+    } = req.query;
 
-    let filter = { role: "doctor", isAvailable: true };
+    const filter = { role: "doctor" };
+    const availabilityMode =
+      typeof availability === "string" ? availability.trim().toLowerCase() : "available";
 
-    if (specialization) {
-      filter.specialization = { $regex: specialization, $options: "i" };
+    if (availabilityMode !== "all") {
+      filter.isAvailable = availabilityMode === "unavailable" ? false : true;
     }
 
+    if (specialization && specialization !== "all") {
+      filter.specialization = {
+        $regex: escapeRegex(String(specialization).trim()),
+        $options: "i"
+      };
+    }
+
+    if (search && String(search).trim()) {
+      filter.name = {
+        $regex: escapeRegex(String(search).trim()),
+        $options: "i"
+      };
+    }
+
+    const sortOptions = {
+      name: { name: 1 },
+      experience: { experience: -1, name: 1 },
+      rating: { rating: -1, name: 1 },
+      "fee-low": { consultationFee: 1, name: 1 },
+      "fee-high": { consultationFee: -1, name: 1 }
+    };
+    const sortOption = sortOptions[String(sort || "")] || {
+      isAvailable: -1,
+      rating: -1,
+      name: 1
+    };
+
     let doctors = await User.find(filter)
-      .select("name specialization qualifications experience consultationFee rating bio profilePhoto availableServices")
+      .select(
+        "name specialization qualifications experience hospitalName clinicAddress consultationFee languages rating bio profilePhoto availableServices isAvailable workingDays availableFrom availableTo morningSessionEnabled morningStart morningEnd eveningSessionEnabled eveningStart eveningEnd consultationDuration"
+      )
+      .sort(sortOption)
       .lean();
 
     // Filter by consultation type if needed (only if availableServices is set)
-    if (consultationType && doctors.length > 0) {
+    // Video Call and In-Person are new booking choices, so all available doctors
+    // can receive them even if their legacy availableServices list predates them.
+    if (
+      consultationType &&
+      doctors.length > 0 &&
+      !["video", "in-person"].includes(consultationType)
+    ) {
       doctors = doctors.filter(doc => {
-        // If doctor has availableServices, filter by it
         if (doc.availableServices && Array.isArray(doc.availableServices)) {
           return doc.availableServices.includes(consultationType);
         }
-        // Otherwise, include all doctors (they can handle any consultation type)
         return true;
       });
     }
@@ -129,6 +300,13 @@ export const getAvailableDoctors = async (req, res) => {
 export const getDoctorDetails = async (req, res) => {
   try {
     const { doctorId } = req.params;
+
+    if (!mongoose.isValidObjectId(doctorId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid doctor ID"
+      });
+    }
 
     const doctor = await User.findOne({
       _id: doctorId,
@@ -172,12 +350,24 @@ export const getAvailableSlots = async (req, res) => {
     const nextDate = new Date(targetDate);
     nextDate.setDate(nextDate.getDate() + 1);
 
-    const availability = await DoctorAvailability.findOne({
+    const availabilityTypes = getAvailabilityConsultationTypes(consultationType);
+    const availabilityQuery = {
       doctor: doctorId,
       date: { $gte: targetDate, $lt: nextDate },
-      consultationType,
       isAvailable: true
+    };
+
+    let availability = await DoctorAvailability.findOne({
+      ...availabilityQuery,
+      consultationType
     });
+
+    if (!availability && availabilityTypes.length > 1) {
+      availability = await DoctorAvailability.findOne({
+        ...availabilityQuery,
+        consultationType: { $in: availabilityTypes.slice(1) }
+      });
+    }
 
     if (!availability) {
       // Return default time slots if none exist
@@ -215,19 +405,31 @@ export const getAvailableSlots = async (req, res) => {
 export const createAppointment = async (req, res) => {
   try {
     const userId = req.user.id;
+
+    const parseJsonField = (value) => {
+      if (typeof value !== "string") return value;
+      try {
+        return JSON.parse(value);
+      } catch {
+        return value;
+      }
+    };
+
+    const rawPatientDetails = parseJsonField(req.body.patientDetails) || {};
+    const rawLocation = parseJsonField(req.body.location) || {};
+    const rawBasicInfo = parseJsonField(req.body.basicInfo) || {};
+
     const {
       consultationService,
       consultationType,
       bookingFor,
-      patientDetails,
       reason,
+      reasons: rawReasons,
       symptoms,
       symptomStartDate,
       symptomDuration,
       previousDoctorConsultation,
       previousCondition,
-      uploadedDocuments,
-      location,
       appointmentDate,
       appointmentTime,
       doctorId,
@@ -236,8 +438,8 @@ export const createAppointment = async (req, res) => {
       termsAccepted
     } = req.body;
 
-    // Validation
-    if (!termsAccepted) {
+    const termsAgreed = termsAccepted === true || termsAccepted === "true";
+    if (!termsAgreed) {
       return res.status(400).json({
         success: false,
         message: "You must accept the terms and conditions"
@@ -250,6 +452,85 @@ export const createAppointment = async (req, res) => {
         message: "Doctor, appointment date, and time are required"
       });
     }
+
+    if (!CONSULTATION_TYPES.includes(consultationType)) {
+      return res.status(400).json({
+        success: false,
+        message: "Please select a valid consultation type"
+      });
+    }
+
+    const normalizedBookingFor = bookingFor === "someone-else" ? "someone-else" : "myself";
+    const name = String(rawPatientDetails.name || "").trim();
+    const age = Number.parseInt(rawPatientDetails.age, 10);
+    const gender = normalizeGender(rawPatientDetails.gender);
+    const phone = String(rawPatientDetails.phone || "").trim();
+    const email = String(rawPatientDetails.email || "").trim();
+    const relationship = String(rawPatientDetails.relationship || "").trim();
+
+    if (!name) {
+      return res.status(400).json({
+        success: false,
+        message: "Name is required"
+      });
+    }
+
+    if (
+      String(rawPatientDetails.age ?? "").trim() === "" ||
+      Number.isNaN(age) ||
+      !Number.isInteger(age) ||
+      age < 1 ||
+      age > 120
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Age must be a valid number between 1 and 120"
+      });
+    }
+
+    if (!gender) {
+      return res.status(400).json({
+        success: false,
+        message: "Please select a valid gender"
+      });
+    }
+
+    if (!isValidPhone(phone)) {
+      return res.status(400).json({
+        success: false,
+        message: "Please enter a valid mobile number"
+      });
+    }
+
+    if (email && !isValidEmail(email)) {
+      return res.status(400).json({
+        success: false,
+        message: "Please enter a valid email address"
+      });
+    }
+
+    if (normalizedBookingFor === "someone-else" && !relationship) {
+      return res.status(400).json({
+        success: false,
+        message: "Relationship is required"
+      });
+    }
+
+    const normalizedReasons = parseReasonsInput(
+      rawReasons ?? rawBasicInfo.appointmentReasons,
+      reason ?? rawBasicInfo.appointmentReason
+    );
+    const reasonValidation = validatePatientReasons(normalizedReasons, symptoms);
+
+    if (reasonValidation.error) {
+      return res.status(400).json({
+        success: false,
+        message: reasonValidation.error
+      });
+    }
+
+    const normalizedReason = reasonValidation.legacyReason;
+    const savedSymptoms = reasonValidation.symptoms;
 
     // Verify doctor exists
     const doctor = await User.findOne({ _id: doctorId, role: "doctor" });
@@ -267,11 +548,23 @@ export const createAppointment = async (req, res) => {
     const nextDate = new Date(targetDate);
     nextDate.setDate(nextDate.getDate() + 1);
 
-    const availability = await DoctorAvailability.findOne({
+    const availabilityQuery = {
       doctor: doctorId,
-      date: { $gte: targetDate, $lt: nextDate },
+      date: { $gte: targetDate, $lt: nextDate }
+    };
+    const availabilityTypes = getAvailabilityConsultationTypes(consultationType);
+
+    let availability = await DoctorAvailability.findOne({
+      ...availabilityQuery,
       consultationType
     });
+
+    if (!availability && availabilityTypes.length > 1) {
+      availability = await DoctorAvailability.findOne({
+        ...availabilityQuery,
+        consultationType: { $in: availabilityTypes.slice(1) }
+      });
+    }
 
     if (availability) {
       const timeSlot = availability.timeSlots.find(
@@ -302,33 +595,104 @@ export const createAppointment = async (req, res) => {
     }
 
     const appointmentId = generateAppointmentId();
-    const totalAmount = (consultationFee || 0) + (additionalCharges || 0);
+    const consultationFeeValue = Number(consultationFee) || doctor.consultationFee || 0;
+    const additionalChargesValue = Number(additionalCharges) || 0;
+    const totalAmount = consultationFeeValue + additionalChargesValue;
 
-    // Create appointment
+    // Handle uploaded documents
+    const uploadedDocuments = [];
+    if (req.files && req.files.length > 0) {
+      req.files.forEach(file => {
+        uploadedDocuments.push({
+          fileName: file.originalname,
+          fileUrl: `/uploads/medical-documents/${file.filename}`,
+          fileType: file.mimetype,
+          uploadedAt: new Date()
+        });
+      });
+    }
+
+    const patientUser = await User.findById(userId).select("name email phone age gender");
+    const basicAge = Number.parseInt(rawBasicInfo.age, 10);
+    const normalizedBasicInfo = {
+      fullName: String(rawBasicInfo.fullName || rawBasicInfo.name || patientUser?.name || name).trim(),
+      age: Number.isInteger(basicAge) ? basicAge : age,
+      gender: normalizeGender(rawBasicInfo.gender || patientUser?.gender || gender) || gender,
+      mobileNumber: String(rawBasicInfo.mobileNumber || rawBasicInfo.phone || patientUser?.phone || phone).trim(),
+      emailAddress: String(rawBasicInfo.emailAddress || rawBasicInfo.email || patientUser?.email || email).trim(),
+      appointmentReason: normalizedReason,
+      appointmentReasons: normalizedReasons
+    };
+
+    const patientDetails = {
+      name,
+      age,
+      gender,
+      phone,
+      email,
+      relationship: normalizedBookingFor === "someone-else" ? relationship : ""
+    };
+
+    const normalizedLocation = {
+      country: String(rawLocation.country || "India").trim() || "India",
+      state: String(rawLocation.state || "").trim(),
+      city: String(rawLocation.city || "").trim(),
+      areaOrPincode: String(rawLocation.areaOrPincode || "").trim(),
+      fullAddress: String(rawLocation.fullAddress || "").trim(),
+      landmark: String(rawLocation.landmark || "").trim()
+    };
+
+    const normalizedService = CONSULTATION_SERVICES.includes(consultationService)
+      ? consultationService
+      : "Standard Consultation";
+
+    // Create appointment with the completed pre-booking questionnaire
     const appointment = new Appointment({
       appointmentId,
       patient: userId,
       doctor: doctorId,
-      consultationService,
+      consultationService: normalizedService,
       consultationType,
-      bookingFor,
+      bookingFor: normalizedBookingFor,
       patientDetails,
-      reason,
-      symptoms,
-      symptomStartDate,
-      symptomDuration,
-      previousDoctorConsultation,
-      previousCondition,
-      uploadedDocuments: uploadedDocuments || [],
-      location,
+      reason: normalizedReason,
+      reasons: normalizedReasons,
+      symptoms: savedSymptoms,
+      symptomStartDate: symptomStartDate ? new Date(symptomStartDate) : undefined,
+      symptomDuration: typeof symptomDuration === "string" ? symptomDuration.trim() : "",
+      previousDoctorConsultation:
+        previousDoctorConsultation === "true" || previousDoctorConsultation === true,
+      previousCondition: typeof previousCondition === "string" ? previousCondition.trim() : "",
+      uploadedDocuments,
+      location: normalizedLocation,
       appointmentDate: new Date(appointmentDate),
       appointmentTime,
-      consultationFee: consultationFee || doctor.consultationFee || 0,
-      additionalCharges: additionalCharges || 0,
+      consultationFee: consultationFeeValue,
+      additionalCharges: additionalChargesValue,
       totalAmount,
       status: "pending",
       termsAccepted: true,
-      clinicAddress: doctor.clinicAddress || null
+      clinicAddress: doctor.clinicAddress || null,
+      patientQuestionnaire: {
+        patient: userId,
+        doctor: doctorId,
+        basicInfo: normalizedBasicInfo,
+        bookingFor: normalizedBookingFor,
+        recipientDetails: {
+          name,
+          age,
+          gender,
+          mobileNumber: phone,
+          emailAddress: email,
+          relationship: normalizedBookingFor === "someone-else" ? relationship : ""
+        },
+        symptoms: savedSymptoms,
+        reasons: normalizedReasons,
+        consultationType,
+        medicalQuestions: [],
+        completedAt: new Date(),
+        isCompleted: true
+      }
     });
 
     const savedAppointment = await appointment.save();
@@ -347,18 +711,17 @@ export const createAppointment = async (req, res) => {
     }
 
     // Create notifications
-    // Doctor notification
+    const typeLabel = CONSULTATION_TYPE_LABELS[consultationType] || consultationType;
     const doctorNotification = new Notification({
       recipient: doctorId,
       type: "appointment_request",
       title: "New Appointment Request",
-      message: `${patientDetails.name} has requested an appointment for ${consultationService}`,
+      message: `${name} has requested a ${typeLabel} appointment for ${normalizedService}`,
       relatedAppointment: savedAppointment._id,
       isRead: false
     });
     await doctorNotification.save();
 
-    // Patient notification
     const patientNotification = new Notification({
       recipient: userId,
       type: "appointment_booked",
@@ -376,9 +739,157 @@ export const createAppointment = async (req, res) => {
       appointmentId
     });
   } catch (error) {
+    console.error("Appointment creation error:", error);
     res.status(500).json({
       success: false,
-      message: error.message
+      message: error.message || "Failed to create appointment"
+    });
+  }
+};
+
+// Create appointment by doctor for patient
+export const createAppointmentByDoctor = async (req, res) => {
+  try {
+    const doctorId = req.user.id;
+    
+    // Verify user is a doctor
+    const doctor = await User.findById(doctorId);
+    if (doctor.role !== "doctor") {
+      return res.status(403).json({
+        success: false,
+        message: "Only doctors can create appointments"
+      });
+    }
+
+    // Parse JSON fields that come as strings from FormData
+    let patientDetails = req.body.patientDetails;
+    
+    if (typeof patientDetails === "string") {
+      try {
+        patientDetails = JSON.parse(patientDetails);
+      } catch (e) {
+        console.error("Error parsing patientDetails:", e);
+      }
+    }
+
+    // Convert age to number if it's a string
+    if (patientDetails.age && typeof patientDetails.age === "string") {
+      patientDetails.age = parseInt(patientDetails.age, 10);
+    }
+
+    // Validate required patient details
+    if (!patientDetails.name || !patientDetails.gender || !patientDetails.phone) {
+      return res.status(400).json({
+        success: false,
+        message: "Patient details incomplete: Name, Gender, and Phone are required"
+      });
+    }
+
+    if (!patientDetails.age || isNaN(patientDetails.age)) {
+      return res.status(400).json({
+        success: false,
+        message: "Patient age is required and must be a valid number"
+      });
+    }
+
+    const {
+      reason,
+      symptoms,
+      appointmentDate,
+      appointmentTime,
+      consultationType,
+      consultationFee,
+      notes
+    } = req.body;
+
+    // Validation
+    if (!appointmentDate || !appointmentTime || !consultationType) {
+      return res.status(400).json({
+        success: false,
+        message: "Appointment date, time, and consultation type are required"
+      });
+    }
+
+    if (!reason || !symptoms) {
+      return res.status(400).json({
+        success: false,
+        message: "Reason and symptoms are required"
+      });
+    }
+
+    // Check slot availability before booking
+    const targetDate = new Date(appointmentDate);
+    targetDate.setHours(0, 0, 0, 0);
+
+    const nextDate = new Date(targetDate);
+    nextDate.setDate(nextDate.getDate() + 1);
+
+    // Check for existing appointment at same time (for this doctor)
+    const existingAppointment = await Appointment.findOne({
+      doctor: doctorId,
+      appointmentDate: { $gte: targetDate, $lt: nextDate },
+      appointmentTime,
+      status: { $in: ["pending", "confirmed"] }
+    });
+
+    if (existingAppointment) {
+      return res.status(400).json({
+        success: false,
+        message: "This time slot is already booked for this doctor"
+      });
+    }
+
+    const appointmentId = generateAppointmentId();
+
+    // Create appointment - Find or create a temporary patient ID
+    // For now, we'll store patient details but link to doctor
+    const appointment = new Appointment({
+      appointmentId,
+      patient: null,  // No patient account associated
+      doctor: doctorId,
+      consultationService: "Doctor Created Appointment",
+      consultationType,
+      bookingFor: "patient",
+      patientDetails,
+      reason,
+      symptoms,
+      symptomStartDate: new Date(),
+      symptomDuration: "ongoing",
+      previousDoctorConsultation: false,
+      previousCondition: "",
+      uploadedDocuments: [],
+      location: {
+        country: "India",
+        state: "",
+        city: "",
+        areaOrPincode: "",
+        fullAddress: "",
+        landmark: ""
+      },
+      appointmentDate: new Date(appointmentDate),
+      appointmentTime,
+      consultationFee: consultationFee || doctor.consultationFee || 500,
+      additionalCharges: 0,
+      totalAmount: consultationFee || doctor.consultationFee || 500,
+      status: "confirmed",  // Doctor-created appointments are auto-confirmed
+      termsAccepted: true,
+      clinicAddress: doctor.clinicAddress || null,
+      doctorNotes: notes || ""
+    });
+
+    const savedAppointment = await appointment.save();
+
+    res.status(201).json({
+      success: true,
+      message: "Appointment created successfully",
+      appointment: savedAppointment,
+      appointmentId
+    });
+  } catch (error) {
+    console.error("Appointment creation by doctor error:", error);
+    res.status(500).json({
+      success: false,
+      message: error.message || "Failed to create appointment"
     });
   }
 };
@@ -529,9 +1040,12 @@ export const getAppointmentDetails = async (req, res) => {
     }
 
     // Check authorization
+    const patientId = appointment.patient?._id?.toString();
+    const assignedDoctorId = appointment.doctor?._id?.toString();
+
     if (
-      appointment.patient._id.toString() !== userId &&
-      appointment.doctor._id.toString() !== userId &&
+      patientId !== userId &&
+      assignedDoctorId !== userId &&
       req.user.role !== "admin"
     ) {
       return res.status(403).json({
@@ -846,6 +1360,251 @@ export const generateVideoConsultationLink = async (req, res) => {
       videoLink
     });
   } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+// Save patient questionnaire
+export const savePatientQuestionnaire = async (req, res) => {
+  try {
+    const { appointmentId } = req.params;
+    const { basicInfo, medicalQuestions } = req.body || {};
+    const userId = req.user.id;
+
+    if (!appointmentId || !appointmentId.match(/^[a-fA-F0-9]{24}$/)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid appointment ID"
+      });
+    }
+
+    const appointment = await Appointment.findById(appointmentId);
+
+    if (!appointment) {
+      return res.status(404).json({
+        success: false,
+        message: "Appointment not found"
+      });
+    }
+
+    // Only the patient who booked the appointment can submit the questionnaire
+    if (!appointment.patient || appointment.patient.toString() !== String(userId)) {
+      return res.status(403).json({
+        success: false,
+        message: "Unauthorized to submit a questionnaire for this appointment"
+      });
+    }
+
+    // Prevent duplicate submissions for the same appointment
+    if (appointment.patientQuestionnaire?.isCompleted) {
+      return res.status(409).json({
+        success: false,
+        message: "Questionnaire has already been submitted for this appointment"
+      });
+    }
+
+    if (["cancelled", "rejected"].includes(appointment.status)) {
+      return res.status(400).json({
+        success: false,
+        message: `Cannot submit a questionnaire for a ${appointment.status} appointment`
+      });
+    }
+
+    // Validate basic information
+    if (!basicInfo || typeof basicInfo !== "object") {
+      return res.status(400).json({
+        success: false,
+        message: "Basic patient information is required"
+      });
+    }
+
+    const fullName = typeof basicInfo.fullName === "string" ? basicInfo.fullName.trim() : "";
+    const age = Number.parseInt(basicInfo.age, 10);
+    const gender = normalizeGender(basicInfo.gender);
+    const mobileNumber = typeof basicInfo.mobileNumber === "string" ? basicInfo.mobileNumber.trim() : "";
+    const emailAddress = typeof basicInfo.emailAddress === "string" ? basicInfo.emailAddress.trim() : "";
+
+    if (!fullName || fullName.length > 100) {
+      return res.status(400).json({
+        success: false,
+        message: "Name is required and must be under 100 characters"
+      });
+    }
+
+    if (
+      String(basicInfo.age ?? "").trim() === "" ||
+      !Number.isInteger(age) ||
+      age < 1 ||
+      age > 120
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Age must be a valid number between 1 and 120"
+      });
+    }
+
+    if (!gender) {
+      return res.status(400).json({
+        success: false,
+        message: "Please select your gender"
+      });
+    }
+
+    if (!isValidPhone(mobileNumber)) {
+      return res.status(400).json({
+        success: false,
+        message: "Please enter a valid mobile number"
+      });
+    }
+
+    if (!isValidEmail(emailAddress) || emailAddress.length > 254) {
+      return res.status(400).json({
+        success: false,
+        message: "Please enter a valid email address"
+      });
+    }
+
+    const rawReasons =
+      req.body?.reasons ??
+      basicInfo.appointmentReasons ??
+      req.body?.reason ??
+      basicInfo.appointmentReason;
+    const normalizedReasons = parseReasonsInput(rawReasons, basicInfo.appointmentReason);
+    const reasonValidation = validatePatientReasons(
+      normalizedReasons,
+      req.body?.symptoms
+    );
+
+    if (reasonValidation.error) {
+      return res.status(400).json({
+        success: false,
+        message: reasonValidation.error
+      });
+    }
+
+    const appointmentReason = reasonValidation.legacyReason;
+    const savedSymptoms = reasonValidation.symptoms;
+
+    const existingQuestionnaire = appointment.patientQuestionnaire || {};
+    const bookingFor = existingQuestionnaire.bookingFor || appointment.bookingFor || "myself";
+    const recipientSource = existingQuestionnaire.recipientDetails || appointment.patientDetails || {};
+    const consultationType =
+      existingQuestionnaire.consultationType || appointment.consultationType || "";
+
+    const questionnaire = {
+      patient: appointment.patient,
+      doctor: appointment.doctor,
+      basicInfo: {
+        fullName,
+        age,
+        gender,
+        mobileNumber,
+        emailAddress,
+        appointmentReason,
+        appointmentReasons: normalizedReasons
+      },
+      bookingFor,
+      recipientDetails: {
+        name: recipientSource.name || fullName,
+        age: recipientSource.age || age,
+        gender: recipientSource.gender || gender,
+        mobileNumber: recipientSource.mobileNumber || recipientSource.phone || mobileNumber,
+        emailAddress: recipientSource.emailAddress || recipientSource.email || "",
+        relationship: recipientSource.relationship || ""
+      },
+      symptoms: savedSymptoms,
+      reasons: normalizedReasons,
+      consultationType,
+      medicalQuestions: [],
+      completedAt: new Date(),
+      isCompleted: true
+    };
+
+    // Atomic conditional update prevents duplicate submissions under concurrent requests
+    const updatedAppointment = await Appointment.findOneAndUpdate(
+      {
+        _id: appointmentId,
+        patient: userId,
+        "patientQuestionnaire.isCompleted": { $ne: true }
+      },
+      {
+        $set: {
+          patientQuestionnaire: questionnaire,
+          reason: appointmentReason,
+          reasons: normalizedReasons,
+          symptoms: savedSymptoms
+        }
+      },
+      { new: true, runValidators: true }
+    )
+      .populate("patient", "name email phone age gender")
+      .populate("doctor", "name specialization");
+
+    if (!updatedAppointment) {
+      return res.status(409).json({
+        success: false,
+        message: "Questionnaire has already been submitted for this appointment"
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Questionnaire submitted successfully",
+      appointment: updatedAppointment,
+      questionnaire: updatedAppointment.patientQuestionnaire
+    });
+  } catch (error) {
+    console.error("Error saving questionnaire:", error);
+    res.status(500).json({
+      success: false,
+      message: error.message || "Failed to submit questionnaire"
+    });
+  }
+};
+
+// Get appointment questionnaire
+export const getAppointmentQuestionnaire = async (req, res) => {
+  try {
+    const { appointmentId } = req.params;
+    const userId = req.user.id;
+
+    if (!appointmentId || !appointmentId.match(/^[a-fA-F0-9]{24}$/)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid appointment ID"
+      });
+    }
+
+    const appointment = await Appointment.findById(appointmentId);
+
+    if (!appointment) {
+      return res.status(404).json({
+        success: false,
+        message: "Appointment not found"
+      });
+    }
+
+    // Verify authorization: patient, assigned doctor, or admin
+    const isPatient = appointment.patient && appointment.patient.toString() === String(userId);
+    const isDoctor = appointment.doctor && appointment.doctor.toString() === String(userId);
+    const isAdmin = req.user.role === "admin";
+
+    if (!isPatient && !isDoctor && !isAdmin) {
+      return res.status(403).json({
+        success: false,
+        message: "Unauthorized to access this appointment"
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      questionnaire: appointment.patientQuestionnaire || null
+    });
+  } catch (error) {
+    console.error("Error fetching questionnaire:", error);
     res.status(500).json({
       success: false,
       message: error.message

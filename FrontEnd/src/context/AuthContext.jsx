@@ -12,20 +12,31 @@ export function AuthProvider({ children }) {
     }
   });
 
+  const [isVerified, setIsVerified] = useState(() => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user")) || null;
+      return user?.isVerified || false;
+    } catch {
+      return false;
+    }
+  });
+
   const login = (data) => {
     localStorage.setItem("token", data.token);
     localStorage.setItem("user", JSON.stringify(data.user));
     setUser(data.user);
+    setIsVerified(data.user?.isVerified || false);
   };
 
   const logout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     setUser(null);
+    setIsVerified(false);
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={{ user, isVerified, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

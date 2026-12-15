@@ -1,485 +1,326 @@
-/* Browse Doctors Page - Using MediMind Theme Colors */
+/* Browse Doctors page — blue & white patient theme */
 
-.bd-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 20px;
+.browse-doctors-page .bd-retry-btn {
+  margin-left: auto;
+  flex-shrink: 0;
 }
 
-/* Page Heading */
-.page-heading {
-  margin-bottom: 25px;
+.browse-doctors-page .bd-filter-panel {
+  padding: 18px 20px;
 }
 
-.page-heading .eyebrow {
-  color: var(--primary);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  margin: 0 0 9px 0;
-}
-
-.page-heading h1 {
-  font-size: 25px;
-  font-weight: 800;
-  margin: 0;
-  color: var(--text);
-  font-family: 'Plus Jakarta Sans';
-  letter-spacing: -0.8px;
-}
-
-.page-heading .muted {
-  color: var(--muted);
-  font-size: 12px;
-  margin: 7px 0 0;
-}
-
-/* Filters Section */
-.bd-filters {
+.browse-doctors-page .bd-filters-grid {
   display: grid;
-  grid-template-columns: 1fr auto auto;
-  gap: 16px;
-  margin-bottom: 25px;
-  align-items: flex-end;
-  background: white;
-  padding: 16px;
-  border-radius: 13px;
-  border: 1px solid var(--border);
+  grid-template-columns:
+    minmax(220px, 1.6fr) minmax(160px, 1fr) minmax(160px, 1fr)
+    auto;
+  align-items: end;
+  gap: 14px;
 }
 
-.bd-search {
+.browse-doctors-page .bd-control {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.browse-doctors-page .bd-input-wrap {
+  position: relative;
+  min-width: 0;
+}
+
+.browse-doctors-page .bd-input-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--mm-muted);
+  pointer-events: none;
+}
+
+.mm-patient-page.browse-doctors-page
+  .bd-filters-grid
+  .bd-input-wrap
+  input[type="search"] {
+  padding-left: 36px;
+}
+
+.browse-doctors-page .bd-filter-actions {
+  display: flex;
+  align-items: flex-end;
+}
+
+.browse-doctors-page .bd-filter-actions .mm-btn {
+  min-height: 42px;
+}
+
+.browse-doctors-page .bd-results-head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  background: #f6f8f7;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 11px 13px;
-  flex: 1;
+  justify-content: space-between;
+  gap: 10px 16px;
+  flex-wrap: wrap;
 }
 
-.bd-search svg {
-  color: var(--muted);
-  flex-shrink: 0;
-  width: 18px;
-  height: 18px;
-}
-
-.bd-search input {
-  flex: 1;
-  border: none;
-  outline: none;
-  font-size: 11px;
-  color: var(--text);
-  background: transparent;
-  font-family: inherit;
-}
-
-.bd-search input::placeholder {
-  color: var(--muted);
-}
-
-.bd-filter-select {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.bd-filter-select label {
-  font-size: 10px;
+.browse-doctors-page .bd-results-head h2 {
+  margin: 0;
+  color: var(--mm-text);
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 18px;
   font-weight: 700;
-  color: var(--muted);
-  letter-spacing: 1px;
-  text-transform: uppercase;
 }
 
-.bd-filter-select select {
-  padding: 11px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: white;
-  color: var(--text);
-  font-size: 11px;
-  cursor: pointer;
-  transition: all 0.2s;
-  font-family: inherit;
-  font-weight: 600;
+.browse-doctors-page .bd-results-head p {
+  margin: 4px 0 0;
+  color: var(--mm-muted);
+  font-size: 12.5px;
+  line-height: 1.5;
 }
 
-.bd-filter-select select:hover {
-  border-color: var(--primary);
-  background: #fbfcfc;
+.browse-doctors-page .bd-state-card {
+  padding: 6px;
 }
 
-.bd-filter-select select:focus {
-  outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(21, 157, 129, 0.1);
+.browse-doctors-page .bd-error-icon {
+  background: var(--mm-danger-bg);
+  color: var(--mm-danger);
 }
 
-.bd-results-count {
-  font-size: 11px;
-  color: var(--muted);
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-}
-
-/* Doctors Grid */
-.bd-doctors-grid {
+.browse-doctors-page .bd-doctors-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
   gap: 16px;
-  margin-bottom: 40px;
+  align-items: stretch;
 }
 
-/* Doctor Card */
-.bd-doctor-card {
-  background: white;
-  border-radius: 13px;
-  padding: 16px;
-  border: 1px solid var(--border);
-  transition: all 0.3s;
+.browse-doctors-page .bd-doctor-card {
+  padding: 18px;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-}
-
-.bd-doctor-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
-  border-color: var(--primary);
-}
-
-/* Card Top */
-.bd-card-top {
-  display: flex;
   gap: 12px;
-  margin-bottom: 12px;
-  align-items: flex-start;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
-.bd-doctor-photo {
-  width: 70px;
-  height: 70px;
-  border-radius: 10px;
+.browse-doctors-page .bd-doctor-card:hover {
+  border-color: #b7d2ea;
+  box-shadow: 0 8px 22px rgba(15, 46, 79, 0.08);
+}
+
+.browse-doctors-page .bd-doctor-card.is-unavailable {
+  background: #fbfdff;
+}
+
+.browse-doctors-page .bd-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.browse-doctors-page .bd-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
   overflow: hidden;
   flex-shrink: 0;
-  background: #f6f8f7;
-  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  background: var(--mm-blue-soft);
+  border: 1px solid #d5e5f3;
 }
 
-.bd-doctor-photo img {
+.browse-doctors-page .bd-avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
 }
 
-.bd-doctor-header {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 2px;
-}
-
-.bd-doctor-header h3 {
-  margin: 0;
-  font-size: 12px;
-  color: var(--text);
-  font-weight: 700;
-  font-family: 'Plus Jakarta Sans';
-}
-
-.bd-specialty {
-  margin: 0;
-  font-size: 10px;
-  color: var(--primary);
+.browse-doctors-page .bd-avatar-fallback {
+  color: var(--mm-blue-dark);
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 19px;
   font-weight: 700;
   letter-spacing: 0.5px;
-  text-transform: uppercase;
 }
 
-.bd-rating {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  font-size: 10px;
-  color: #f59e0b;
-  font-weight: 700;
-  margin-top: 2px;
-}
-
-.bd-rating svg {
-  width: 12px;
-  height: 12px;
-}
-
-/* Stats */
-.bd-stats {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 10px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid #f0f3f2;
-  font-size: 10px;
-  flex-wrap: wrap;
-}
-
-.bd-stat-item {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  color: var(--muted);
-}
-
-.bd-stat-item svg {
-  color: var(--primary);
-  flex-shrink: 0;
-  width: 13px;
-  height: 13px;
-}
-
-/* Bio Preview */
-.bd-bio-preview {
-  font-size: 10px;
-  color: var(--muted);
-  line-height: 1.4;
-  margin: 10px 0;
+.browse-doctors-page .bd-card-identity {
   flex: 1;
+  min-width: 0;
 }
 
-/* Quick Services */
-.bd-quick-services {
+.browse-doctors-page .bd-name-row {
   display: flex;
-  gap: 6px;
-  margin-bottom: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px 8px;
   flex-wrap: wrap;
 }
 
-.bd-service-tag {
-  display: inline-block;
-  font-size: 16px;
-  opacity: 0.6;
-  transition: all 0.2s;
-}
-
-.bd-service-tag:hover {
-  opacity: 1;
-  transform: scale(1.1);
-}
-
-/* View Button */
-.bd-view-btn {
-  padding: 10px 12px;
-  background: var(--primary);
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.2s;
-  margin-top: auto;
-  font-family: inherit;
-}
-
-.bd-view-btn:hover {
-  background: var(--primary-dark);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(21, 157, 129, 0.2);
-}
-
-.bd-view-btn:active {
-  transform: translateY(0px);
-}
-
-/* Empty State */
-.bd-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  min-height: 300px;
-  color: var(--muted);
-  background: white;
-  border-radius: 13px;
-  border: 1px solid var(--border);
-  padding: 20px;
-  grid-column: 1 / -1;
-}
-
-.bd-empty svg {
-  color: #e9efed;
-  width: 60px;
-  height: 60px;
-}
-
-.bd-empty p {
-  font-size: 11px;
+.browse-doctors-page .bd-name-row h3 {
   margin: 0;
-  color: var(--muted);
-  font-weight: 600;
-}
-
-.bd-empty button {
-  padding: 10px 16px;
-  background: var(--primary);
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 11px;
+  color: var(--mm-text);
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 16px;
   font-weight: 700;
-  cursor: pointer;
-  margin-top: 8px;
-  transition: all 0.2s;
-  font-family: inherit;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
-.bd-empty button:hover {
-  background: var(--primary-dark);
-  transform: translateY(-1px);
-}
-
-/* Error */
-.bd-error {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  border-radius: 10px;
-  padding: 12px 16px;
-  margin-bottom: 20px;
-  color: #991b1b;
-  font-size: 11px;
-}
-
-.bd-error svg {
+.browse-doctors-page .bd-name-row .mm-badge {
   flex-shrink: 0;
 }
 
-/* Loading */
-.bd-loading {
+.browse-doctors-page .bd-specialization {
+  margin: 4px 0 0;
+  color: var(--mm-blue);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.browse-doctors-page .bd-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  color: #b45309;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.browse-doctors-page .bd-rating svg {
+  flex-shrink: 0;
+}
+
+.browse-doctors-page .bd-info-list {
+  list-style: none;
+  margin: 0;
+  padding: 12px 0 0;
+  border-top: 1px solid #edf3f8;
+  display: grid;
+  gap: 8px;
+}
+
+.browse-doctors-page .bd-info-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--mm-body);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.browse-doctors-page .bd-info-list li svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--mm-blue);
+}
+
+.browse-doctors-page .bd-info-list li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.browse-doctors-page .bd-info-list li strong {
+  color: var(--mm-text);
+  font-weight: 700;
+}
+
+.browse-doctors-page .bd-bio-preview {
+  margin: 0;
+  color: var(--mm-muted);
+  font-size: 12px;
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.browse-doctors-page .bd-services {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.browse-doctors-page .bd-service-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid #d5e5f3;
+  background: var(--mm-blue-light);
+  color: var(--mm-blue-dark);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.browse-doctors-page .bd-service-tag svg {
+  flex-shrink: 0;
+}
+
+.browse-doctors-page .bd-card-actions {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  min-height: 400px;
-  color: var(--muted);
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
 }
 
-.bd-loading .spinner {
-  animation: spin 1s linear infinite;
-  width: 40px;
-  height: 40px;
-  color: var(--primary);
+.browse-doctors-page .bd-card-actions .mm-btn {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 12px;
+  font-size: 12.5px;
 }
 
-/* Animations */
-@keyframes spin {
-  from {
-    transform: rotate(0deg);
+@media (max-width: 1000px) {
+  .browse-doctors-page .bd-filters-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  to {
-    transform: rotate(360deg);
+
+  .browse-doctors-page .bd-control:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .browse-doctors-page .bd-filter-actions {
+    grid-column: 1 / -1;
+  }
+
+  .browse-doctors-page .bd-filter-actions .mm-btn {
+    width: 100%;
   }
 }
 
-/* Responsive - Tablet */
-@media (max-width: 1024px) {
-  .bd-doctors-grid {
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  }
-}
-
-/* Responsive - Mobile Tablet */
-@media (max-width: 768px) {
-  .bd-container {
+@media (max-width: 640px) {
+  .browse-doctors-page .bd-filter-panel {
     padding: 16px;
   }
 
-  .page-heading h1 {
-    font-size: 22px;
-  }
-
-  .page-heading .muted {
-    font-size: 11px;
-  }
-
-  .bd-filters {
-    grid-template-columns: 1fr;
-    gap: 12px;
-    padding: 12px;
-  }
-
-  .bd-filter-select select {
-    width: 100%;
-  }
-
-  .bd-doctors-grid {
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 12px;
-  }
-
-  .bd-results-count {
-    grid-column: 1 / -1;
-  }
-}
-
-/* Responsive - Mobile */
-@media (max-width: 480px) {
-  .bd-container {
-    padding: 12px;
-  }
-
-  .page-heading h1 {
-    font-size: 20px;
-  }
-
-  .page-heading .muted {
-    font-size: 10px;
-  }
-
-  .bd-filters {
-    grid-template-columns: 1fr;
-    gap: 10px;
-    padding: 12px;
-  }
-
-  .bd-results-count {
-    display: none;
-  }
-
-  .bd-doctors-grid {
+  .browse-doctors-page .bd-filters-grid {
     grid-template-columns: 1fr;
     gap: 12px;
   }
 
-  .bd-card-top {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 10px;
+  .browse-doctors-page .bd-control:first-child,
+  .browse-doctors-page .bd-filter-actions {
+    grid-column: auto;
   }
 
-  .bd-doctor-photo {
-    width: 100px;
-    height: 100px;
+  .browse-doctors-page .bd-doctor-card {
+    padding: 16px;
   }
 
-  .bd-doctor-header {
-    align-items: center;
+  .browse-doctors-page .bd-card-actions .mm-btn {
+    min-height: 44px;
   }
 
-  .bd-stats {
-    justify-content: center;
-  }
-
-  .bd-bio-preview {
-    margin: 8px 0;
+  .browse-doctors-page .bd-retry-btn {
+    margin-left: 0;
   }
 }

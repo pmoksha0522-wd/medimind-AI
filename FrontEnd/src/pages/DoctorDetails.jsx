@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import React, { useState, useEffect, useRef } from "react";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import axios from "axios";
 import {
@@ -22,6 +22,9 @@ export default function DoctorDetails() {
   const { doctorId } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const [searchParams] = useSearchParams();
+  const availabilityRef = useRef(null);
+  const shouldScrollToBooking = searchParams.get("book") === "true";
 
   const [doctor, setDoctor] = useState(null);
   const [availability, setAvailability] = useState([]);
@@ -53,6 +56,15 @@ export default function DoctorDetails() {
       fetchAvailability();
     }
   }, [selectedDate, consultationType, doctorId]);
+
+  useEffect(() => {
+    if (!loading && doctor && shouldScrollToBooking && availabilityRef.current) {
+      availabilityRef.current.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    }
+  }, [loading, doctor, shouldScrollToBooking]);
 
   const fetchDoctorDetails = async () => {
     try {
@@ -165,13 +177,18 @@ export default function DoctorDetails() {
       );
 
       if (response.data.success) {
+        const createdAppointment = response.data.appointment;
         setShowBooking(false);
-        navigate("/appointments", {
-          state: {
-            message: `Appointment booked successfully! ID: ${response.data.appointmentId}`,
-            appointmentId: response.data.appointmentId
-          }
-        });
+        if (createdAppointment?._id) {
+          navigate(`/questionnaire/${createdAppointment._id}`);
+        } else {
+          navigate("/appointments", {
+            state: {
+              message: `Appointment booked successfully! ID: ${response.data.appointmentId}`,
+              appointmentId: response.data.appointmentId
+            }
+          });
+        }
       }
     } catch (err) {
       setError(err.response?.data?.message || "Failed to book appointment");
@@ -323,7 +340,7 @@ export default function DoctorDetails() {
         </div>
 
         {/* Availability Section */}
-        <div className="dd-availability-card">
+        <div className="dd-availability-card" ref={availabilityRef}>
           <h2>Book Appointment</h2>
 
           {/* Consultation Type Selection */}

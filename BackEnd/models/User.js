@@ -32,6 +32,10 @@ const userSchema = new mongoose.Schema(
       type: Number,
       default: null
     },
+    dateOfBirth: {
+      type: String,
+      default: ""
+    },
     gender: {
       type: String,
       default: ""
@@ -40,7 +44,37 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: ""
     },
+    // Patient-specific fields
+    bloodGroup: {
+      type: String,
+      default: ""
+    },
+    allergies: {
+      type: String,
+      default: ""
+    },
+    medicalConditions: {
+      type: String,
+      default: ""
+    },
+    currentMedications: {
+      type: String,
+      default: ""
+    },
+    previousMedicalHistory: {
+      type: String,
+      default: ""
+    },
+    emergencyContact: {
+      type: String,
+      default: ""
+    },
     // Doctor-specific fields
+    registrationNumber: {
+      type: String,
+      default: "",
+      trim: true
+    },
     specialization: {
       type: String,
       default: null
@@ -53,6 +87,11 @@ const userSchema = new mongoose.Schema(
       type: Number,
       default: null
     },
+    hospitalName: {
+      type: String,
+      default: "",
+      trim: true
+    },
     clinicAddress: {
       type: String,
       default: null
@@ -61,9 +100,55 @@ const userSchema = new mongoose.Schema(
       type: Number,
       default: 0
     },
+    languages: {
+      type: [String],
+      default: []
+    },
     bio: {
       type: String,
       default: ""
+    },
+    workingDays: {
+      type: [String],
+      default: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
+    },
+    availableFrom: {
+      type: String,
+      default: "09:00"
+    },
+    availableTo: {
+      type: String,
+      default: "17:00"
+    },
+    morningSessionEnabled: {
+      type: Boolean,
+      default: true
+    },
+    morningStart: {
+      type: String,
+      default: "09:00"
+    },
+    morningEnd: {
+      type: String,
+      default: "12:00"
+    },
+    eveningSessionEnabled: {
+      type: Boolean,
+      default: true
+    },
+    eveningStart: {
+      type: String,
+      default: "16:00"
+    },
+    eveningEnd: {
+      type: String,
+      default: "20:00"
+    },
+    consultationDuration: {
+      type: Number,
+      default: 30,
+      min: 5,
+      max: 240
     },
     rating: {
       type: Number,
@@ -83,6 +168,19 @@ const userSchema = new mongoose.Schema(
       type: [String],
       enum: ["phone", "clinic", "home-visit"],
       default: ["phone", "clinic"]
+    },
+    // Verification status
+    isVerified: {
+      type: Boolean,
+      default: false
+    },
+    lastVerificationAt: {
+      type: Date,
+      default: null
+    },
+    verificationAttempts: {
+      type: Number,
+      default: 0
     }
   },
   { timestamps: true }

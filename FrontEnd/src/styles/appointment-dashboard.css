@@ -588,3 +588,36 @@
     grid-template-columns: 1fr;
   }
 }
+
+.mm-apt-video-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(21, 157, 129, 0.14);
+  color: #087d68;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.mm-apt-video-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(21, 157, 129, 0.25);
+  border-radius: 8px;
+  background: rgba(21, 157, 129, 0.08);
+  color: #0f4f43;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.mm-apt-video-notice svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #159d81;
+}

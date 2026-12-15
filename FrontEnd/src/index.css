@@ -26,6 +26,18 @@ button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 a { text-decoration: none; color: inherit; }
 
+/* New Navigation Layout */
+.app-layout-with-nav {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.page-content-with-nav {
+  flex: 1;
+}
+
+/* Legacy Sidebar Layout (keeping for compatibility) */
 .app-layout { display: flex; min-height: 100vh; }
 
 .sidebar {

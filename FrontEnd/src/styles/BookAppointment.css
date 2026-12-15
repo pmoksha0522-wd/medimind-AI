@@ -975,3 +975,632 @@
     font-size: 12px;
   }
 }
+
+/* ===================================================================
+   Streamlined Booking Questionnaire
+   =================================================================== */
+
+.ba-stepper {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding-bottom: 6px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.ba-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--ba-border);
+  border-radius: 999px;
+  background: var(--ba-surface);
+  color: var(--ba-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ba-step-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ba-bg);
+  color: var(--ba-muted);
+  font-size: 11px;
+}
+
+.ba-step.active {
+  border-color: var(--ba-primary);
+  background: var(--ba-primary-light);
+  color: var(--ba-primary-dark);
+}
+
+.ba-step.active .ba-step-number {
+  background: var(--ba-primary);
+  color: #ffffff;
+}
+
+.ba-step.completed {
+  border-color: rgba(21, 157, 129, 0.35);
+  color: var(--ba-primary-dark);
+}
+
+.ba-step.completed .ba-step-number {
+  background: var(--ba-primary-light);
+  color: var(--ba-primary-dark);
+}
+
+.ba-phase-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ba-step-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--ba-primary);
+}
+
+.ba-phase-desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ba-muted);
+}
+
+.ba-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.ba-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ba-field-full {
+  grid-column: 1 / -1;
+}
+
+.ba-field label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ba-text);
+}
+
+.ba-field input,
+.ba-field select,
+.ba-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1.5px solid var(--ba-border);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--ba-text);
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.ba-field textarea {
+  min-height: 112px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.ba-field input:focus,
+.ba-field select:focus,
+.ba-field textarea:focus {
+  outline: none;
+  border-color: var(--ba-primary);
+  box-shadow: 0 0 0 3px rgba(21, 157, 129, 0.14);
+}
+
+.ba-field input.ba-input-error,
+.ba-field select.ba-input-error,
+.ba-field textarea.ba-input-error {
+  border-color: var(--ba-error);
+  background: #fffafa;
+}
+
+.ba-field input.ba-input-error:focus,
+.ba-field select.ba-input-error:focus,
+.ba-field textarea.ba-input-error:focus {
+  border-color: var(--ba-error);
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.14);
+}
+
+.ba-field.has-error .mm-dp-trigger {
+  border-color: var(--ba-error) !important;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+}
+
+.ba-required {
+  color: var(--ba-error);
+}
+
+.ba-optional {
+  color: var(--ba-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ba-field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  color: #dc2626;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.ba-field-error svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.ba-profile-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--ba-primary-light);
+  color: var(--ba-primary-dark);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.ba-checkbox.has-error {
+  color: #b91c1c;
+}
+
+.ba-checkbox.has-error input[type="checkbox"] {
+  accent-color: var(--ba-error);
+}
+
+.ba-selection-cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ba-booking-card {
+  position: relative;
+  width: 100%;
+  font-family: inherit;
+  color: inherit;
+  font-size: inherit;
+}
+
+.ba-selection-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(21, 157, 129, 0.12);
+}
+
+.ba-booking-card.selected .ba-selection-icon {
+  background: var(--ba-primary);
+}
+
+.ba-booking-card.selected .ba-selection-icon svg {
+  color: #ffffff;
+}
+
+.ba-selected-check {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ba-primary);
+}
+
+.ba-selected-check svg {
+  color: #ffffff;
+}
+
+.ba-profile-summary {
+  padding: 18px;
+  border: 1.5px solid rgba(21, 157, 129, 0.22);
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--ba-primary-light) 0%, #f8fdfb 100%);
+}
+
+.ba-profile-summary-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
+  color: var(--ba-primary);
+}
+
+.ba-profile-summary-header h3 {
+  margin: 0 0 3px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ba-text);
+}
+
+.ba-profile-summary-header p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ba-muted);
+}
+
+.ba-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.ba-summary-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border: 1px solid var(--ba-border);
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.ba-summary-grid span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--ba-muted);
+}
+
+.ba-summary-grid strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ba-text);
+  word-break: break-word;
+}
+
+.ba-recipient-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border: 1.5px solid var(--ba-border);
+  border-radius: 12px;
+  background: #fbfdfd;
+}
+
+.ba-recipient-card h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ba-text);
+}
+
+.ba-recipient-desc {
+  margin: -6px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ba-muted);
+}
+
+.ba-options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ba-option-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--ba-border);
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--ba-text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.ba-option-card:hover {
+  border-color: var(--ba-primary);
+  background: #f7fcfa;
+}
+
+.ba-option-card.selected {
+  border-color: var(--ba-primary);
+  background: var(--ba-primary-light);
+  color: var(--ba-primary-dark);
+  box-shadow: 0 0 0 1px rgba(21, 157, 129, 0.15);
+}
+
+.ba-option-input,
+.ba-consult-card-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ba-option-card:focus-within,
+.ba-consultation-card:focus-within {
+  outline: 3px solid rgba(21, 157, 129, 0.25);
+  outline-offset: 2px;
+}
+
+.ba-option-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #c6d3cf;
+  border-radius: 6px;
+  background: #ffffff;
+  color: transparent;
+  transition: all 0.2s;
+}
+
+.ba-option-card.selected .ba-option-check,
+.ba-consultation-card.selected .ba-option-check {
+  border-color: var(--ba-primary);
+  background: var(--ba-primary);
+  color: #ffffff;
+}
+
+.ba-option-label {
+  line-height: 1.35;
+}
+
+.ba-options-grid.has-error .ba-option-card,
+.ba-consultation-cards.has-error .ba-consultation-card {
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
+.ba-other-field {
+  padding: 16px;
+  border: 1.5px dashed rgba(21, 157, 129, 0.35);
+  border-radius: 10px;
+  background: #f8fdfb;
+}
+
+.ba-other-field.has-error {
+  border-color: rgba(239, 68, 68, 0.6);
+  background: #fffafa;
+}
+
+.ba-consultation-cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ba-consultation-card {
+  align-items: flex-start;
+  gap: 10px;
+  padding: 22px 20px;
+  font-family: inherit;
+  color: inherit;
+  text-align: left;
+  width: 100%;
+}
+
+.ba-consultation-card h3 {
+  font-size: 16px;
+}
+
+.ba-consultation-card p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ba-consultation-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: rgba(21, 157, 129, 0.12);
+}
+
+.ba-consultation-card.selected .ba-consultation-icon {
+  background: var(--ba-primary);
+}
+
+.ba-consultation-card.selected .ba-consultation-icon svg {
+  color: #ffffff;
+}
+
+.ba-consult-check {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+
+.ba-option-check svg {
+  color: inherit;
+  pointer-events: none;
+}
+
+.ba-video-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid rgba(21, 157, 129, 0.25);
+  border-radius: 10px;
+  background: linear-gradient(
+    135deg,
+    rgba(21, 157, 129, 0.12) 0%,
+    rgba(228, 247, 241, 0.7) 100%
+  );
+  color: var(--ba-text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ba-video-note svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--ba-primary);
+}
+
+.ba-video-note-compact {
+  margin-top: 10px;
+  padding: 10px 12px;
+  font-size: 12px;
+}
+
+.ba-doctor-card {
+  font-family: inherit;
+  color: inherit;
+  align-items: flex-start;
+}
+
+.ba-doctor-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--ba-primary-light);
+  color: var(--ba-primary-dark);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.ba-doctor-card.selected .ba-doctor-avatar {
+  background: var(--ba-primary);
+  color: #ffffff;
+}
+
+.ba-doctors-grid.has-error .ba-doctor-card {
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
+.ba-retry-btn {
+  margin-top: 8px;
+  padding: 6px 12px;
+  border: 1px solid rgba(21, 157, 129, 0.4);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--ba-primary-dark);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ba-slots-grid:focus-visible {
+  outline: 2px solid rgba(21, 157, 129, 0.35);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.ba-summary-note {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: var(--ba-muted);
+}
+
+.ba-summary-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ba-primary-dark);
+}
+
+.ba-summary-item strong {
+  text-align: right;
+  word-break: break-word;
+}
+
+.ba-summary-item-wrap {
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ba-summary-item-wrap strong {
+  max-width: 65%;
+  white-space: pre-wrap;
+}
+
+.ba-success-actions .ba-btn-primary,
+.ba-success-actions .ba-btn-secondary {
+  width: 100%;
+  font-family: inherit;
+}
+
+@media (max-width: 640px) {
+  .ba-container {
+    padding: 18px 12px;
+  }
+
+  .ba-content {
+    padding: 24px 18px;
+    border-radius: 12px;
+  }
+
+  .ba-form-grid,
+  .ba-options-grid,
+  .ba-consultation-cards,
+  .ba-selection-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .ba-step {
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+
+  .ba-btn-prev,
+  .ba-btn-next {
+    padding: 12px 14px;
+  }
+
+  .ba-summary-item strong {
+    max-width: 100%;
+    text-align: left;
+  }
+
+  .ba-summary-item-wrap strong {
+    max-width: 100%;
+  }
+
+  .ba-recipient-card,
+  .ba-profile-summary {
+    padding: 14px;
+  }
+
+  .ba-success-card {
+    padding: 32px 20px;
+  }
+}

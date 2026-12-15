@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import {
+  Activity,
   AlertCircle,
   ArrowLeft,
   ArrowRight,
@@ -12,12 +13,15 @@ import {
   Loader2,
   Lock,
   Mail,
+  ShieldCheck,
+  Sparkles,
   Stethoscope,
   UserRound,
   Calendar,
 } from "lucide-react";
-import AuroraFlow from "@/components/ui/aurora-flow";
+import DimensionalField from "@/components/ui/dimensional-field";
 import "../styles/auth.css";
+import "../styles/dimensional-auth.css";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -163,19 +167,77 @@ export default function Signup() {
   };
 
   return (
-    <div className="mm-auth-page">
+    <div className="mm-auth-page mm-auth-dimensional">
       <div className="mm-auth-bg-layer" aria-hidden="true">
-        <AuroraFlow preset="medimind" className="mm-auth-aurora" />
-        <div className="mm-auth-vignette" />
+        <DimensionalField className="mm-auth-dimensional-field" />
+        <div className="mm-auth-grid-overlay" />
+        <div className="mm-auth-noise-overlay" />
+        <div className="mm-auth-vignette mm-auth-vignette-dimensional" />
       </div>
 
-      <main className="mm-auth-shell mm-auth-shell-signup">
-        <Link to="/" className="mm-auth-back-link">
-          <ArrowLeft size={15} />
-          Back to Home
-        </Link>
+      <main className="mm-dim-shell">
+        <div className="mm-dim-topbar">
+          <Link to="/" className="mm-auth-back-link mm-dim-back-link">
+            <ArrowLeft size={15} />
+            Back to Home
+          </Link>
+          <span className="mm-dim-system-status">
+            <span className="mm-dim-status-dot" />
+            Dimensional Core v4.5
+          </span>
+        </div>
 
-        <section className="mm-auth-card" aria-labelledby="signup-heading">
+        <div className="mm-dim-layout">
+          <section className="mm-dim-showcase" aria-label="MediMind AI overview">
+            <div className="mm-dim-badge">
+              <Sparkles size={13} />
+              Join the MediMind Network
+            </div>
+            <h2 className="mm-dim-heading">
+              Your health,{" "}
+              <span className="mm-dim-gradient-text">intelligently</span>{" "}
+              connected.
+            </h2>
+            <p className="mm-dim-copy">
+              Create your secure profile and unlock AI-assisted health
+              insights, verified doctors, and a complete care timeline.
+            </p>
+            <ul className="mm-dim-feature-list">
+              <li>
+                <span className="mm-dim-feature-icon">
+                  <Activity size={17} />
+                </span>
+                <div className="mm-dim-feature-text">
+                  <strong>Personal health intelligence</strong>
+                  <span>AI predictions and symptom tracking</span>
+                </div>
+              </li>
+              <li>
+                <span className="mm-dim-feature-icon">
+                  <Stethoscope size={17} />
+                </span>
+                <div className="mm-dim-feature-text">
+                  <strong>Expert consultations</strong>
+                  <span>Connect with doctors and book visits</span>
+                </div>
+              </li>
+              <li>
+                <span className="mm-dim-feature-icon">
+                  <ShieldCheck size={17} />
+                </span>
+                <div className="mm-dim-feature-text">
+                  <strong>Secure by design</strong>
+                  <span>Your medical data stays private</span>
+                </div>
+              </li>
+            </ul>
+          </section>
+
+          <section className="mm-dim-panel mm-dim-panel-signup">
+            <div
+              className="mm-auth-card mm-dim-card mm-dim-card-signup"
+              aria-labelledby="signup-heading"
+            >
           <div className="mm-auth-brand">
             <span className="mm-auth-brand-icon">
               <HeartPulse size={22} />
@@ -464,7 +526,9 @@ export default function Signup() {
             Already have an account?
             <Link to="/login">Sign In</Link>
           </p>
-        </section>
+            </div>
+          </section>
+        </div>
       </main>
     </div>
   );

@@ -1,0 +1,475 @@
+/* =====================================================
+   DOCTOR LAYOUT STYLES
+   ===================================================== */
+
+:root {
+  --doctor-primary: #14b8a6;
+  --doctor-primary-dark: #0d9488;
+  --doctor-bg: #f8fafc;
+  --doctor-sidebar-bg: #1e293b;
+  --doctor-text: #1f2937;
+  --doctor-text-light: #6b7280;
+  --doctor-border: #e5e7eb;
+  --doctor-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  --doctor-shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.doctor-layout {
+  display: flex;
+  height: 100vh;
+  background-color: var(--doctor-bg);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* ===== SIDEBAR ===== */
+.doctor-sidebar {
+  width: 280px;
+  background-color: var(--doctor-sidebar-bg);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--doctor-shadow-lg);
+  transition: all 0.3s ease;
+  overflow-y: auto;
+  z-index: 100;
+}
+
+.doctor-sidebar.closed {
+  width: 80px;
+}
+
+.sidebar-header {
+  padding: 20px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.logo:hover {
+  transform: scale(1.05);
+}
+
+.logo-icon {
+  font-size: 28px;
+  flex-shrink: 0;
+}
+
+.logo-text {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: white;
+}
+
+/* Doctor Info */
+.doctor-info {
+  padding: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.doctor-avatar {
+  flex-shrink: 0;
+}
+
+.avatar-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--doctor-primary), #67e8f9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 18px;
+  color: white;
+}
+
+.doctor-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.doctor-name {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 2px;
+  color: white;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.doctor-spec {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.7);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Sidebar Menu */
+.sidebar-menu {
+  flex: 1;
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px;
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: none;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  position: relative;
+}
+
+.menu-item:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.menu-item.active {
+  background-color: var(--doctor-primary);
+  color: white;
+  box-shadow: 0 4px 12px rgba(20, 184, 166, 0.3);
+}
+
+.menu-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 24px;
+  background-color: white;
+  border-radius: 0 2px 2px 0;
+}
+
+.menu-icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+.menu-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Sidebar Footer */
+.sidebar-footer {
+  padding: 12px 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 12px;
+  background-color: rgba(239, 68, 68, 0.1);
+  color: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.logout-btn:hover {
+  background-color: rgba(239, 68, 68, 0.2);
+  color: white;
+  border-color: rgba(239, 68, 68, 0.5);
+}
+
+/* ===== MAIN CONTENT ===== */
+.doctor-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Header */
+.doctor-header {
+  background-color: white;
+  border-bottom: 1px solid var(--doctor-border);
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: var(--doctor-shadow);
+  height: 70px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+}
+
+.sidebar-toggle {
+  background: none;
+  border: none;
+  color: var(--doctor-text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  font-size: 20px;
+}
+
+.sidebar-toggle:hover {
+  background-color: var(--doctor-bg);
+}
+
+.page-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--doctor-text);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.notification-btn {
+  position: relative;
+  background: none;
+  border: none;
+  color: var(--doctor-text-light);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.notification-btn:hover {
+  background-color: var(--doctor-bg);
+  color: var(--doctor-primary);
+}
+
+.notification-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background-color: #ef4444;
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid white;
+}
+
+.user-menu {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background-color: var(--doctor-bg);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.user-menu:hover {
+  background-color: #e2e8f0;
+}
+
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--doctor-primary), #67e8f9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+  color: white;
+  flex-shrink: 0;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.user-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--doctor-text);
+}
+
+.user-role {
+  font-size: 11px;
+  color: var(--doctor-text-light);
+}
+
+/* Content Area */
+.doctor-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+}
+
+/* Scrollbar Styling */
+.doctor-content::-webkit-scrollbar {
+  width: 8px;
+}
+
+.doctor-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.doctor-content::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+}
+
+.doctor-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.doctor-sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.doctor-sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.doctor-sidebar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+}
+
+.doctor-sidebar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* ===== RESPONSIVE DESIGN ===== */
+@media (max-width: 1024px) {
+  .doctor-sidebar {
+    width: 240px;
+  }
+
+  .doctor-content {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .doctor-layout {
+    flex-direction: column;
+  }
+
+  .doctor-sidebar {
+    width: 100%;
+    height: auto;
+    max-height: 60vh;
+    display: none;
+  }
+
+  .doctor-sidebar.open {
+    display: flex;
+    position: fixed;
+    top: 70px;
+    left: 0;
+    right: 0;
+    height: auto;
+    max-height: calc(100vh - 70px);
+    z-index: 99;
+  }
+
+  .doctor-main {
+    height: 100vh;
+  }
+
+  .doctor-header {
+    padding: 12px 16px;
+    height: 60px;
+  }
+
+  .page-title {
+    font-size: 18px;
+  }
+
+  .doctor-content {
+    padding: 16px;
+  }
+
+  .user-info {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .doctor-header {
+    padding: 10px 12px;
+    height: 55px;
+    gap: 10px;
+  }
+
+  .page-title {
+    font-size: 16px;
+  }
+
+  .doctor-content {
+    padding: 12px;
+  }
+
+  .header-right {
+    gap: 12px;
+  }
+
+  .notification-btn,
+  .sidebar-toggle {
+    width: 36px;
+    height: 36px;
+  }
+}

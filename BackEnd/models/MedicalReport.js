@@ -38,6 +38,16 @@ const medicalReportSchema = new mongoose.Schema(
       default: ""
     },
 
+    fileMimeType: {
+      type: String,
+      default: ""
+    },
+
+    fileSize: {
+      type: Number,
+      default: 0
+    },
+
     fileUrl: {
       type: String,
       required: true

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { Loader, AlertCircle, Heart } from "lucide-react";
+import DatePicker, { getTodayString } from "./DatePicker";
 
 // Phase 7-11 rendering component
 export const BookingPhasesRenderer = {
@@ -18,13 +19,14 @@ export const BookingPhasesRenderer = {
             <p><strong>Fee:</strong> ₹500 - ₹2000 (varies by doctor)</p>
           </div>
           <div className="ba-form-group">
-            <label>Preferred Date *</label>
-            <input
-              type="date"
+            <label htmlFor="bp-appointment-date-p7">Preferred Date *</label>
+            <DatePicker
+              id="bp-appointment-date-p7"
               value={formData.appointmentDate}
-              onChange={(e) => setFormData({ ...formData, appointmentDate: e.target.value })}
-              min={new Date().toISOString().split("T")[0]}
-              required
+              onChange={(value) => setFormData({ ...formData, appointmentDate: value })}
+              min={getTodayString()}
+              placeholder="Select appointment date"
+              ariaLabel="Preferred appointment date"
             />
           </div>
         </div>
@@ -39,13 +41,14 @@ export const BookingPhasesRenderer = {
             <p><strong>Fee:</strong> ₹800 - ₹3000 (varies by doctor)</p>
           </div>
           <div className="ba-form-group">
-            <label>Preferred Date *</label>
-            <input
-              type="date"
+            <label htmlFor="bp-appointment-date-p7">Preferred Date *</label>
+            <DatePicker
+              id="bp-appointment-date-p7"
               value={formData.appointmentDate}
-              onChange={(e) => setFormData({ ...formData, appointmentDate: e.target.value })}
-              min={new Date().toISOString().split("T")[0]}
-              required
+              onChange={(value) => setFormData({ ...formData, appointmentDate: value })}
+              min={getTodayString()}
+              placeholder="Select appointment date"
+              ariaLabel="Preferred appointment date"
             />
           </div>
           <div className="ba-form-group">
@@ -72,13 +75,14 @@ export const BookingPhasesRenderer = {
             <p><strong>Fee:</strong> ₹1500 - ₹5000 + Travel Charges</p>
           </div>
           <div className="ba-form-group">
-            <label>Preferred Date *</label>
-            <input
-              type="date"
+            <label htmlFor="bp-appointment-date-p7">Preferred Date *</label>
+            <DatePicker
+              id="bp-appointment-date-p7"
               value={formData.appointmentDate}
-              onChange={(e) => setFormData({ ...formData, appointmentDate: e.target.value })}
-              min={new Date().toISOString().split("T")[0]}
-              required
+              onChange={(value) => setFormData({ ...formData, appointmentDate: value })}
+              min={getTodayString()}
+              placeholder="Select appointment date"
+              ariaLabel="Preferred appointment date"
             />
           </div>
           <div className="ba-form-group">
@@ -164,13 +168,14 @@ export const BookingPhasesRenderer = {
     <div className="ba-phase">
       <h2>Select Appointment Date & Time</h2>
       <div className="ba-form-group">
-        <label>Preferred Date *</label>
-        <input
-          type="date"
+        <label htmlFor="bp-appointment-date-p9">Preferred Date *</label>
+        <DatePicker
+          id="bp-appointment-date-p9"
           value={formData.appointmentDate}
-          onChange={(e) => setFormData({ ...formData, appointmentDate: e.target.value })}
-          min={new Date().toISOString().split("T")[0]}
-          required
+          onChange={(value) => setFormData({ ...formData, appointmentDate: value })}
+          min={getTodayString()}
+          placeholder="Select appointment date"
+          ariaLabel="Preferred appointment date"
         />
       </div>
 

@@ -1,35 +1,24 @@
-
 import express from "express";
-import { protect } from "../middleware/authMiddleware.js";
+import { protect, allowRoles } from "../middleware/authMiddleware.js";
+import {
+  createReminder,
+  getReminders,
+  getReminderById,
+  updateReminder,
+  deleteReminder,
+  markDoseStatus
+} from "../controllers/reminderController.js";
 
 const router = express.Router();
 
-router.get("/", protect, async (req, res) => {
-  res.status(200).json({
-    success: true,
-    reminders: []
-  });
-});
+// Protected routes - only authenticated patients can manage their own medicine reminders
+router.use(protect, allowRoles("patient"));
 
-router.post("/", protect, async (req, res) => {
-  res.status(201).json({
-    success: true,
-    message: "Reminder created successfully"
-  });
-});
-
-router.put("/:id", protect, async (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: "Reminder updated successfully"
-  });
-});
-
-router.delete("/:id", protect, async (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: "Reminder deleted successfully"
-  });
-});
+router.get("/", getReminders);
+router.post("/", createReminder);
+router.patch("/:reminderId/dose", markDoseStatus);
+router.get("/:reminderId", getReminderById);
+router.put("/:reminderId", updateReminder);
+router.delete("/:reminderId", deleteReminder);
 
 export default router;
