@@ -1,0 +1,930 @@
+/* Doctor Appointments Enhanced - Styles */
+
+.doctor-apts-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.apt-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  gap: 1rem;
+  color: #64748b;
+}
+
+.spinner {
+  animation: spin 2s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Header */
+.apts-header {
+  margin-bottom: 2rem;
+}
+
+.apts-header h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 0.5rem 0;
+}
+
+.apts-header .muted {
+  color: #64748b;
+  font-size: 1rem;
+  margin: 0;
+}
+
+/* Alerts */
+.apt-alert {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  border-radius: 10px;
+  margin-bottom: 1.5rem;
+  font-size: 0.95rem;
+}
+
+.apt-alert.error {
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+}
+
+.apt-alert.success {
+  background: #dcfce7;
+  border: 1px solid #86efac;
+  color: #16a34a;
+}
+
+.apt-alert button {
+  margin-left: auto;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: inherit;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.apt-alert button:hover {
+  opacity: 1;
+}
+
+/* Controls */
+.apts-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  background: white;
+  padding: 1.5rem;
+  border-radius: 12px;
+  border: 1px solid #e9efed;
+}
+
+.apts-controls .apt-date-range {
+  width: 100%;
+  max-width: 380px;
+}
+
+/* Search Box */
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  color: #64748b;
+  transition: all 0.2s;
+}
+
+.search-box:focus-within {
+  border-color: #14b8a6;
+  background: white;
+}
+
+.search-box input {
+  flex: 1;
+  border: none;
+  background: none;
+  font-size: 0.95rem;
+  color: #0f172a;
+  outline: none;
+}
+
+.search-box input::placeholder {
+  color: #cbd5e1;
+}
+
+.clear-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #94a3b8;
+  transition: color 0.2s;
+  padding: 0.25rem;
+}
+
+.clear-btn:hover {
+  color: #0f172a;
+}
+
+/* Date Range */
+.date-range-wrapper {
+  position: relative;
+}
+
+.date-range-display {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.date-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: white;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  color: #0f172a;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.date-btn:hover {
+  border-color: #14b8a6;
+  background: #f0fdfb;
+}
+
+.date-separator {
+  color: #cbd5e1;
+  font-weight: 600;
+}
+
+.clear-dates-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #94a3b8;
+  padding: 0.5rem;
+  transition: color 0.2s;
+}
+
+.clear-dates-btn:hover {
+  color: #dc2626;
+}
+
+/* Calendar Popup */
+.calendar-popup {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 0.5rem;
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #e9efed;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  min-width: 320px;
+  padding: 1rem;
+}
+
+.cal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.cal-header button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #64748b;
+  padding: 0.5rem;
+  transition: color 0.2s;
+}
+
+.cal-header button:hover {
+  color: #0f172a;
+}
+
+.cal-header h4 {
+  margin: 0;
+  font-size: 1rem;
+  color: #0f172a;
+}
+
+.cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  text-align: center;
+}
+
+.cal-weekdays div {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #64748b;
+  padding: 0.5rem 0;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.cal-day {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  color: #0f172a;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+}
+
+.cal-day.empty {
+  cursor: default;
+}
+
+.cal-day:not(.empty):hover {
+  background: #f1f5f9;
+}
+
+.cal-day.today {
+  font-weight: 700;
+  color: #14b8a6;
+  border: 2px solid #14b8a6;
+}
+
+.cal-day.selected {
+  background: #14b8a6;
+  color: white;
+  border: none;
+}
+
+.cal-day.in-range {
+  background: #e0f2fe;
+  color: #0284c7;
+}
+
+.cal-info {
+  text-align: center;
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+/* Filters Row */
+.filters-row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.filter-select {
+  padding: 0.75rem 1rem;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  background: white;
+  color: #0f172a;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.filter-select:focus {
+  outline: none;
+  border-color: #14b8a6;
+}
+
+.clear-all-btn {
+  padding: 0.75rem 1.5rem;
+  background: #f1f5f9;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 8px;
+  color: #334155;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.clear-all-btn:hover {
+  background: #e2e8f0;
+}
+
+/* Tabs */
+.apts-tabs {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  border-bottom: 2px solid #e9efed;
+}
+
+.tab-btn {
+  padding: 1rem 1.5rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #64748b;
+  font-weight: 600;
+  font-size: 0.95rem;
+  position: relative;
+  transition: color 0.2s;
+}
+
+.tab-btn:hover {
+  color: #0f172a;
+}
+
+.tab-btn.active {
+  color: #14b8a6;
+}
+
+.tab-btn.active::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #14b8a6;
+}
+
+.tab-count {
+  display: inline-block;
+  min-width: 24px;
+  padding: 2px 6px;
+  margin-left: 0.5rem;
+  background: #e0f2fe;
+  color: #0284c7;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* Empty State */
+.apt-empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #e9efed;
+  color: #64748b;
+}
+
+.apt-empty-state svg {
+  color: #cbd5e1;
+  margin-bottom: 1rem;
+}
+
+.apt-empty-state h3 {
+  color: #0f172a;
+  margin: 0 0 0.5rem 0;
+}
+
+.apt-empty-state p {
+  margin: 0;
+}
+
+/* Appointments Grid */
+.apt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 1.5rem;
+}
+
+.apt-card {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  border: 1px solid #e9efed;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: all 0.3s;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.apt-card:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  transform: translateY(-2px);
+}
+
+.apt-card.status-pending {
+  border-left: 4px solid #f59e0b;
+}
+
+.apt-card.status-confirmed {
+  border-left: 4px solid #10b981;
+}
+
+.apt-card.status-completed {
+  border-left: 4px solid #3b82f6;
+}
+
+.apt-card.status-cancelled {
+  border-left: 4px solid #ef4444;
+  opacity: 0.7;
+}
+
+.apt-card.status-rejected {
+  border-left: 4px solid #ef4444;
+  opacity: 0.7;
+}
+
+.apt-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.apt-status {
+  flex-shrink: 0;
+}
+
+.apt-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.apt-badge.badge-pending {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.apt-badge.badge-confirmed {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.apt-badge.badge-completed {
+  background: #dbeafe;
+  color: #0284c7;
+}
+
+.apt-badge.badge-cancelled {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.apt-badge.badge-rejected {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.apt-date {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.apt-card-patient {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.patient-avatar {
+  width: 50px;
+  height: 50px;
+  background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.patient-info h4 {
+  margin: 0 0 0.25rem 0;
+  color: #0f172a;
+  font-size: 1rem;
+}
+
+.apt-reason {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.apt-card-meta {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.9rem;
+  color: #64748b;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.apt-view-btn {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  background: #14b8a6;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.apt-view-btn:hover {
+  background: #0d9488;
+  transform: translateX(2px);
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+
+.modal-content {
+  background: white;
+  border-radius: 12px;
+  max-width: 600px;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem;
+  border-bottom: 1px solid #e9efed;
+  position: sticky;
+  top: 0;
+  background: white;
+}
+
+.modal-header h2 {
+  margin: 0;
+  color: #0f172a;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #64748b;
+  padding: 0.5rem;
+  transition: color 0.2s;
+}
+
+.modal-close:hover {
+  color: #0f172a;
+}
+
+.modal-body {
+  padding: 1.5rem;
+}
+
+.modal-section {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #e9efed;
+}
+
+.modal-section:last-child {
+  border-bottom: none;
+}
+
+.modal-section h3 {
+  margin: 0 0 1rem 0;
+  color: #0f172a;
+  font-size: 1rem;
+}
+
+.modal-section.status-section {
+  border: none;
+  margin-bottom: 1rem;
+  padding-bottom: 0;
+}
+
+.patient-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: #f8fafc;
+  border-radius: 8px;
+}
+
+.patient-avatar-lg {
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.patient-card h4 {
+  margin: 0 0 0.5rem 0;
+  color: #0f172a;
+}
+
+.contact-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.contact-links a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #14b8a6;
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: color 0.2s;
+}
+
+.contact-links a:hover {
+  color: #0d9488;
+  text-decoration: underline;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.detail-grid div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.detail-grid label {
+  font-weight: 600;
+  color: #334155;
+  font-size: 0.85rem;
+}
+
+.detail-grid p {
+  color: #0f172a;
+  margin: 0;
+}
+
+.location-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1rem;
+  background: #f8fafc;
+  border-radius: 8px;
+}
+
+.location-box svg {
+  color: #14b8a6;
+  flex-shrink: 0;
+  margin-top: 0.25rem;
+}
+
+.location-box p {
+  margin: 0;
+  color: #0f172a;
+}
+
+.location-box .muted {
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.notes-display {
+  padding: 1rem;
+  background: #f8fafc;
+  border-radius: 8px;
+  border-left: 3px solid #14b8a6;
+  color: #0f172a;
+  line-height: 1.6;
+}
+
+/* Modal Footer */
+.modal-footer {
+  display: flex;
+  gap: 1rem;
+  padding: 1.5rem;
+  border-top: 1px solid #e9efed;
+  background: #f8fafc;
+  position: sticky;
+  bottom: 0;
+}
+
+.btn-cancel,
+.btn-reject,
+.btn-accept,
+.btn-complete {
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex: 1;
+}
+
+.btn-cancel {
+  background: white;
+  color: #334155;
+  border: 1.5px solid #cbd5e1;
+}
+
+.btn-cancel:hover {
+  background: #e2e8f0;
+}
+
+.btn-reject {
+  background: #fee2e2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+.btn-reject:hover {
+  background: #fecaca;
+}
+
+.btn-accept,
+.btn-complete {
+  background: #14b8a6;
+  color: white;
+}
+
+.btn-accept:hover,
+.btn-complete:hover {
+  background: #0d9488;
+}
+
+.btn-cancel:disabled,
+.btn-reject:disabled,
+.btn-accept:disabled,
+.btn-complete:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .doctor-apts-container {
+    padding: 1.5rem 1rem;
+  }
+
+  .apts-controls {
+    gap: 1rem;
+  }
+
+  .apts-controls .apt-date-range {
+    max-width: none;
+  }
+
+  .filters-row {
+    flex-direction: column;
+  }
+
+  .filter-select,
+  .clear-all-btn {
+    width: 100%;
+  }
+
+  .apt-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-footer {
+    flex-direction: column;
+  }
+
+  .btn-cancel,
+  .btn-reject,
+  .btn-accept,
+  .btn-complete {
+    width: 100%;
+  }
+
+  .apts-tabs {
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    padding: 0.75rem 1rem;
+    font-size: 0.85rem;
+  }
+}
+
+.apt-video-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(21, 157, 129, 0.14);
+  color: #087d68;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.apt-booked-by {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.apt-relationship {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.apt-video-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(21, 157, 129, 0.25);
+  border-radius: 8px;
+  background: rgba(21, 157, 129, 0.08);
+  color: #0f4f43;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.apt-video-notice svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #159d81;
+}
+
+.apt-symptoms-note {
+  border-color: #e2e8f0;
+  background: #f8fafc;
+  color: #334155;
+}
+
+.apt-symptoms-note svg {
+  color: #159d81;
+}

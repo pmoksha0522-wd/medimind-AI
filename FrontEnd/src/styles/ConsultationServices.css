@@ -1,0 +1,348 @@
+/* ===================================================================
+   Consultation Services Page Styles
+   =================================================================== */
+
+:root {
+  --cs-primary: #159d81;
+  --cs-primary-dark: #087d68;
+  --cs-primary-light: #e4f7f1;
+  --cs-bg: #f5f8f8;
+  --cs-surface: #ffffff;
+  --cs-border: #e9efed;
+  --cs-text: #20332f;
+  --cs-muted: #84938f;
+  --cs-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --cs-shadow-hover: 0 8px 16px rgba(0, 0, 0, 0.12);
+  --cs-error: #ef4444;
+}
+
+.cs-container {
+  width: 100%;
+  background: var(--cs-bg);
+  min-height: 100vh;
+  padding: 0;
+}
+
+.page-heading {
+  padding: 32px 24px;
+  background: white;
+  border-bottom: 1px solid var(--cs-border);
+  margin-bottom: 32px;
+}
+
+.page-heading h1 {
+  margin: 8px 0;
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--cs-text);
+}
+
+.page-heading p {
+  margin: 4px 0;
+  color: var(--cs-muted);
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  color: var(--cs-muted);
+  text-transform: uppercase;
+}
+
+/* Loading State */
+.cs-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 100px 24px;
+  color: var(--cs-muted);
+  font-size: 16px;
+}
+
+.spinner {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Error Banner */
+.cs-error {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px;
+  margin: 0 24px 24px;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: 8px;
+  color: #991b1b;
+  font-size: 14px;
+}
+
+.cs-error svg {
+  flex-shrink: 0;
+}
+
+/* Services Grid */
+.cs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 24px;
+  padding: 0 24px 48px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Service Card */
+.cs-service-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px 24px;
+  background: var(--cs-surface);
+  border: 1px solid var(--cs-border);
+  border-radius: 12px;
+  box-shadow: var(--cs-shadow);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.cs-service-card:hover {
+  box-shadow: var(--cs-shadow-hover);
+  transform: translateY(-4px);
+  border-color: var(--cs-primary);
+}
+
+.cs-card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.cs-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--cs-primary-light) 0%, #d4f1e8 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cs-primary);
+  flex-shrink: 0;
+}
+
+.cs-card-header h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--cs-text);
+  letter-spacing: -0.3px;
+}
+
+.cs-description {
+  margin: 0;
+  font-size: 14px;
+  color: var(--cs-muted);
+  line-height: 1.6;
+}
+
+.cs-details {
+  flex: 1;
+}
+
+.cs-details h4 {
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cs-text);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.cs-details ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cs-details li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--cs-text);
+}
+
+.cs-details svg {
+  color: var(--cs-primary);
+  flex-shrink: 0;
+}
+
+/* Book Now Button */
+.cs-book-btn {
+  padding: 12px 24px;
+  background: var(--cs-primary);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  align-self: flex-start;
+  letter-spacing: -0.3px;
+}
+
+.cs-book-btn:hover {
+  background: var(--cs-primary-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(21, 157, 129, 0.3);
+}
+
+.cs-book-btn:active {
+  transform: translateY(0);
+}
+
+/* Information Banner */
+.cs-info-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 24px;
+  margin: 0 24px;
+  background: linear-gradient(135deg, var(--cs-primary-light) 0%, rgba(20, 184, 166, 0.1) 100%);
+  border: 1px solid rgba(21, 157, 129, 0.2);
+  border-radius: 12px;
+  margin-bottom: 48px;
+  color: var(--cs-text);
+}
+
+.cs-info-banner svg {
+  color: var(--cs-primary);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.cs-info-banner h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--cs-text);
+}
+
+.cs-info-banner p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--cs-muted);
+}
+
+/* ===================================================================
+   Responsive Design
+   =================================================================== */
+
+@media (max-width: 768px) {
+  .page-heading {
+    padding: 24px 16px;
+    margin-bottom: 24px;
+  }
+
+  .page-heading h1 {
+    font-size: 24px;
+  }
+
+  .cs-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 0 16px 32px;
+  }
+
+  .cs-service-card {
+    padding: 20px 16px;
+    gap: 12px;
+  }
+
+  .cs-info-banner {
+    margin: 0 16px 32px;
+    gap: 12px;
+    flex-direction: column;
+  }
+
+  .cs-icon {
+    width: 48px;
+    height: 48px;
+  }
+
+  .cs-card-header h2 {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-heading {
+    padding: 16px 12px;
+    margin-bottom: 16px;
+  }
+
+  .page-heading h1 {
+    font-size: 20px;
+  }
+
+  .page-heading p {
+    font-size: 13px;
+  }
+
+  .cs-grid {
+    padding: 0 12px 24px;
+    gap: 12px;
+  }
+
+  .cs-service-card {
+    padding: 16px 12px;
+    gap: 10px;
+  }
+
+  .cs-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .cs-icon svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .cs-card-header h2 {
+    font-size: 16px;
+  }
+
+  .cs-description {
+    font-size: 12px;
+  }
+
+  .cs-book-btn {
+    width: 100%;
+    align-self: stretch;
+  }
+
+  .cs-info-banner {
+    margin: 0 12px 24px;
+    padding: 16px 12px;
+  }
+
+  .cs-info-banner h3 {
+    font-size: 14px;
+  }
+
+  .cs-info-banner p {
+    font-size: 12px;
+  }
+}

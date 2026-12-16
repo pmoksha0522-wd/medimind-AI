@@ -1,0 +1,665 @@
+/* ===================================================================
+   Health Assistant - Dashboard Integrated Chatbot Styles
+   Healthcare UI with MediMind Brand Colors
+   =================================================================== */
+
+:root {
+  --ha-primary: #159d81;
+  --ha-primary-dark: #087d68;
+  --ha-primary-light: #e4f7f1;
+  --ha-bg: #f5f8f8;
+  --ha-surface: #ffffff;
+  --ha-surface-alt: #f0f7f4;
+  --ha-text: #20332f;
+  --ha-muted: #84938f;
+  --ha-border: #e9efed;
+  --ha-error: #ef4444;
+  --ha-warning: #f59e0b;
+  --ha-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.06);
+  --ha-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ===================================================================
+   Container Layout
+   =================================================================== */
+.health-assistant-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  background: var(--ha-bg);
+  color: var(--ha-text);
+  font-family: 'DM Sans', sans-serif;
+  overflow: hidden;
+}
+
+/* ===================================================================
+   Header Section
+   =================================================================== */
+.ha-header {
+  padding: 16px 24px;
+  background: var(--ha-surface);
+  border-bottom: 1px solid var(--ha-border);
+  box-shadow: var(--ha-shadow);
+  flex-shrink: 0;
+}
+
+.ha-header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ha-logo-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ha-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--ha-primary-light) 0%, #d4f1e8 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ha-primary);
+  flex-shrink: 0;
+}
+
+.ha-logo-section h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ha-text);
+  letter-spacing: -0.3px;
+}
+
+.ha-logo-section p {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: var(--ha-muted);
+  font-weight: 500;
+}
+
+.ha-new-chat-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: var(--ha-primary);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--ha-transition);
+  box-shadow: var(--ha-shadow);
+  flex-shrink: 0;
+}
+
+.ha-new-chat-btn:hover {
+  background: var(--ha-primary-dark);
+  transform: translateY(-1px);
+}
+
+/* ===================================================================
+   Main Content Area
+   =================================================================== */
+.ha-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ===================================================================
+   Messages Area
+   =================================================================== */
+.ha-messages-area {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px;
+  background: var(--ha-bg);
+}
+
+/* Welcome Screen */
+.ha-welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: auto;
+  max-width: 500px;
+  text-align: center;
+  padding: 20px;
+}
+
+.ha-welcome-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--ha-primary-light) 0%, #d4f1e8 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ha-primary);
+  margin-bottom: 4px;
+}
+
+.ha-welcome h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--ha-text);
+  letter-spacing: -0.3px;
+}
+
+.ha-welcome-subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ha-muted);
+  line-height: 1.6;
+}
+
+/* Medical Disclaimer */
+.ha-disclaimer {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: 10px;
+  color: #991b1b;
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: left;
+  width: 100%;
+}
+
+.ha-disclaimer svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.ha-disclaimer strong {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+
+.ha-disclaimer p {
+  margin: 0;
+}
+
+/* Disclaimer Acceptance */
+.ha-disclaimer-action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  width: 100%;
+  margin: 8px 0 12px;
+}
+
+.ha-disclaimer-action input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: var(--ha-primary);
+}
+
+.ha-disclaimer-action label {
+  cursor: pointer;
+  color: var(--ha-text);
+  font-weight: 500;
+}
+
+/* Suggested Questions */
+.ha-suggested {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ha-suggested-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ha-text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ha-suggested-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.ha-suggested-btn {
+  padding: 10px 12px;
+  background: var(--ha-surface);
+  border: 1.5px solid var(--ha-border);
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ha-text);
+  cursor: pointer;
+  transition: var(--ha-transition);
+  line-height: 1.4;
+  text-align: left;
+}
+
+.ha-suggested-btn:hover {
+  border-color: var(--ha-primary);
+  background: var(--ha-primary-light);
+  transform: translateY(-1px);
+  box-shadow: var(--ha-shadow);
+}
+
+/* Messages Container */
+.ha-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+/* Individual Messages */
+.ha-message {
+  display: flex;
+  gap: 10px;
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ha-message-user {
+  justify-content: flex-end;
+}
+
+.ha-message-assistant {
+  justify-content: flex-start;
+}
+
+.ha-message-avatar {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  background: linear-gradient(135deg, var(--ha-primary-light) 0%, #d4f1e8 100%);
+  color: var(--ha-primary);
+  min-width: 32px;
+}
+
+.ha-message-user .ha-message-avatar {
+  background: linear-gradient(135deg, var(--ha-primary) 0%, var(--ha-primary-dark) 100%);
+  color: white;
+}
+
+.ha-message-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 65%;
+  align-items: flex-start;
+}
+
+.ha-message-user .ha-message-content {
+  align-items: flex-end;
+  max-width: 70%;
+}
+
+.ha-message-bubble {
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  word-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+.ha-message-user .ha-message-bubble {
+  background: var(--ha-primary);
+  color: white;
+  border-radius: 16px 16px 4px 16px;
+}
+
+.ha-message-assistant .ha-message-bubble {
+  background: var(--ha-surface);
+  color: var(--ha-text);
+  border: 1px solid var(--ha-border);
+  border-radius: 16px 16px 16px 4px;
+  box-shadow: var(--ha-shadow);
+}
+
+/* Typing Animation */
+.ha-typing {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 10px 14px;
+  min-height: 32px;
+}
+
+.ha-typing span {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ha-muted);
+  animation: typing 1.4s infinite;
+}
+
+.ha-typing span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.ha-typing span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes typing {
+  0%, 60%, 100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-6px);
+  }
+}
+
+/* Emergency Badge */
+.ha-emergency-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #991b1b;
+  margin-top: 4px;
+}
+
+/* Error & Emergency Banner */
+.ha-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: 8px;
+  color: #991b1b;
+  font-size: 12px;
+  font-weight: 500;
+  margin-top: 10px;
+}
+
+.ha-error.ha-emergency {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #7f1d1d;
+  font-weight: 600;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+/* ===================================================================
+   Input Area
+   =================================================================== */
+.ha-input-area {
+  padding: 16px 24px;
+  background: var(--ha-surface);
+  border-top: 1px solid var(--ha-border);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ha-input-notice {
+  font-size: 11px;
+  color: var(--ha-muted);
+  padding: 6px 10px;
+  background: var(--ha-surface-alt);
+  border-radius: 6px;
+  text-align: center;
+}
+
+.ha-input-wrapper {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.ha-input {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1.5px solid var(--ha-border);
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--ha-text);
+  background: var(--ha-surface);
+  transition: var(--ha-transition);
+  resize: none;
+  max-height: 100px;
+  min-height: 40px;
+}
+
+.ha-input:focus {
+  outline: none;
+  border-color: var(--ha-primary);
+  box-shadow: 0 0 0 3px rgba(21, 157, 129, 0.08);
+}
+
+.ha-input:disabled {
+  background: var(--ha-surface-alt);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ha-send-btn {
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 8px;
+  background: var(--ha-primary);
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--ha-transition);
+  flex-shrink: 0;
+}
+
+.ha-send-btn:hover:not(:disabled) {
+  background: var(--ha-primary-dark);
+  transform: translateY(-1px);
+}
+
+.ha-send-btn:disabled {
+  background: var(--ha-muted);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ha-send-btn .spinner {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ===================================================================
+   Scrollbar Styling
+   =================================================================== */
+.ha-messages-area::-webkit-scrollbar {
+  width: 6px;
+}
+
+.ha-messages-area::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ha-messages-area::-webkit-scrollbar-thumb {
+  background: var(--ha-border);
+  border-radius: 3px;
+}
+
+.ha-messages-area::-webkit-scrollbar-thumb:hover {
+  background: var(--ha-muted);
+}
+
+/* ===================================================================
+   Responsive Design
+   =================================================================== */
+@media (max-width: 768px) {
+  .ha-header {
+    padding: 12px 16px;
+  }
+
+  .ha-header-content {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .ha-logo-section h1 {
+    font-size: 16px;
+  }
+
+  .ha-logo-section p {
+    font-size: 10px;
+  }
+
+  .ha-logo {
+    width: 36px;
+    height: 36px;
+  }
+
+  .ha-messages-area {
+    padding: 16px;
+  }
+
+  .ha-message-content {
+    max-width: 80%;
+  }
+
+  .ha-message-user .ha-message-content {
+    max-width: 85%;
+  }
+
+  .ha-input-area {
+    padding: 12px 16px;
+    gap: 6px;
+  }
+
+  .ha-suggested-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ha-welcome {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .ha-logo {
+    width: 32px;
+    height: 32px;
+  }
+
+  .ha-logo-section h1 {
+    font-size: 14px;
+  }
+
+  .ha-welcome h2 {
+    font-size: 20px;
+  }
+
+  .ha-new-chat-btn {
+    padding: 6px 12px;
+    font-size: 11px;
+  }
+
+  .ha-message-avatar {
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+  }
+
+  .ha-message-content {
+    max-width: 85%;
+  }
+
+  .ha-message-user .ha-message-content {
+    max-width: 90%;
+  }
+
+  .ha-input {
+    min-height: 36px;
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+
+  .ha-send-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .ha-suggested-label {
+    font-size: 11px;
+  }
+
+  .ha-suggested-btn {
+    padding: 8px 10px;
+    font-size: 10px;
+  }
+
+  .ha-disclaimer {
+    padding: 12px;
+    font-size: 11px;
+  }
+}
