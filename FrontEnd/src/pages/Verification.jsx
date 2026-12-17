@@ -152,7 +152,7 @@ export default function Verification() {
 
         // Redirect to dashboard
         setTimeout(() => {
-          navigate("/", { replace: true });
+          navigate(response.data.user?.role === "doctor" ? "/doctor-dashboard" : response.data.user?.role === "admin" ? "/admin-dashboard" : "/", { replace: true });
         }, 1500);
       } else {
         setSuccess("");

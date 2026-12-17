@@ -6,7 +6,7 @@ import {
   Menu, X, Bell, User, LogOut, ChevronDown, CheckCheck, Loader2,
   LayoutDashboard, Activity, Stethoscope, FileText,
   CalendarDays, Pill, ChartNoAxesCombined, Users,
-  Settings, HeartPulse
+  Settings, HeartPulse, Sun, Moon
 } from "lucide-react";
 import "../styles/navigation.css";
 
@@ -31,6 +31,10 @@ export default function Navigation() {
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [theme, setTheme] = useState(() => {
+    try { return localStorage.getItem("medimind-theme") || "light"; }
+    catch { return "light"; }
+  });
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const [notificationDropdownOpen, setNotificationDropdownOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
@@ -100,7 +104,12 @@ export default function Navigation() {
     setProfileDropdownOpen(false);
   }, [location.pathname]);
 
-  if (!user) return null;
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem("medimind-theme", theme); } catch { /* Keep theme active for this session. */ }
+  }, [theme]);
+
+  if (!user || typeof user !== "object" || !user.role) return null;
 
   const toggleNotifications = () => {
     const next = !notificationDropdownOpen;
@@ -158,6 +167,8 @@ export default function Navigation() {
     navigate("/login", { replace: true });
   };
 
+  const toggleTheme = () => setTheme((current) => current === "dark" ? "light" : "dark");
+
   const isActive = (path) => location.pathname === path || location.pathname.startsWith(path + "/");
 
   const profilePath = user.role === "doctor" ? "/doctor-profile" : "/profile";
@@ -166,7 +177,7 @@ export default function Navigation() {
   // Navigation items based on role
   const getNavigationItems = () => {
     const common = [
-      { name: profileLabel, path: profilePath, icon: User },
+      ...(user.role === "patient" ? [] : [{ name: profileLabel, path: profilePath, icon: User }]),
     ];
 
     const staffNotifications =
@@ -187,21 +198,20 @@ export default function Navigation() {
     ];
 
     const patient = [
-      { name: "AI Prediction", path: "/prediction", icon: Activity },
+      { name: "Book Appointment", path: "/consultation-services", icon: CalendarDays },
+      { name: "Appointments", path: "/appointments", icon: CalendarDays },
+      { name: "Browse Doctors", path: "/browse-doctors", icon: HeartPulse },
       { name: "Symptom Checker", path: "/symptoms", icon: Stethoscope },
       { name: "Medical Reports", path: "/reports", icon: FileText },
-      { name: "Appointments", path: "/appointments", icon: CalendarDays },
-      { name: "Appointment Dashboard", path: "/appointment-dashboard", icon: CalendarDays },
-      { name: "Browse Doctors", path: "/browse-doctors", icon: HeartPulse },
-      { name: "Book Appointment", path: "/consultation-services", icon: CalendarDays },
       { name: "Medicine Reminders", path: "/reminders", icon: Pill },
+      { name: "AI Prediction", path: "/prediction", icon: Activity },
       { name: "Health Analytics", path: "/analytics", icon: ChartNoAxesCombined },
     ];
 
     const doctor = [
       { name: "Appointments", path: "/appointments", icon: CalendarDays },
-      { name: "Patient Records", path: "/patient-records", icon: FileText },
-      { name: "Medical Reports", path: "/reports", icon: FileText },
+      { name: "Patient Records", path: "/doctor-patients", icon: FileText },
+      { name: "Medical Reports", path: "/doctor-medical-reports", icon: FileText },
     ];
 
     const admin = [
@@ -264,6 +274,16 @@ export default function Navigation() {
 
         {/* Right Section */}
         <div className="nav-right">
+          <button
+            type="button"
+            className="theme-toggle-btn"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+          >
+            {theme === "dark" ? <Sun size={19} /> : <Moon size={19} />}
+            <span>{theme === "dark" ? "Light mode" : "Dark mode"}</span>
+          </button>
           {/* Notifications Dropdown */}
           <div className="notification-dropdown" ref={notificationRef}>
             <button

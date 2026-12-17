@@ -18,7 +18,8 @@ import {
   Activity,
   Video,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  RefreshCw
 } from "lucide-react";
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid,
@@ -46,6 +47,8 @@ export default function DoctorDashboard() {
 
   useEffect(() => {
     fetchDashboardData();
+    const refreshTimer = window.setInterval(() => fetchDashboardData(false), 15000);
+    return () => window.clearInterval(refreshTimer);
   }, []);
 
   const handleStatusChange = async (appointmentId, newStatus) => {
@@ -77,9 +80,9 @@ export default function DoctorDashboard() {
     }
   };
 
-  const fetchDashboardData = async () => {
+  const fetchDashboardData = async (showLoading = true) => {
     try {
-      setLoading(true);
+      if (showLoading) setLoading(true);
       const response = await axios.get(
         "http://localhost:5000/api/appointments/doctor/appointments",
         {
@@ -90,7 +93,8 @@ export default function DoctorDashboard() {
       );
 
       if (response.data.success && response.data.appointments) {
-        setAppointments(response.data.appointments);
+        const doctorAppointments = response.data.appointments;
+        setAppointments(doctorAppointments);
         // Get dashboard stats
         const statsResponse = await axios.get(
           "http://localhost:5000/api/appointments/dashboard/doctor",
@@ -102,7 +106,10 @@ export default function DoctorDashboard() {
         );
 
         if (statsResponse.data.success) {
-          setDashboardData(statsResponse.data);
+          setDashboardData({
+            ...statsResponse.data,
+            calendarAppointments: statsResponse.data.calendarAppointments || doctorAppointments,
+          });
         }
 
         // Calculate trends from appointment data (last 4 weeks)
@@ -238,10 +245,20 @@ export default function DoctorDashboard() {
   }, [calendarMonth]);
 
   const dateKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-  const dayAppointments = appointments.filter((apt) => {
+  const calendarAppointments = dashboardData?.calendarAppointments || appointments;
+  const dayAppointments = calendarAppointments.filter((apt) => {
     const date = new Date(apt.appointmentDate);
     return !Number.isNaN(date.getTime()) && dateKey(date) === selectedCalendarDate && !["cancelled", "rejected"].includes(apt.status);
   }).sort((a, b) => String(a.appointmentTime).localeCompare(String(b.appointmentTime)));
+  const todayStart = new Date();
+  todayStart.setHours(0, 0, 0, 0);
+  const scheduledAppointments = calendarAppointments
+    .filter((apt) => {
+      const date = new Date(apt.appointmentDate);
+      date.setHours(0, 0, 0, 0);
+      return !Number.isNaN(date.getTime()) && date >= todayStart && !["cancelled", "rejected"].includes(apt.status);
+    })
+    .sort((a, b) => new Date(a.appointmentDate) - new Date(b.appointmentDate) || String(a.appointmentTime).localeCompare(String(b.appointmentTime)));
 
   if (loading) {
     return (
@@ -363,8 +380,9 @@ export default function DoctorDashboard() {
       <section className="doctor-calendar-section">
         <div className="doctor-calendar-card">
           <div className="doctor-calendar-header">
-            <div><h3>Appointment Calendar</h3><p>Choose a date to review patient bookings and approval status.</p></div>
+            <div><h3>Appointment Calendar</h3><p>Patient bookings appear here with their appointment date and time.</p></div>
             <div className="doctor-calendar-nav">
+              <button type="button" className="doctor-calendar-refresh" onClick={() => fetchDashboardData(false)} title="Refresh appointments"><RefreshCw size={16} />Refresh</button>
               <button type="button" aria-label="Previous month" onClick={() => setCalendarMonth((d) => new Date(d.getFullYear(), d.getMonth() - 1, 1))}><ChevronLeft size={18} /></button>
               <strong>{calendarMonth.toLocaleDateString(undefined, { month: "long", year: "numeric" })}</strong>
               <button type="button" aria-label="Next month" onClick={() => setCalendarMonth((d) => new Date(d.getFullYear(), d.getMonth() + 1, 1))}><ChevronRight size={18} /></button>
@@ -375,7 +393,7 @@ export default function DoctorDashboard() {
             {calendarCells.map((date, index) => {
               if (!date) return <span className="doctor-calendar-blank" key={`blank-${index}`} />;
               const key = dateKey(date);
-              const dayItems = appointments.filter((apt) => {
+              const dayItems = calendarAppointments.filter((apt) => {
                 const appointmentDate = new Date(apt.appointmentDate);
                 return !Number.isNaN(appointmentDate.getTime()) && dateKey(appointmentDate) === key && !["cancelled", "rejected"].includes(apt.status);
               });
@@ -391,6 +409,18 @@ export default function DoctorDashboard() {
             {dayAppointments.length ? dayAppointments.map((apt) => <div className="doctor-calendar-appointment" key={apt._id}>
               <time>{apt.appointmentTime}</time><div><strong>{apt.patientDetails?.name || apt.patient?.name || "Patient"}</strong><span>{formatReasons(apt)}</span></div><span className={`doctor-calendar-status ${apt.status}`}>{apt.status === "confirmed" ? "Approved" : apt.status === "pending" ? "Awaiting approval" : String(apt.status || "").replace(/^./, (char) => char.toUpperCase())}</span>
             </div>) : <p className="doctor-calendar-empty">No appointments on this date.</p>}
+          </div>
+          <div className="doctor-calendar-upcoming">
+            <h4>Upcoming and pending bookings</h4>
+            {scheduledAppointments.length ? scheduledAppointments.map((apt) => {
+              const appointmentDate = new Date(apt.appointmentDate);
+              const key = dateKey(appointmentDate);
+              return <button type="button" className="doctor-calendar-upcoming-row" key={apt._id} onClick={() => { setCalendarMonth(new Date(appointmentDate.getFullYear(), appointmentDate.getMonth(), 1)); setSelectedCalendarDate(key); }}>
+                <time>{appointmentDate.toLocaleDateString()} · {apt.appointmentTime || "Time not set"}</time>
+                <strong>{apt.patientDetails?.name || apt.patient?.name || "Patient"}</strong>
+                <span className={`doctor-calendar-status ${apt.status}`}>{apt.status === "confirmed" ? "Approved" : apt.status === "pending" ? "Awaiting approval" : String(apt.status || "").replace(/^./, (char) => char.toUpperCase())}</span>
+              </button>;
+            }) : <p className="doctor-calendar-empty">New bookings will appear here.</p>}
           </div>
         </div>
       </section>

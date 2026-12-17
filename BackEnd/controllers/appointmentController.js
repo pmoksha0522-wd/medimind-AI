@@ -224,7 +224,7 @@ export const getAvailableDoctors = async (req, res) => {
       sort
     } = req.query;
 
-    const filter = { role: "doctor" };
+    const filter = { role: "doctor", isDirectoryListed: { $ne: false } };
     const availabilityMode =
       typeof availability === "string" ? availability.trim().toLowerCase() : "available";
 
@@ -1763,6 +1763,14 @@ export const getDoctorAppointmentDashboard = async (req, res) => {
     // Get pending requests
     const pending = appointments.filter(a => a.status === "pending");
 
+    // Keep the doctor's calendar populated with every active booked slot.
+    const calendarAppointments = appointments
+      .filter(a => ["pending", "confirmed"].includes(a.status))
+      .sort((a, b) => {
+        const dateDifference = new Date(a.appointmentDate) - new Date(b.appointmentDate);
+        return dateDifference || String(a.appointmentTime).localeCompare(String(b.appointmentTime));
+      });
+
     // Get today's appointments
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -1780,6 +1788,7 @@ export const getDoctorAppointmentDashboard = async (req, res) => {
       success: true,
       stats,
       pendingRequests: pending,
+      calendarAppointments,
       todayAppointments,
       followUpsNeeded: followUpsNeeded.slice(0, 5),
       totalAppointments: appointments.length

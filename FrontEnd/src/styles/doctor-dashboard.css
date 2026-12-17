@@ -41,6 +41,7 @@
 .doctor-calendar-header p { margin: 0; color: var(--text-muted); font-size: .9rem; }
 .doctor-calendar-nav { display: flex; align-items: center; gap: .8rem; }
 .doctor-calendar-nav button { border: 1px solid var(--border); background: #fff; border-radius: 8px; padding: .4rem; display: grid; place-items: center; cursor: pointer; }
+.doctor-calendar-nav .doctor-calendar-refresh { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .65rem; color: var(--primary-dark); font-weight: 600; }
 .doctor-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--border); border-left: 1px solid var(--border); }
 .doctor-calendar-weekday { padding: .55rem .3rem; text-align: center; color: var(--text-muted); font-size: .78rem; font-weight: 700; }
 .doctor-calendar-day, .doctor-calendar-blank { min-height: 76px; border: 0; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); background: white; padding: .5rem; text-align: left; position: relative; }
@@ -59,6 +60,11 @@
 .doctor-calendar-status.pending { background: #fef3c7; color: #92400e; }
 .doctor-calendar-status.confirmed { background: #d1fae5; color: #065f46; }
 .doctor-calendar-empty { margin: 0; padding: .75rem 0; }
+.doctor-calendar-upcoming { margin-top: 1.25rem; border-top: 1px solid var(--border); padding-top: 1rem; }
+.doctor-calendar-upcoming h4 { margin: 0 0 .5rem; color: var(--text-primary); }
+.doctor-calendar-upcoming-row { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(140px, 1fr) auto; align-items: center; gap: .8rem; width: 100%; padding: .75rem .2rem; border: 0; border-top: 1px solid var(--border); background: transparent; text-align: left; cursor: pointer; }
+.doctor-calendar-upcoming-row:hover { background: #f0fdfa; }
+.doctor-calendar-upcoming-row time { color: var(--primary-dark); font-weight: 700; }
 @media (max-width: 640px) {
   .doctor-calendar-card { padding: .8rem; }
   .doctor-calendar-header { align-items: flex-start; flex-direction: column; }
@@ -66,6 +72,9 @@
   .doctor-calendar-count { font-size: .62rem; }
   .doctor-calendar-appointment { grid-template-columns: 58px minmax(0, 1fr); }
   .doctor-calendar-status { grid-column: 2; justify-self: start; }
+  .doctor-calendar-nav { flex-wrap: wrap; }
+  .doctor-calendar-upcoming-row { grid-template-columns: 1fr auto; }
+  .doctor-calendar-upcoming-row time { grid-column: 1 / -1; }
 }
 
 /* Loading & Error States */
@@ -932,3 +941,11 @@
   color: var(--primary-dark);
   text-decoration: underline;
 }
+
+.mm-doc-calendar { display: grid; gap: 12px; }
+.mm-doc-calendar-event { display: grid; grid-template-columns: minmax(130px, 1fr) minmax(100px, .8fr) minmax(140px, 1.5fr) auto; align-items: center; gap: 16px; width: 100%; padding: 16px 18px; border: 1px solid #dbe4ee; border-radius: 12px; background: #fff; color: #172033; text-align: left; cursor: pointer; }
+.mm-doc-calendar-event:hover { border-color: #14b8a6; box-shadow: 0 5px 16px rgba(15, 23, 42, .08); }
+.mm-doc-calendar-time { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
+.mm-doc-calendar-date, .mm-doc-calendar-patient { font-weight: 600; }
+.mm-doc-calendar-status { justify-self: end; }
+@media (max-width: 640px) { .mm-doc-calendar-event { grid-template-columns: 1fr 1fr; gap: 8px; } .mm-doc-calendar-status { justify-self: start; } }

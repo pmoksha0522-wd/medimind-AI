@@ -214,8 +214,8 @@ export default function AdminDashboard() {
                     <p className="item-name">{user.name}</p>
                     <p className="item-email">{user.email}</p>
                   </div>
-                  <span className={`badge badge-${user.role}`}>
-                    {user.role}
+                  <span className={`badge badge-${user?.role || "unknown"}`}>
+                    {user?.role || "Unknown"}
                   </span>
                 </div>
               ))}

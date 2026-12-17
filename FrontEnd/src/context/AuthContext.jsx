@@ -6,7 +6,14 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem("user")) || null;
+      const storedUser = JSON.parse(localStorage.getItem("user"));
+      const token = localStorage.getItem("token");
+      if (!token || !storedUser || typeof storedUser !== "object" || !storedUser.role) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        return null;
+      }
+      return storedUser;
     } catch {
       return null;
     }
@@ -15,13 +22,17 @@ export function AuthProvider({ children }) {
   const [isVerified, setIsVerified] = useState(() => {
     try {
       const user = JSON.parse(localStorage.getItem("user")) || null;
-      return user?.isVerified || false;
+      const token = localStorage.getItem("token");
+      return Boolean(token && user && typeof user === "object" && user.role && user.isVerified);
     } catch {
       return false;
     }
   });
 
   const login = (data) => {
+    if (!data?.token || !data?.user || typeof data.user !== "object" || !data.user.role) {
+      throw new Error("Login response is missing a valid user session.");
+    }
     localStorage.setItem("token", data.token);
     localStorage.setItem("user", JSON.stringify(data.user));
     setUser(data.user);

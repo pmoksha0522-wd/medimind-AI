@@ -164,6 +164,10 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: true
     },
+    isDirectoryListed: {
+      type: Boolean,
+      default: true
+    },
     availableServices: {
       type: [String],
       enum: ["phone", "clinic", "home-visit"],

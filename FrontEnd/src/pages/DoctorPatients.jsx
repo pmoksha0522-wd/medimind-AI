@@ -23,6 +23,7 @@ export default function DoctorPatients() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedPatient, setSelectedPatient] = useState(null);
   const [showModal, setShowModal] = useState(false);
+  const completedPatientCount = patients.filter((patient) => patient.completedAppointments > 0).length;
 
   useEffect(() => {
     fetchPatients();
@@ -112,10 +113,21 @@ export default function DoctorPatients() {
       {/* Page Header */}
       <div className="page-heading">
         <div>
+          <span className="records-eyebrow">CARE MANAGEMENT</span>
           <h1>Patient Records</h1>
-          <p className="muted">View and manage your patients</p>
+          <p className="muted">A clear overview of patients connected to your appointments.</p>
         </div>
       </div>
+
+      <section className="records-overview" aria-label="Patient records summary">
+        <div className="records-overview-copy">
+          <span className="records-overview-icon"><Users size={20} /></span>
+          <div><span className="records-overview-label">Your patient list</span><strong>{patients.length} {patients.length === 1 ? "patient" : "patients"}</strong></div>
+        </div>
+        <div className="records-overview-divider" />
+        <div className="records-overview-stat"><span>With completed visits</span><strong>{completedPatientCount}</strong></div>
+        <div className="records-overview-stat"><span>Showing</span><strong>{filteredPatients.length} records</strong></div>
+      </section>
 
       {error && (
         <div className="patients-error">
@@ -128,6 +140,7 @@ export default function DoctorPatients() {
       <div className="search-bar">
         <Search size={18} />
         <input
+          aria-label="Search patient records"
           type="text"
           placeholder="Search by patient name, email, or phone..."
           value={searchTerm}
@@ -160,6 +173,15 @@ export default function DoctorPatients() {
             <div
               key={patient._id}
               className="patient-card"
+              role="button"
+              tabIndex={0}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  setSelectedPatient(patient);
+                  setShowModal(true);
+                }
+              }}
               onClick={() => {
                 setSelectedPatient(patient);
                 setShowModal(true);
@@ -167,8 +189,9 @@ export default function DoctorPatients() {
             >
               <div className="patient-card-header">
                 <div className="patient-avatar">
-                  {patient.name?.charAt(0).toUpperCase()}
+                  {patient.name?.charAt(0).toUpperCase() || "P"}
                 </div>
+                <span className="patient-record-label">PATIENT RECORD</span>
               </div>
 
               <div className="patient-card-content">
@@ -252,6 +275,7 @@ export default function DoctorPatients() {
               {/* Medical History */}
               <div className="detail-section">
                 <h4>Medical History</h4>
+                <p className="record-data-note">Visit counts are shown from appointments with this doctor.</p>
                 <div className="stats-grid">
                   <div className="stat-card">
                     <Calendar size={20} />

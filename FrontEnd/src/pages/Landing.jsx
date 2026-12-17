@@ -220,7 +220,7 @@ export default function Landing() {
           </nav>
 
           <div className="mm-nav-actions">
-            <Link to="/login" className="mm-btn mm-btn-ghost">
+            <Link to="/login" className="mm-btn mm-btn-primary">
               Login
             </Link>
             <Link to="/signup" className="mm-btn mm-btn-primary">

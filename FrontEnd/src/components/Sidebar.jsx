@@ -22,7 +22,6 @@ const baseMenu = [
   { name: "Symptom Checker", path: "/symptoms", icon: Stethoscope },
   { name: "Medical Reports", path: "/reports", icon: FileText },
   { name: "Appointments", path: "/appointments", icon: CalendarDays },
-  { name: "Appointment Dashboard", path: "/appointment-dashboard", icon: CalendarDays },
   { name: "Dashboard", path: "/doctor-dashboard", icon: LayoutDashboard },
   { name: "Browse Doctors", path: "/browse-doctors", icon: HeartPulse },
   { name: "Book Appointment", path: "/consultation-services", icon: HeartPulse },
@@ -43,13 +42,14 @@ export default function Sidebar() {
 
   // Filter menu items based on role
   const getFilteredMenu = () => {
-    if (!user) return [];
+    if (!user || typeof user !== "object" || !user.role) return [];
 
     if (user.role === "patient") {
-      // For patients: show Dashboard (not doctor's Dashboard) and hide the standalone Notifications page
-      return baseMenu.filter(
-        item => item.path !== "/doctor-dashboard" && item.path !== "/notifications"
-      );
+      const patientPaths = [
+        "/", "/consultation-services", "/appointments", "/browse-doctors",
+        "/symptoms", "/reports", "/reminders", "/prediction", "/analytics"
+      ];
+      return patientPaths.map(path => baseMenu.find(item => item.path === path)).filter(Boolean);
     } else if (user.role === "doctor") {
       // For doctors: show only doctor-specific items
       return baseMenu.filter(item => {
