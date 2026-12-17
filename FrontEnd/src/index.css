@@ -26,6 +26,7 @@ button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 a { text-decoration: none; color: inherit; }
 
+<<<<<<< HEAD
 /* User-selected application theme */
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -113,6 +114,8 @@ a { text-decoration: none; color: inherit; }
 :root[data-theme="dark"] .page-content-with-nav :is(.apt-filter-btn:not(.active),[class*="filter-btn"]):hover { background-color: #294237; }
 :root[data-theme="dark"] .page-content-with-nav :is(.page-heading,.apt-filter-btn,[class*="filter-btn"],[class*="search-bar"],[class*="toolbar"]) :is(svg) { color: #a6c8b6; }
 
+=======
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 /* New Navigation Layout */
 .app-layout-with-nav {
   display: flex;

@@ -1,6 +1,10 @@
 /* Navigation Styles */
 .main-navigation {
+<<<<<<< HEAD
   background: linear-gradient(135deg, #103f32 0%, #14705a 100%);
+=======
+  background: linear-gradient(135deg, #1a365d 0%, #2d5a8c 100%);
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
   position: sticky;
   top: 0;
@@ -109,6 +113,7 @@
   flex-shrink: 0;
 }
 
+<<<<<<< HEAD
 .theme-toggle-btn {
   display: inline-flex;
   align-items: center;
@@ -128,6 +133,8 @@
 .theme-toggle-btn:hover { background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.3); }
 .theme-toggle-btn:focus-visible { outline: 2px solid #a7f3d0; outline-offset: 2px; }
 
+=======
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 .nav-icon-btn {
   position: relative;
   background: none;
@@ -598,8 +605,11 @@
 }
 
 @media (max-width: 768px) {
+<<<<<<< HEAD
   .theme-toggle-btn span { display: none; }
   .theme-toggle-btn { width: 38px; padding: 0; }
+=======
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   .nav-container {
     gap: 10px;
     padding: 0 15px;

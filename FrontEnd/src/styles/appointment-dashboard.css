@@ -343,7 +343,11 @@
 
 .mm-apt-action-view {
   background: rgba(59, 130, 246, 0.1);
+<<<<<<< HEAD
   color: #11836b;
+=======
+  color: #3b82f6;
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .mm-apt-action-view:hover {

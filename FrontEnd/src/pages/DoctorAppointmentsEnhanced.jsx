@@ -128,6 +128,7 @@ export default function DoctorAppointmentsEnhanced() {
       ) {
         past.push(apt);
       }
+<<<<<<< HEAD
       // Current includes any request needing the doctor's attention, even when
       // its appointment date is in the future. Confirmed appointments are
       // current on their scheduled day and upcoming before that day.
@@ -135,6 +136,10 @@ export default function DoctorAppointmentsEnhanced() {
         apt.status === "pending" ||
         (aptDate.getTime() === today.getTime() && apt.status === "confirmed")
       ) {
+=======
+      // Current: today and confirmed
+      else if (aptDate.getTime() === today.getTime() && apt.status === "confirmed") {
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
         current.push(apt);
       }
       // Upcoming: future date and confirmed
@@ -366,7 +371,11 @@ export default function DoctorAppointmentsEnhanced() {
       {/* Tabs */}
       <div className="apts-tabs">
         {[
+<<<<<<< HEAD
           { id: "current", label: "Current / Pending", count: current.length },
+=======
+          { id: "current", label: "Current", count: current.length },
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
           { id: "upcoming", label: "Upcoming", count: upcoming.length },
           { id: "past", label: "Past", count: past.length }
         ].map(tab => (

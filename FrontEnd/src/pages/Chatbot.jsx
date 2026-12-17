@@ -17,7 +17,11 @@ export default function Chatbot() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
+<<<<<<< HEAD
   if (!user || typeof user !== "object" || !user.role) {
+=======
+  if (!user) {
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
     return <Navigate to="/login" replace />;
   }
 

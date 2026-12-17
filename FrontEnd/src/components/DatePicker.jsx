@@ -437,8 +437,12 @@ export default function DatePicker({
   ariaInvalid = false,
   ariaDescribedBy,
   ariaLabel,
+<<<<<<< HEAD
   allowClear = true,
   disableWeekends = false
+=======
+  allowClear = true
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }) {
   const generatedId = useId();
   const fieldId = id || `mm-date-${generatedId}`;
@@ -590,6 +594,7 @@ export default function DatePicker({
     );
   };
 
+<<<<<<< HEAD
   const isDayDisabled = (dateValue, date = parseDateString(dateValue)) => {
     const isWeekend = date && (date.getDay() === 0 || date.getDay() === 6);
     return (
@@ -597,6 +602,10 @@ export default function DatePicker({
       (disableWeekends && isWeekend)
     );
   };
+=======
+  const isDayDisabled = (dateValue) =>
+    !isDateWithinBounds(dateValue, normalizedMin, normalizedMax);
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 
   const handleDayKeyDown = (event, date) => {
     let delta = 0;
@@ -972,7 +981,11 @@ export function DateRangePicker({
   };
 
   const handleSelectToday = () => {
+<<<<<<< HEAD
     if (isDayDisabled(todayString)) return;
+=======
+    if (!isDateWithinBounds(todayString, normalizedMin, normalizedMax)) return;
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
     setDraft({ from: todayString, to: todayString });
     setActiveField("from");
     setError("");
@@ -1030,7 +1043,15 @@ export function DateRangePicker({
     return placeholder;
   })();
 
+<<<<<<< HEAD
   const canUseToday = !isDayDisabled(todayString);
+=======
+  const canUseToday = isDateWithinBounds(
+    todayString,
+    normalizedMin,
+    normalizedMax
+  );
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   const draftHasValue = Boolean(draft.from || draft.to);
   const draftCompactLabel = `${MONTHS_SHORT[viewDate.getMonth()]} ${viewDate.getFullYear()}`;
 

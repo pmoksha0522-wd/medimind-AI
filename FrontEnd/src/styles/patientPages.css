@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 /* Shared green care style layer for patient pages */
 
 .mm-patient-page {
@@ -17,6 +18,27 @@
   --mm-success: #12724f;
   --mm-success-bg: #eaf8f1;
   --mm-success-border: #b9d8c5;
+=======
+/* Shared blue & white style layer for patient care pages */
+
+.mm-patient-page {
+  --mm-navy: #0f2e4f;
+  --mm-blue: #1b5f9c;
+  --mm-blue-dark: #124a7d;
+  --mm-blue-soft: #eaf3fc;
+  --mm-blue-light: #f4f9ff;
+  --mm-teal: #0e8175;
+  --mm-teal-soft: #e7f6f3;
+  --mm-text: #102a43;
+  --mm-body: #304a63;
+  --mm-muted: #5b7186;
+  --mm-border: #dce8f2;
+  --mm-bg: #f5f9fd;
+  --mm-white: #ffffff;
+  --mm-success: #12724f;
+  --mm-success-bg: #eaf8f1;
+  --mm-success-border: #b7e4cf;
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   --mm-danger: #b42318;
   --mm-danger-bg: #fef3f2;
   --mm-danger-border: #f4c7c3;
@@ -96,7 +118,11 @@
   gap: 8px;
   padding: 9px 13px;
   border-radius: 999px;
+<<<<<<< HEAD
   border: 1px solid #d6e9dc;
+=======
+  border: 1px solid #c9def3;
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   background: var(--mm-blue-soft);
   color: var(--mm-blue-dark);
   font-size: 12px;
@@ -162,7 +188,11 @@
 .mm-patient-page input:focus-visible,
 .mm-patient-page select:focus-visible,
 .mm-patient-page textarea:focus-visible {
+<<<<<<< HEAD
   outline: 2px solid rgba(17, 131, 107, 0.45);
+=======
+  outline: 2px solid rgba(27, 95, 156, 0.45);
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   outline-offset: 2px;
 }
 
@@ -174,14 +204,24 @@
 }
 
 .mm-btn-primary {
+<<<<<<< HEAD
   background: linear-gradient(135deg, #11836b, #08624f);
   color: #ffffff;
   box-shadow: 0 8px 18px rgba(17, 131, 107, 0.22);
+=======
+  background: linear-gradient(135deg, #1b5f9c, #124a7d);
+  color: #ffffff;
+  box-shadow: 0 8px 18px rgba(27, 95, 156, 0.22);
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .mm-btn-primary:hover:not(:disabled) {
   transform: translateY(-1px);
+<<<<<<< HEAD
   box-shadow: 0 10px 22px rgba(17, 131, 107, 0.28);
+=======
+  box-shadow: 0 10px 22px rgba(27, 95, 156, 0.28);
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .mm-btn-secondary {
@@ -192,16 +232,28 @@
 
 .mm-btn-secondary:hover:not(:disabled) {
   background: var(--mm-blue-light);
+<<<<<<< HEAD
   border-color: #d2e5d8;
 }
 
 .mm-btn-ghost {
   background: #f3f8f4;
+=======
+  border-color: #bfd5e9;
+}
+
+.mm-btn-ghost {
+  background: #f2f7fc;
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   color: var(--mm-blue-dark);
 }
 
 .mm-btn-ghost:hover:not(:disabled) {
+<<<<<<< HEAD
   background: #e7f2e9;
+=======
+  background: #e6f0fa;
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .mm-btn-danger {
@@ -241,7 +293,11 @@
 .mm-patient-page select,
 .mm-patient-page textarea {
   width: 100%;
+<<<<<<< HEAD
   border: 1px solid #dce8e1;
+=======
+  border: 1px solid #cfdce9;
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   border-radius: 10px;
   background: #ffffff;
   color: var(--mm-text);
@@ -257,12 +313,20 @@
 .mm-patient-page select:focus,
 .mm-patient-page textarea:focus {
   border-color: var(--mm-blue);
+<<<<<<< HEAD
   box-shadow: 0 0 0 3px rgba(17, 131, 107, 0.12);
+=======
+  box-shadow: 0 0 0 3px rgba(27, 95, 156, 0.12);
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .mm-patient-page input::placeholder,
 .mm-patient-page textarea::placeholder {
+<<<<<<< HEAD
   color: #87988c;
+=======
+  color: #8a9caf;
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .mm-patient-page textarea {
@@ -309,7 +373,11 @@
 .mm-alert-info {
   color: var(--mm-blue-dark);
   background: var(--mm-blue-soft);
+<<<<<<< HEAD
   border-color: #d6e9dc;
+=======
+  border-color: #c9def3;
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .mm-alert-warning {
@@ -352,7 +420,11 @@
 
 .mm-badge-slate {
   color: var(--mm-muted);
+<<<<<<< HEAD
   background: #edf3ee;
+=======
+  background: #eef3f8;
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .mm-empty {

@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 import React, { useState, useEffect, useMemo } from "react";
+=======
+import React, { useState, useEffect } from "react";
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { useAuth } from "../context/AuthContext";
@@ -16,10 +20,14 @@ import {
   FileText,
   Stethoscope,
   Activity,
+<<<<<<< HEAD
   Video,
   ChevronLeft,
   ChevronRight,
   RefreshCw
+=======
+  Video
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 } from "lucide-react";
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid,
@@ -38,6 +46,7 @@ export default function DoctorDashboard() {
   const [actionLoading, setActionLoading] = useState(false);
   const [appointmentTrends, setAppointmentTrends] = useState([]);
   const [consultationTypes, setConsultationTypes] = useState([]);
+<<<<<<< HEAD
   const [appointments, setAppointments] = useState([]);
   const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => {
@@ -49,6 +58,11 @@ export default function DoctorDashboard() {
     fetchDashboardData();
     const refreshTimer = window.setInterval(() => fetchDashboardData(false), 15000);
     return () => window.clearInterval(refreshTimer);
+=======
+
+  useEffect(() => {
+    fetchDashboardData();
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   }, []);
 
   const handleStatusChange = async (appointmentId, newStatus) => {
@@ -80,9 +94,15 @@ export default function DoctorDashboard() {
     }
   };
 
+<<<<<<< HEAD
   const fetchDashboardData = async (showLoading = true) => {
     try {
       if (showLoading) setLoading(true);
+=======
+  const fetchDashboardData = async () => {
+    try {
+      setLoading(true);
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
       const response = await axios.get(
         "http://localhost:5000/api/appointments/doctor/appointments",
         {
@@ -93,8 +113,11 @@ export default function DoctorDashboard() {
       );
 
       if (response.data.success && response.data.appointments) {
+<<<<<<< HEAD
         const doctorAppointments = response.data.appointments;
         setAppointments(doctorAppointments);
+=======
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
         // Get dashboard stats
         const statsResponse = await axios.get(
           "http://localhost:5000/api/appointments/dashboard/doctor",
@@ -106,10 +129,14 @@ export default function DoctorDashboard() {
         );
 
         if (statsResponse.data.success) {
+<<<<<<< HEAD
           setDashboardData({
             ...statsResponse.data,
             calendarAppointments: statsResponse.data.calendarAppointments || doctorAppointments,
           });
+=======
+          setDashboardData(statsResponse.data);
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
         }
 
         // Calculate trends from appointment data (last 4 weeks)
@@ -233,6 +260,7 @@ export default function DoctorDashboard() {
     return list.length ? list.join(", ") : fallback;
   };
 
+<<<<<<< HEAD
   const calendarCells = useMemo(() => {
     const year = calendarMonth.getFullYear();
     const month = calendarMonth.getMonth();
@@ -260,6 +288,8 @@ export default function DoctorDashboard() {
     })
     .sort((a, b) => new Date(a.appointmentDate) - new Date(b.appointmentDate) || String(a.appointmentTime).localeCompare(String(b.appointmentTime)));
 
+=======
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   if (loading) {
     return (
       <div className="doctor-dashboard-container">
@@ -377,6 +407,7 @@ export default function DoctorDashboard() {
         </div>
       </section>
 
+<<<<<<< HEAD
       <section className="doctor-calendar-section">
         <div className="doctor-calendar-card">
           <div className="doctor-calendar-header">
@@ -425,6 +456,8 @@ export default function DoctorDashboard() {
         </div>
       </section>
 
+=======
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
       {/* Charts Section - Two Column */}
       <section className="charts-section">
         <div className="chart-wrapper appointment-trends">

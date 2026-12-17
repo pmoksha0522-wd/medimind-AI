@@ -21,8 +21,11 @@ const API_URL = "http://localhost:5000/api/appointments";
 export default function DoctorAppointmentDashboard() {
   const { user } = useAuth();
   const [appointments, setAppointments] = useState([]);
+<<<<<<< HEAD
   const [calendarAppointments, setCalendarAppointments] = useState([]);
   const [followUps, setFollowUps] = useState([]);
+=======
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("pending");
   const [selectedAppointment, setSelectedAppointment] = useState(null);
@@ -47,9 +50,13 @@ export default function DoctorAppointmentDashboard() {
 
       if (response.data.success) {
         setStats(response.data.stats);
+<<<<<<< HEAD
         setAppointments(response.data.pendingRequests || []);
         setCalendarAppointments(response.data.calendarAppointments || response.data.todayAppointments || []);
         setFollowUps(response.data.followUpsNeeded || []);
+=======
+        setAppointments(response.data.pendingRequests);
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
       }
     } catch (error) {
       console.error("Error fetching appointments:", error);
@@ -244,7 +251,11 @@ export default function DoctorAppointmentDashboard() {
             className={`mm-doc-tab ${activeTab === "today" ? "active" : ""}`}
             onClick={() => setActiveTab("today")}
           >
+<<<<<<< HEAD
             Appointment Calendar
+=======
+            Today's Schedule
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
           </button>
           <button
             className={`mm-doc-tab ${activeTab === "followups" ? "active" : ""}`}
@@ -256,6 +267,7 @@ export default function DoctorAppointmentDashboard() {
 
         {/* Appointments List */}
         <div className="mm-doc-list">
+<<<<<<< HEAD
           {activeTab === "today" ? (
             <div className="mm-doc-calendar">
               {calendarAppointments.length === 0 ? (
@@ -286,6 +298,87 @@ export default function DoctorAppointmentDashboard() {
                 ));
               })()}
             </div>
+=======
+          {appointments.length === 0 ? (
+            <div className="mm-doc-empty">
+              <Calendar size={48} />
+              <h3>No appointments</h3>
+              <p>Your appointment list is empty</p>
+            </div>
+          ) : (
+            appointments.map((appointment) => (
+              <div key={appointment._id} className="mm-doc-card">
+                <div className="mm-doc-card-header">
+                  <div className="mm-doc-patient-info">
+                    <div className="mm-doc-patient-avatar">
+                      <span>{appointment.patient.name[0]}</span>
+                    </div>
+                    <div>
+                      <h4>{appointment.patient.name}</h4>
+                      <p>{appointment.patientDetails.age} years old</p>
+                    </div>
+                  </div>
+                  <div
+                    className="mm-doc-status"
+                    style={{ color: getStatusColor(appointment.status) }}
+                  >
+                    <span>{appointment.status.toUpperCase()}</span>
+                  </div>
+                </div>
+
+                <div className="mm-doc-card-details">
+                  <div className="mm-doc-detail-item">
+                    <Calendar size={16} />
+                    <span>
+                      {new Date(appointment.appointmentDate).toLocaleDateString()}
+                    </span>
+                  </div>
+                  <div className="mm-doc-detail-item">
+                    <Clock size={16} />
+                    <span>{appointment.appointmentTime}</span>
+                  </div>
+                  <div className="mm-doc-detail-item">
+                    <span className="mm-doc-service">
+                      {appointment.reason}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="mm-doc-card-actions">
+                  <button
+                    className="mm-doc-action-btn mm-doc-action-view"
+                    onClick={() => handleViewDetails(appointment._id)}
+                  >
+                    <Eye size={14} />
+                    View Details
+                  </button>
+                  {appointment.status === "pending" && (
+                    <>
+                      <button
+                        className="mm-doc-action-btn mm-doc-action-approve"
+                        onClick={() => handleUpdateStatus(appointment._id, "confirmed")}
+                      >
+                        <CheckCheck size={14} />
+                        Approve
+                      </button>
+                      <button
+                        className="mm-doc-action-btn mm-doc-action-reject"
+                        onClick={() => {
+                          const reason = prompt("Rejection reason:");
+                          if (reason) {
+                            handleUpdateStatus(appointment._id, "rejected", reason);
+                          }
+                        }}
+                      >
+                        <X size={14} />
+                        Reject
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            ))
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
           )}
         </div>
       </div>

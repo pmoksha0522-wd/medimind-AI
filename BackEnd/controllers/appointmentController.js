@@ -224,7 +224,11 @@ export const getAvailableDoctors = async (req, res) => {
       sort
     } = req.query;
 
+<<<<<<< HEAD
     const filter = { role: "doctor", isDirectoryListed: { $ne: false } };
+=======
+    const filter = { role: "doctor" };
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
     const availabilityMode =
       typeof availability === "string" ? availability.trim().toLowerCase() : "available";
 
@@ -347,10 +351,13 @@ export const getAvailableSlots = async (req, res) => {
     const targetDate = new Date(date);
     targetDate.setHours(0, 0, 0, 0);
 
+<<<<<<< HEAD
     if ([0, 6].includes(targetDate.getDay())) {
       return res.status(200).json({ success: true, slots: [] });
     }
 
+=======
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
     const nextDate = new Date(targetDate);
     nextDate.setDate(nextDate.getDate() + 1);
 
@@ -373,6 +380,7 @@ export const getAvailableSlots = async (req, res) => {
       });
     }
 
+<<<<<<< HEAD
     const baseSlots = availability
       ? availability.timeSlots.map(slot => ({
           startTime: slot.startTime,
@@ -405,6 +413,31 @@ export const getAvailableSlots = async (req, res) => {
       success: true,
       slots: availableSlots,
       message: availability ? undefined : "Default slots available"
+=======
+    if (!availability) {
+      // Return default time slots if none exist
+      const defaultSlots = [
+        { startTime: "09:00", endTime: "09:30", isBooked: false },
+        { startTime: "10:00", endTime: "10:30", isBooked: false },
+        { startTime: "11:00", endTime: "11:30", isBooked: false },
+        { startTime: "02:00", endTime: "02:30", isBooked: false },
+        { startTime: "03:00", endTime: "03:30", isBooked: false },
+        { startTime: "04:00", endTime: "04:30", isBooked: false }
+      ];
+
+      return res.status(200).json({
+        success: true,
+        slots: defaultSlots,
+        message: "Default slots available"
+      });
+    }
+
+    const availableSlots = availability.timeSlots.filter(slot => !slot.isBooked);
+
+    res.status(200).json({
+      success: true,
+      slots: availableSlots
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
     });
   } catch (error) {
     res.status(500).json({
@@ -558,6 +591,7 @@ export const createAppointment = async (req, res) => {
     const targetDate = new Date(appointmentDate);
     targetDate.setHours(0, 0, 0, 0);
 
+<<<<<<< HEAD
     if (Number.isNaN(targetDate.getTime()) || [0, 6].includes(targetDate.getDay())) {
       return res.status(400).json({
         success: false,
@@ -565,6 +599,8 @@ export const createAppointment = async (req, res) => {
       });
     }
 
+=======
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
     const nextDate = new Date(targetDate);
     nextDate.setDate(nextDate.getDate() + 1);
 
@@ -608,7 +644,11 @@ export const createAppointment = async (req, res) => {
     });
 
     if (existingAppointment) {
+<<<<<<< HEAD
       return res.status(409).json({
+=======
+      return res.status(400).json({
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
         success: false,
         message: "This time slot is already booked"
       });
@@ -760,12 +800,15 @@ export const createAppointment = async (req, res) => {
     });
   } catch (error) {
     console.error("Appointment creation error:", error);
+<<<<<<< HEAD
     if (error.code === 11000 && error.keyPattern?.appointmentTime) {
       return res.status(409).json({
         success: false,
         message: "This time slot was just booked. Please select another time."
       });
     }
+=======
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
     res.status(500).json({
       success: false,
       message: error.message || "Failed to create appointment"
@@ -859,7 +902,11 @@ export const createAppointmentByDoctor = async (req, res) => {
     });
 
     if (existingAppointment) {
+<<<<<<< HEAD
       return res.status(409).json({
+=======
+      return res.status(400).json({
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
         success: false,
         message: "This time slot is already booked for this doctor"
       });
@@ -913,12 +960,15 @@ export const createAppointmentByDoctor = async (req, res) => {
     });
   } catch (error) {
     console.error("Appointment creation by doctor error:", error);
+<<<<<<< HEAD
     if (error.code === 11000 && error.keyPattern?.appointmentTime) {
       return res.status(409).json({
         success: false,
         message: "This time slot was just booked. Please select another time."
       });
     }
+=======
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
     res.status(500).json({
       success: false,
       message: error.message || "Failed to create appointment"
@@ -1763,6 +1813,7 @@ export const getDoctorAppointmentDashboard = async (req, res) => {
     // Get pending requests
     const pending = appointments.filter(a => a.status === "pending");
 
+<<<<<<< HEAD
     // Keep the doctor's calendar populated with every active booked slot.
     const calendarAppointments = appointments
       .filter(a => ["pending", "confirmed"].includes(a.status))
@@ -1771,6 +1822,8 @@ export const getDoctorAppointmentDashboard = async (req, res) => {
         return dateDifference || String(a.appointmentTime).localeCompare(String(b.appointmentTime));
       });
 
+=======
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
     // Get today's appointments
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -1788,7 +1841,10 @@ export const getDoctorAppointmentDashboard = async (req, res) => {
       success: true,
       stats,
       pendingRequests: pending,
+<<<<<<< HEAD
       calendarAppointments,
+=======
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
       todayAppointments,
       followUpsNeeded: followUpsNeeded.slice(0, 5),
       totalAppointments: appointments.length

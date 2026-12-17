@@ -327,14 +327,20 @@ export default function Profile() {
         const computedAge = calculateAge(value);
         if (computedAge !== null) next.age = String(computedAge);
       }
+<<<<<<< HEAD
       // A manually entered age is authoritative. Clear any old DOB so the
       // save handler/backend cannot replace the entered age with a stale value.
       if (field === "age") next.dateOfBirth = "";
+=======
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
       return next;
     });
     clearFieldError(field);
     if (field === "dateOfBirth") clearFieldError("age");
+<<<<<<< HEAD
     if (field === "age") clearFieldError("dateOfBirth");
+=======
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   };
 
   const openEdit = () => {

@@ -24,6 +24,10 @@ import BookAppointment from "./pages/BookAppointment";
 import PatientQuestionnaire from "./pages/PatientQuestionnaire";
 import DoctorDetails from "./pages/DoctorDetails";
 import BrowseDoctors from "./pages/BrowseDoctors";
+<<<<<<< HEAD
+=======
+import AppointmentDashboard from "./pages/AppointmentDashboard";
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 import DoctorAppointmentDashboard from "./pages/DoctorAppointmentDashboard";
 import DoctorLayout from "./pages/DoctorLayout";
 import DoctorDashboard from "./pages/DoctorDashboard";
@@ -36,6 +40,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 
 function ProtectedRoute({ allowedRoles = null }) {
   const { user } = useAuth();
+<<<<<<< HEAD
   const role = user?.role ?? null;
   
   if (!user || typeof user !== "object") {
@@ -43,6 +48,14 @@ function ProtectedRoute({ allowedRoles = null }) {
   }
   
   if (allowedRoles && !allowedRoles.includes(role)) {
+=======
+  
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+  
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
     return <Navigate to="/" replace />;
   }
   
@@ -62,8 +75,11 @@ function AuthenticatedLayout() {
 
 function AppRoutes() {
   const { user } = useAuth();
+<<<<<<< HEAD
   const role = user?.role ?? null;
   const isAuthenticated = Boolean(user && typeof user === "object" && role);
+=======
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 
   return (
     <Routes>
@@ -71,7 +87,11 @@ function AppRoutes() {
 
       <Route
         path="/login"
+<<<<<<< HEAD
         element={isAuthenticated ? <Navigate to="/" replace /> : <Login />}
+=======
+        element={user ? <Navigate to="/" replace /> : <Login />}
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
       />
 
       <Route
@@ -81,12 +101,17 @@ function AppRoutes() {
 
       <Route
         path="/signup"
+<<<<<<< HEAD
         element={isAuthenticated ? <Navigate to="/" replace /> : <Signup />}
+=======
+        element={user ? <Navigate to="/" replace /> : <Signup />}
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
       />
 
       {/* Dashboard Route - Main entry point after login */}
       <Route
         path="/"
+<<<<<<< HEAD
         element={isAuthenticated ? <AuthenticatedLayout /> : <Landing />}
       >
         {isAuthenticated && (
@@ -94,6 +119,15 @@ function AppRoutes() {
             role === "patient" ? <PatientDashboard /> :
             role === "doctor" ? <Navigate to="/doctor-dashboard" replace /> :
             role === "admin" ? <Navigate to="/admin-dashboard" replace /> :
+=======
+        element={user ? <AuthenticatedLayout /> : <Landing />}
+      >
+        {user && (
+          <Route index element={
+            user.role === "patient" ? <PatientDashboard /> :
+            user.role === "doctor" ? <Navigate to="/doctor-dashboard" replace /> :
+            user.role === "admin" ? <Navigate to="/admin-dashboard" replace /> :
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
             <Dashboard />
           } />
         )}
@@ -110,6 +144,10 @@ function AppRoutes() {
             <Route path="/consultation-services" element={<ConsultationServices />} />
             <Route path="/book-appointment" element={<BookAppointment />} />
             <Route path="/questionnaire/:appointmentId" element={<PatientQuestionnaire />} />
+<<<<<<< HEAD
+=======
+            <Route path="/appointment-dashboard" element={<AppointmentDashboard />} />
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
             <Route path="/analytics" element={<Analytics />} />
           </Route>
 
@@ -146,10 +184,17 @@ function AppRoutes() {
           {/* Common Routes for All Roles */}
           <Route path="/appointments" element={<Appointments />} />
           <Route path="/doctor/:doctorId" element={<DoctorDetails />} />
+<<<<<<< HEAD
           <Route path="/profile" element={role === "doctor" ? <DoctorProfile /> : <Profile />} />
           <Route path="/reports" element={<Reports />} />
           <Route path="/reminders" element={<Reminders />} />
           <Route path="/notifications" element={role === "patient" ? <Navigate to="/" replace /> : <Notifications />} />
+=======
+          <Route path="/profile" element={user?.role === "doctor" ? <DoctorProfile /> : <Profile />} />
+          <Route path="/reports" element={<Reports />} />
+          <Route path="/reminders" element={<Reminders />} />
+          <Route path="/notifications" element={user?.role === "patient" ? <Navigate to="/" replace /> : <Notifications />} />
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
           <Route path="/chatbot" element={<Chatbot />} />
           <Route path="/health-assistant" element={<HealthAssistant />} />
           <Route path="/settings" element={<Profile />} />

@@ -23,7 +23,10 @@ import {
 import DatePicker, {
   formatDisplayDate,
   getTodayString,
+<<<<<<< HEAD
   parseDateString,
+=======
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 } from "../components/DatePicker";
 import "../styles/BookAppointment.css";
 
@@ -42,6 +45,7 @@ const REASON_OPTIONS = [
   "Other",
 ];
 
+<<<<<<< HEAD
 const GENERAL_CARE_SPECIALTIES = [
   "general physician",
   "general practitioner",
@@ -84,6 +88,8 @@ const getRelevantDoctors = (doctors, reasons, symptoms = "") => {
   });
 };
 
+=======
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 const CONSULTATION_OPTIONS = [
   {
     value: "video",
@@ -131,6 +137,7 @@ const VALID_CONSULTATION_TYPES = ["video", "phone", "home-visit", "clinic"];
 
 const STEPS = [
   { id: 1, label: "Terms & Agreement" },
+<<<<<<< HEAD
   { id: 2, label: "Appointment For" },
   { id: 3, label: "Health Concern" },
   { id: 4, label: "Consultation Type" },
@@ -151,6 +158,17 @@ const DEMO_DOCTOR = {
   isDemo: true,
 };
 
+=======
+  { id: 2, label: "Basic Information" },
+  { id: 3, label: "Appointment For" },
+  { id: 4, label: "Health Concern" },
+  { id: 5, label: "Consultation Type" },
+  { id: 6, label: "Select Doctor" },
+  { id: 7, label: "Date & Time" },
+  { id: 8, label: "Review" },
+];
+
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const normalizeGender = (value) => {
@@ -198,6 +216,26 @@ const FIELD_IDS = {
   appointmentTime: "ba-slots-list",
 };
 
+<<<<<<< HEAD
+=======
+const PHASE_ERRORS = {
+  1: ["terms"],
+  2: ["basicName", "basicAge", "basicGender", "basicPhone", "basicEmail"],
+  3: [
+    "recipientName",
+    "recipientAge",
+    "recipientGender",
+    "recipientPhone",
+    "recipientEmail",
+    "recipientRelationship",
+  ],
+  4: ["reason", "symptoms"],
+  5: ["consultationType"],
+  6: ["doctorId"],
+  7: ["appointmentDate", "appointmentTime"],
+};
+
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 const PHASE_FOR_ERROR = {
   terms: 1,
   basicName: 2,
@@ -205,6 +243,7 @@ const PHASE_FOR_ERROR = {
   basicGender: 2,
   basicPhone: 2,
   basicEmail: 2,
+<<<<<<< HEAD
   recipientName: 2,
   recipientAge: 2,
   recipientGender: 2,
@@ -217,6 +256,20 @@ const PHASE_FOR_ERROR = {
   doctorId: 5,
   appointmentDate: 6,
   appointmentTime: 6,
+=======
+  recipientName: 3,
+  recipientAge: 3,
+  recipientGender: 3,
+  recipientPhone: 3,
+  recipientEmail: 3,
+  recipientRelationship: 3,
+  reason: 4,
+  symptoms: 4,
+  consultationType: 5,
+  doctorId: 6,
+  appointmentDate: 7,
+  appointmentTime: 7,
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 };
 
 const PhaseHeading = ({ kicker, title, description }) => (
@@ -245,7 +298,10 @@ export default function BookAppointment() {
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+<<<<<<< HEAD
   const [paymentConfirmed, setPaymentConfirmed] = useState(false);
+=======
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   const [createdAppointment, setCreatedAppointment] = useState(null);
   const [profileLoading, setProfileLoading] = useState(true);
 
@@ -335,7 +391,11 @@ export default function BookAppointment() {
 
   // Fetch doctors when the doctor selection step is active
   useEffect(() => {
+<<<<<<< HEAD
     if (phase !== 5 || !formData.consultationType) return;
+=======
+    if (phase !== 6 || !formData.consultationType) return;
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 
     let active = true;
 
@@ -345,25 +405,39 @@ export default function BookAppointment() {
       try {
         const token = localStorage.getItem("token");
         const response = await axios.get(`${API_BASE}/api/appointments/doctors`, {
+<<<<<<< HEAD
           params: {
             consultationType: formData.consultationType,
             availability: "all",
           },
+=======
+          params: { consultationType: formData.consultationType },
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
           headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
 
         if (!active) return;
 
         if (response.data.success) {
+<<<<<<< HEAD
           const availableDoctors = response.data.doctors || [];
           setDoctors(getRelevantDoctors(availableDoctors, formData.reasons, formData.symptoms));
         } else {
           setDoctors(getRelevantDoctors([DEMO_DOCTOR], formData.reasons, formData.symptoms));
+=======
+          setDoctors(response.data.doctors || []);
+        } else {
+          setDoctorsError("Unable to load doctors right now.");
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
         }
       } catch (error) {
         console.error("Error fetching doctors:", error);
         if (active) {
+<<<<<<< HEAD
           setDoctors(getRelevantDoctors([DEMO_DOCTOR], formData.reasons, formData.symptoms));
+=======
+          setDoctorsError("Unable to load doctors right now. Please try again.");
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
         }
       } finally {
         if (active) setDoctorsLoading(false);
@@ -374,12 +448,20 @@ export default function BookAppointment() {
     return () => {
       active = false;
     };
+<<<<<<< HEAD
   }, [phase, formData.consultationType, formData.reasons, formData.symptoms, doctorsRefreshKey]);
+=======
+  }, [phase, formData.consultationType, doctorsRefreshKey]);
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 
   // Fetch time slots for the selected doctor and date
   useEffect(() => {
     if (
+<<<<<<< HEAD
       phase !== 6 ||
+=======
+      phase !== 7 ||
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
       !formData.doctorId ||
       !formData.appointmentDate ||
       !formData.consultationType
@@ -389,6 +471,7 @@ export default function BookAppointment() {
 
     let active = true;
 
+<<<<<<< HEAD
     const selectedDate = parseDateString(formData.appointmentDate);
     if (selectedDate && [0, 6].includes(selectedDate.getDay())) {
       setSlots([]);
@@ -415,6 +498,8 @@ export default function BookAppointment() {
       };
     }
 
+=======
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
     const fetchSlots = async () => {
       setSlotsLoading(true);
       setSlotsError("");
@@ -453,7 +538,10 @@ export default function BookAppointment() {
   }, [
     phase,
     formData.doctorId,
+<<<<<<< HEAD
     formData.doctor,
+=======
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
     formData.appointmentDate,
     formData.consultationType,
   ]);
@@ -603,6 +691,7 @@ export default function BookAppointment() {
           ? {}
           : { terms: "Please accept the terms and conditions" };
       case 2:
+<<<<<<< HEAD
         return formData.bookingFor === "myself"
           ? {}
           : validateRecipient();
@@ -615,6 +704,20 @@ export default function BookAppointment() {
       case 5:
         return formData.doctorId ? {} : { doctorId: "Please select a doctor" };
       case 6: {
+=======
+        return validateBasicInfo();
+      case 3:
+        return validateRecipient();
+      case 4:
+        return validateReasonStep();
+      case 5:
+        return VALID_CONSULTATION_TYPES.includes(formData.consultationType)
+          ? {}
+          : { consultationType: "Please select a consultation type" };
+      case 6:
+        return formData.doctorId ? {} : { doctorId: "Please select a doctor" };
+      case 7: {
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
         const nextErrors = {};
         if (!formData.appointmentDate) {
           nextErrors.appointmentDate = "Please select an appointment date";
@@ -633,7 +736,11 @@ export default function BookAppointment() {
 
   const validateAll = () => {
     const allErrors = {};
+<<<<<<< HEAD
     for (let step = 1; step <= 6; step += 1) {
+=======
+    for (let step = 1; step <= 7; step += 1) {
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
       const stepErrors = validatePhase(step);
       Object.assign(allErrors, stepErrors);
     }
@@ -650,7 +757,11 @@ export default function BookAppointment() {
     }
 
     setErrors({});
+<<<<<<< HEAD
     setPhase((prev) => Math.min(7, prev + 1));
+=======
+    setPhase((prev) => Math.min(8, prev + 1));
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   };
 
   const handlePreviousStep = () => {
@@ -723,6 +834,7 @@ export default function BookAppointment() {
       ...prev,
       reasons: nextReasons,
       symptoms: hasOther ? prev.symptoms : "",
+<<<<<<< HEAD
       doctorId: "",
       doctor: null,
       appointmentDate: "",
@@ -730,6 +842,9 @@ export default function BookAppointment() {
     }));
     setDoctors([]);
     setSlots([]);
+=======
+    }));
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 
     if (nextReasons.length > 0) clearError("reason");
     if (!hasOther) clearError("symptoms");
@@ -770,8 +885,11 @@ export default function BookAppointment() {
   };
 
   const handleDateChange = (value) => {
+<<<<<<< HEAD
     const selectedDate = parseDateString(value);
     if (selectedDate && [0, 6].includes(selectedDate.getDay())) return;
+=======
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
     setFormData((prev) => ({
       ...prev,
       appointmentDate: value,
@@ -906,6 +1024,7 @@ export default function BookAppointment() {
     }
   };
 
+<<<<<<< HEAD
   const handleProceedToPayment = () => {
     const confirmed = window.confirm(
       "Are you sure you want to proceed with the payment using Razorpay?"
@@ -913,11 +1032,17 @@ export default function BookAppointment() {
     if (confirmed) setPaymentConfirmed(true);
   };
 
+=======
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   const renderCurrentPhase = () => {
     switch (phase) {
       case 1:
         return (
+<<<<<<< HEAD
           <div className="ba-phase" key={phase}>
+=======
+          <div className="ba-phase">
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
             <PhaseHeading
               kicker="Step 1 • Terms & Agreement"
               title="Terms & Agreement"
@@ -966,9 +1091,167 @@ export default function BookAppointment() {
 
       case 2:
         return (
+<<<<<<< HEAD
           <div className="ba-phase" key={phase}>
             <PhaseHeading
               kicker="Step 2 • Appointment For"
+=======
+          <div className="ba-phase">
+            <PhaseHeading
+              kicker="Step 2 • Basic Information"
+              title="Basic Information"
+              description="Confirm your contact details for this appointment. We've prefilled what we have from your profile."
+            />
+
+            {profileLoading && (
+              <div className="ba-profile-loading" role="status">
+                <Loader size={16} className="spinner" />
+                <span>Loading your profile details...</span>
+              </div>
+            )}
+
+            <div className="ba-form-grid">
+              <div className={`ba-field ${errors.basicName ? "has-error" : ""}`}>
+                <label htmlFor="ba-basic-name">
+                  Patient Name <span className="ba-required">*</span>
+                </label>
+                <input
+                  id="ba-basic-name"
+                  type="text"
+                  value={formData.basicInfo.name}
+                  onChange={(event) =>
+                    handleBasicChange("name", event.target.value)
+                  }
+                  placeholder="Enter your full name"
+                  autoComplete="name"
+                  className={errors.basicName ? "ba-input-error" : ""}
+                  aria-invalid={Boolean(errors.basicName)}
+                  aria-describedby={
+                    errors.basicName ? "ba-basic-name-error" : undefined
+                  }
+                />
+                <FieldError
+                  id="ba-basic-name-error"
+                  message={errors.basicName}
+                />
+              </div>
+
+              <div className={`ba-field ${errors.basicAge ? "has-error" : ""}`}>
+                <label htmlFor="ba-basic-age">
+                  Age <span className="ba-required">*</span>
+                </label>
+                <input
+                  id="ba-basic-age"
+                  type="number"
+                  min="1"
+                  max="120"
+                  step="1"
+                  value={formData.basicInfo.age}
+                  onChange={(event) =>
+                    handleBasicChange("age", event.target.value)
+                  }
+                  placeholder="Enter your age"
+                  className={errors.basicAge ? "ba-input-error" : ""}
+                  aria-invalid={Boolean(errors.basicAge)}
+                  aria-describedby={
+                    errors.basicAge ? "ba-basic-age-error" : undefined
+                  }
+                />
+                <FieldError id="ba-basic-age-error" message={errors.basicAge} />
+              </div>
+
+              <div
+                className={`ba-field ${errors.basicGender ? "has-error" : ""}`}
+              >
+                <label htmlFor="ba-basic-gender">
+                  Gender <span className="ba-required">*</span>
+                </label>
+                <select
+                  id="ba-basic-gender"
+                  value={formData.basicInfo.gender}
+                  onChange={(event) =>
+                    handleBasicChange("gender", event.target.value)
+                  }
+                  className={errors.basicGender ? "ba-input-error" : ""}
+                  aria-invalid={Boolean(errors.basicGender)}
+                  aria-describedby={
+                    errors.basicGender ? "ba-basic-gender-error" : undefined
+                  }
+                >
+                  <option value="">Select gender</option>
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                  <option value="other">Other</option>
+                </select>
+                <FieldError
+                  id="ba-basic-gender-error"
+                  message={errors.basicGender}
+                />
+              </div>
+
+              <div
+                className={`ba-field ${errors.basicPhone ? "has-error" : ""}`}
+              >
+                <label htmlFor="ba-basic-phone">
+                  Mobile Number <span className="ba-required">*</span>
+                </label>
+                <input
+                  id="ba-basic-phone"
+                  type="tel"
+                  value={formData.basicInfo.phone}
+                  onChange={(event) =>
+                    handleBasicChange("phone", event.target.value)
+                  }
+                  placeholder="Enter your mobile number"
+                  autoComplete="tel"
+                  className={errors.basicPhone ? "ba-input-error" : ""}
+                  aria-invalid={Boolean(errors.basicPhone)}
+                  aria-describedby={
+                    errors.basicPhone ? "ba-basic-phone-error" : undefined
+                  }
+                />
+                <FieldError
+                  id="ba-basic-phone-error"
+                  message={errors.basicPhone}
+                />
+              </div>
+
+              <div
+                className={`ba-field ba-field-full ${errors.basicEmail ? "has-error" : ""}`}
+              >
+                <label htmlFor="ba-basic-email">
+                  Email Address <span className="ba-required">*</span>
+                </label>
+                <input
+                  id="ba-basic-email"
+                  type="email"
+                  value={formData.basicInfo.email}
+                  onChange={(event) =>
+                    handleBasicChange("email", event.target.value)
+                  }
+                  placeholder="Enter your email address"
+                  autoComplete="email"
+                  className={errors.basicEmail ? "ba-input-error" : ""}
+                  aria-invalid={Boolean(errors.basicEmail)}
+                  aria-describedby={
+                    errors.basicEmail ? "ba-basic-email-error" : undefined
+                  }
+                />
+                <FieldError
+                  id="ba-basic-email-error"
+                  message={errors.basicEmail}
+                />
+              </div>
+            </div>
+          </div>
+        );
+
+      case 3:
+        return (
+          <div className="ba-phase">
+            <PhaseHeading
+              kicker="Step 3 • Appointment For"
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
               title="Who is this appointment for?"
               description="Let us know whether you are booking this consultation for yourself or for someone else."
             />
@@ -1021,7 +1304,53 @@ export default function BookAppointment() {
               </button>
             </div>
 
+<<<<<<< HEAD
             {formData.bookingFor === "someone-else" && (
+=======
+            {formData.bookingFor === "myself" ? (
+              <div className="ba-profile-summary">
+                <div className="ba-profile-summary-header">
+                  <Heart size={18} />
+                  <div>
+                    <h3>Your Profile Information</h3>
+                    <p>
+                      This information is used automatically for your appointment.
+                    </p>
+                  </div>
+                </div>
+                <div className="ba-summary-grid">
+                  <div>
+                    <span>Full Name</span>
+                    <strong>{formData.basicInfo.name || "Not provided"}</strong>
+                  </div>
+                  <div>
+                    <span>Age</span>
+                    <strong>
+                      {formData.basicInfo.age
+                        ? `${formData.basicInfo.age} years`
+                        : "Not provided"}
+                    </strong>
+                  </div>
+                  <div>
+                    <span>Gender</span>
+                    <strong>
+                      {formData.basicInfo.gender
+                        ? capitalize(formData.basicInfo.gender)
+                        : "Not provided"}
+                    </strong>
+                  </div>
+                  <div>
+                    <span>Mobile Number</span>
+                    <strong>{formData.basicInfo.phone || "Not provided"}</strong>
+                  </div>
+                  <div>
+                    <span>Email Address</span>
+                    <strong>{formData.basicInfo.email || "Not provided"}</strong>
+                  </div>
+                </div>
+              </div>
+            ) : (
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
               <div className="ba-recipient-card">
                 <h3>Patient / Recipient Details</h3>
                 <p className="ba-recipient-desc">
@@ -1213,11 +1542,19 @@ export default function BookAppointment() {
           </div>
         );
 
+<<<<<<< HEAD
       case 3:
         return (
           <div className="ba-phase" key={phase}>
             <PhaseHeading
               kicker="Step 3 • Health Concern"
+=======
+      case 4:
+        return (
+          <div className="ba-phase">
+            <PhaseHeading
+              kicker="Step 4 • Health Concern"
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
               title="What is the main reason for your consultation?"
               description="Select one or more options that best describe the reason for today's visit."
             />
@@ -1290,11 +1627,19 @@ export default function BookAppointment() {
           </div>
         );
 
+<<<<<<< HEAD
       case 4:
         return (
           <div className="ba-phase" key={phase}>
             <PhaseHeading
               kicker="Step 4 • Consultation Type"
+=======
+      case 5:
+        return (
+          <div className="ba-phase">
+            <PhaseHeading
+              kicker="Step 5 • Consultation Type"
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
               title="How would you like to consult?"
               description="Choose how you would prefer to consult with your doctor."
             />
@@ -1368,11 +1713,19 @@ export default function BookAppointment() {
           </div>
         );
 
+<<<<<<< HEAD
       case 5:
         return (
           <div className="ba-phase" key={phase}>
             <PhaseHeading
               kicker="Step 5 • Select Doctor"
+=======
+      case 6:
+        return (
+          <div className="ba-phase">
+            <PhaseHeading
+              kicker="Step 6 • Select Doctor"
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
               title="Choose your doctor"
               description={`Showing available doctors for ${getConsultationLabel(
                 formData.consultationType
@@ -1401,8 +1754,13 @@ export default function BookAppointment() {
             ) : doctors.length === 0 ? (
               <div className="ba-info-box">
                 <p>
+<<<<<<< HEAD
                   No available doctors match the selected health concern.
                   Please try a different concern or check again later.
+=======
+                  No doctors are currently available for this consultation type.
+                  Please try another consultation type.
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
                 </p>
               </div>
             ) : (
@@ -1430,7 +1788,10 @@ export default function BookAppointment() {
                       </span>
                       <div className="ba-doctor-info">
                         <h3>{doctor.name}</h3>
+<<<<<<< HEAD
                         {doctor.isDemo && <span className="ba-demo-badge">Demo profile · sample listing</span>}
+=======
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
                         {doctor.specialization && (
                           <p className="ba-specialization">
                             {doctor.specialization}
@@ -1474,11 +1835,19 @@ export default function BookAppointment() {
           </div>
         );
 
+<<<<<<< HEAD
       case 6:
         return (
           <div className="ba-phase" key={phase}>
             <PhaseHeading
               kicker="Step 6 • Date & Time"
+=======
+      case 7:
+        return (
+          <div className="ba-phase">
+            <PhaseHeading
+              kicker="Step 7 • Date & Time"
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
               title="Select date and time"
               description={`Choose a convenient date and time with ${
                 formData.doctor?.name || "your selected doctor"
@@ -1496,7 +1865,10 @@ export default function BookAppointment() {
                 value={formData.appointmentDate}
                 onChange={handleDateChange}
                 min={getTodayString()}
+<<<<<<< HEAD
                 disableWeekends
+=======
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
                 placeholder="DD/MM/YYYY"
                 ariaLabel="Appointment date"
                 ariaInvalid={Boolean(errors.appointmentDate)}
@@ -1581,7 +1953,11 @@ export default function BookAppointment() {
           </div>
         );
 
+<<<<<<< HEAD
       case 7: {
+=======
+      case 8: {
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
         const isSomeoneElse = formData.bookingFor === "someone-else";
         const recipient = formData.recipient;
         const basic = formData.basicInfo;
@@ -1593,9 +1969,15 @@ export default function BookAppointment() {
         );
 
         return (
+<<<<<<< HEAD
           <div className="ba-phase" key={phase}>
             <PhaseHeading
               kicker="Step 7 • Review & Confirm"
+=======
+          <div className="ba-phase">
+            <PhaseHeading
+              kicker="Step 8 • Review & Confirm"
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
               title="Review your appointment"
               description="Please check all details before confirming your booking."
             />
@@ -1755,6 +2137,7 @@ export default function BookAppointment() {
                 <span>Total Amount</span>
                 <strong>₹{consultationFee}</strong>
               </div>
+<<<<<<< HEAD
               <div className="ba-payment-method" aria-label="Payment method">
                 <span className="ba-payment-method-mark" aria-hidden="true">R</span>
                 <span><strong>Razorpay</strong><small>Online payment</small></span>
@@ -1769,6 +2152,10 @@ export default function BookAppointment() {
               </div>
             )}
 
+=======
+            </div>
+
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
             <div className="ba-confirmation-box">
               <CheckCircle size={18} />
               <span>
@@ -1896,7 +2283,11 @@ export default function BookAppointment() {
       </div>
 
       <div className="ba-content">
+<<<<<<< HEAD
         {submitError && phase !== 7 && (
+=======
+        {submitError && phase !== 8 && (
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
           <div className="ba-error" role="alert">
             <AlertCircle size={18} />
             <span>{submitError}</span>
@@ -1916,7 +2307,11 @@ export default function BookAppointment() {
             Previous
           </button>
 
+<<<<<<< HEAD
           {phase < 7 ? (
+=======
+          {phase < 8 ? (
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
             <button
               type="button"
               className="ba-btn-next"
@@ -1925,6 +2320,7 @@ export default function BookAppointment() {
               Next
               <ChevronRight size={18} />
             </button>
+<<<<<<< HEAD
           ) : paymentConfirmed ? (
               <button
                 type="button"
@@ -1940,6 +2336,28 @@ export default function BookAppointment() {
                 <ChevronRight size={18} />
               </button>
             )}
+=======
+          ) : (
+            <button
+              type="button"
+              className="ba-btn-next"
+              onClick={handleConfirmBooking}
+              disabled={submitting}
+            >
+              {submitting ? (
+                <>
+                  <Loader size={16} className="spinner" />
+                  Processing...
+                </>
+              ) : (
+                <>
+                  <CheckCircle size={18} />
+                  Confirm Booking
+                </>
+              )}
+            </button>
+          )}
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
         </div>
       </div>
     </div>

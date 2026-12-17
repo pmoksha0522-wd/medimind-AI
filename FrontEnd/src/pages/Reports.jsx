@@ -135,7 +135,10 @@ function Reports() {
   const [showUpload, setShowUpload] = useState(false);
 
   const fileInputRef = useRef(null);
+<<<<<<< HEAD
   const uploadPanelRef = useRef(null);
+=======
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   const today = getTodayString();
 
   const loadReports = async (silent = false) => {
@@ -221,9 +224,12 @@ function Reports() {
   const openUploadPanel = () => {
     setShowUpload(true);
     clearFeedback();
+<<<<<<< HEAD
     window.requestAnimationFrame(() => {
       uploadPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
+=======
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   };
 
   const getFile = (file) => {
@@ -516,7 +522,11 @@ function Reports() {
       )}
 
       {showUpload && (
+<<<<<<< HEAD
         <section ref={uploadPanelRef} className="mm-card rep-upload-panel">
+=======
+        <section className="mm-card rep-upload-panel">
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
           <div className="mm-section-heading">
             <div>
               <h2>Upload Medical Report</h2>
@@ -858,7 +868,20 @@ function Reports() {
                 ? "Upload your first medical report to securely store and access it anytime."
                 : "Try a different search term or category filter to find your report."}
             </p>
+<<<<<<< HEAD
             {reports.length > 0 &&
+=======
+            {reports.length === 0 ? (
+              <button
+                type="button"
+                className="mm-btn mm-btn-primary"
+                onClick={openUploadPanel}
+              >
+                <Plus size={16} aria-hidden="true" />
+                Upload Your First Report
+              </button>
+            ) : (
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
               hasActiveFilters && (
                 <button
                   type="button"
@@ -870,7 +893,12 @@ function Reports() {
                 >
                   Clear Filters
                 </button>
+<<<<<<< HEAD
               )}
+=======
+              )
+            )}
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
           </div>
         ) : (
           <div className="rep-table-wrap">

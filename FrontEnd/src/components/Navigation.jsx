@@ -6,7 +6,11 @@ import {
   Menu, X, Bell, User, LogOut, ChevronDown, CheckCheck, Loader2,
   LayoutDashboard, Activity, Stethoscope, FileText,
   CalendarDays, Pill, ChartNoAxesCombined, Users,
+<<<<<<< HEAD
   Settings, HeartPulse, Sun, Moon
+=======
+  Settings, HeartPulse
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 } from "lucide-react";
 import "../styles/navigation.css";
 
@@ -31,10 +35,13 @@ export default function Navigation() {
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+<<<<<<< HEAD
   const [theme, setTheme] = useState(() => {
     try { return localStorage.getItem("medimind-theme") || "light"; }
     catch { return "light"; }
   });
+=======
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const [notificationDropdownOpen, setNotificationDropdownOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
@@ -104,12 +111,16 @@ export default function Navigation() {
     setProfileDropdownOpen(false);
   }, [location.pathname]);
 
+<<<<<<< HEAD
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     try { localStorage.setItem("medimind-theme", theme); } catch { /* Keep theme active for this session. */ }
   }, [theme]);
 
   if (!user || typeof user !== "object" || !user.role) return null;
+=======
+  if (!user) return null;
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 
   const toggleNotifications = () => {
     const next = !notificationDropdownOpen;
@@ -167,8 +178,11 @@ export default function Navigation() {
     navigate("/login", { replace: true });
   };
 
+<<<<<<< HEAD
   const toggleTheme = () => setTheme((current) => current === "dark" ? "light" : "dark");
 
+=======
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   const isActive = (path) => location.pathname === path || location.pathname.startsWith(path + "/");
 
   const profilePath = user.role === "doctor" ? "/doctor-profile" : "/profile";
@@ -177,7 +191,11 @@ export default function Navigation() {
   // Navigation items based on role
   const getNavigationItems = () => {
     const common = [
+<<<<<<< HEAD
       ...(user.role === "patient" ? [] : [{ name: profileLabel, path: profilePath, icon: User }]),
+=======
+      { name: profileLabel, path: profilePath, icon: User },
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
     ];
 
     const staffNotifications =
@@ -198,6 +216,7 @@ export default function Navigation() {
     ];
 
     const patient = [
+<<<<<<< HEAD
       { name: "Book Appointment", path: "/consultation-services", icon: CalendarDays },
       { name: "Appointments", path: "/appointments", icon: CalendarDays },
       { name: "Browse Doctors", path: "/browse-doctors", icon: HeartPulse },
@@ -205,13 +224,28 @@ export default function Navigation() {
       { name: "Medical Reports", path: "/reports", icon: FileText },
       { name: "Medicine Reminders", path: "/reminders", icon: Pill },
       { name: "AI Prediction", path: "/prediction", icon: Activity },
+=======
+      { name: "AI Prediction", path: "/prediction", icon: Activity },
+      { name: "Symptom Checker", path: "/symptoms", icon: Stethoscope },
+      { name: "Medical Reports", path: "/reports", icon: FileText },
+      { name: "Appointments", path: "/appointments", icon: CalendarDays },
+      { name: "Appointment Dashboard", path: "/appointment-dashboard", icon: CalendarDays },
+      { name: "Browse Doctors", path: "/browse-doctors", icon: HeartPulse },
+      { name: "Book Appointment", path: "/consultation-services", icon: CalendarDays },
+      { name: "Medicine Reminders", path: "/reminders", icon: Pill },
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
       { name: "Health Analytics", path: "/analytics", icon: ChartNoAxesCombined },
     ];
 
     const doctor = [
       { name: "Appointments", path: "/appointments", icon: CalendarDays },
+<<<<<<< HEAD
       { name: "Patient Records", path: "/doctor-patients", icon: FileText },
       { name: "Medical Reports", path: "/doctor-medical-reports", icon: FileText },
+=======
+      { name: "Patient Records", path: "/patient-records", icon: FileText },
+      { name: "Medical Reports", path: "/reports", icon: FileText },
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
     ];
 
     const admin = [
@@ -274,6 +308,7 @@ export default function Navigation() {
 
         {/* Right Section */}
         <div className="nav-right">
+<<<<<<< HEAD
           <button
             type="button"
             className="theme-toggle-btn"
@@ -284,6 +319,8 @@ export default function Navigation() {
             {theme === "dark" ? <Sun size={19} /> : <Moon size={19} />}
             <span>{theme === "dark" ? "Light mode" : "Dark mode"}</span>
           </button>
+=======
+>>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
           {/* Notifications Dropdown */}
           <div className="notification-dropdown" ref={notificationRef}>
             <button
