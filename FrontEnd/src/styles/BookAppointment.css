@@ -3,7 +3,6 @@
    =================================================================== */
 
 :root {
-<<<<<<< HEAD
   --ba-primary: #11836b;
   --ba-primary-dark: #08624f;
   --ba-primary-light: #e4f4ed;
@@ -13,30 +12,14 @@
   --ba-text: #18352d;
   --ba-muted: #71847b;
   --ba-shadow: 0 16px 42px rgba(22, 65, 49, 0.09);
-=======
-  --ba-primary: #159d81;
-  --ba-primary-dark: #087d68;
-  --ba-primary-light: #e4f7f1;
-  --ba-bg: #f5f8f8;
-  --ba-surface: #ffffff;
-  --ba-border: #e9efed;
-  --ba-text: #20332f;
-  --ba-muted: #84938f;
-  --ba-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   --ba-error: #ef4444;
 }
 
 .ba-container {
   width: 100%;
   min-height: 100vh;
-<<<<<<< HEAD
   background: radial-gradient(ellipse at 50% 0%, #e3f2e9 0, var(--ba-bg) 48%, #f8faf8 100%);
   padding: 40px 24px 56px;
-=======
-  background: var(--ba-bg);
-  padding: 32px 24px;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 /* Progress Bar */
@@ -68,20 +51,12 @@
 
 /* Content Area */
 .ba-content {
-<<<<<<< HEAD
   max-width: 920px;
   margin: 0 auto;
   background: var(--ba-surface);
   padding: 44px 48px;
   border: 1px solid rgba(220, 232, 225, 0.9);
   border-radius: 22px;
-=======
-  max-width: 800px;
-  margin: 0 auto;
-  background: var(--ba-surface);
-  padding: 48px 40px;
-  border-radius: 12px;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   box-shadow: var(--ba-shadow);
 }
 
@@ -89,7 +64,6 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
-<<<<<<< HEAD
   animation: baStepEnter 300ms cubic-bezier(0.2, 0.7, 0.25, 1) both;
 }
 
@@ -108,8 +82,6 @@
   .ba-phase {
     animation: none;
   }
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .ba-phase h2 {
@@ -766,13 +738,8 @@
   gap: 12px;
   padding: 16px;
   border: 1.5px solid var(--ba-border);
-<<<<<<< HEAD
   border-radius: 16px;
   background: linear-gradient(145deg, #fff 0%, #fbfdfb 100%);
-=======
-  border-radius: 10px;
-  background: white;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   cursor: pointer;
   transition: all 0.3s;
 }
@@ -784,7 +751,6 @@
 
 .ba-doctor-card.selected {
   border-color: var(--ba-primary);
-<<<<<<< HEAD
   background: linear-gradient(145deg, #eaf6ef 0%, #f4faf6 100%);
   box-shadow: 0 8px 24px rgba(17, 131, 107, 0.12);
 }
@@ -800,9 +766,6 @@
   font-weight: 750;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-=======
-  background: var(--ba-primary-light);
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .ba-doctor-info {
@@ -1093,7 +1056,6 @@
   color: var(--ba-primary-dark);
 }
 
-<<<<<<< HEAD
 .ba-progress-bar {
   height: 8px;
   border-radius: 999px;
@@ -1118,8 +1080,6 @@
   border-bottom: 1px solid var(--ba-border);
 }
 
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 .ba-step.active .ba-step-number {
   background: var(--ba-primary);
   color: #ffffff;
@@ -1326,7 +1286,6 @@
   background: linear-gradient(135deg, var(--ba-primary-light) 0%, #f8fdfb 100%);
 }
 
-<<<<<<< HEAD
 .ba-self-details {
   margin-top: 18px;
   padding-top: 18px;
@@ -1340,8 +1299,6 @@
   font-weight: 750;
 }
 
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 .ba-profile-summary-header {
   display: flex;
   align-items: flex-start;
@@ -1656,7 +1613,6 @@
   word-break: break-word;
 }
 
-<<<<<<< HEAD
 .ba-payment-method {
   display: flex;
   align-items: center;
@@ -1666,6 +1622,37 @@
   border: 1px solid #d9e9e2;
   border-radius: 12px;
   background: #f5faf7;
+}
+
+.ba-payment-options {
+  min-width: 0;
+  margin: 18px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.ba-payment-options legend {
+  margin-bottom: 8px;
+  color: #173b66;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ba-payment-options .ba-payment-method {
+  display: grid;
+  grid-template-columns: 18px 38px minmax(0, 1fr) 76px;
+  align-items: center;
+  margin-top: 8px;
+  cursor: pointer;
+}
+
+.ba-payment-options .ba-payment-method.is-selected {
+  border-color: var(--ba-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ba-primary) 14%, transparent);
+}
+
+.ba-payment-method input {
+  accent-color: var(--ba-primary);
 }
 
 .ba-payment-method-mark {
@@ -1682,11 +1669,14 @@
   font-style: italic;
 }
 
-.ba-payment-method > span:nth-child(2) { display: grid; gap: 2px; }
-.ba-payment-method > span:nth-child(2) strong { color: #173b66; font-size: 14px; }
+.ba-payment-method > span:nth-of-type(2) { display: grid; gap: 2px; }
+.ba-payment-method > span:nth-of-type(2) strong { color: #173b66; font-size: 14px; }
 .ba-payment-method small { color: var(--ba-muted); font-size: 12px; }
 .ba-payment-selected {
   margin-left: auto;
+  min-width: 58px;
+  text-align: center;
+  visibility: hidden;
   padding: 5px 9px;
   border-radius: 999px;
   background: #e1f4e9;
@@ -1695,8 +1685,58 @@
   font-weight: 700;
 }
 
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
+.ba-payment-selected.is-visible {
+  visibility: visible;
+}
+
+.ba-payment-security {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin-top: 16px;
+  padding: 13px 15px;
+  border: 1px solid #dcefe7;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f4fbf7, #f8fbff);
+  color: #176b4d;
+}
+
+.ba-payment-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 13px 15px;
+  border: 1px solid #cde5f6;
+  border-radius: 12px;
+  background: #f3f9ff;
+  color: #174b76;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ba-payment-security-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: #e1f4e9;
+}
+
+.ba-payment-security > span:last-child { display: grid; gap: 3px; }
+.ba-payment-security strong { color: #173b66; font-size: 12px; }
+.ba-payment-security small { color: var(--ba-muted); font-size: 11px; line-height: 1.5; }
+
+@media (max-width: 560px) {
+  .ba-payment-options .ba-payment-method {
+    grid-template-columns: 18px 36px minmax(0, 1fr) 68px;
+    gap: 8px;
+    padding: 12px 10px;
+  }
+}
+
 .ba-summary-item-wrap {
   align-items: flex-start;
   gap: 12px;
@@ -1756,5 +1796,225 @@
 
   .ba-success-card {
     padding: 32px 20px;
+  }
+}
+
+/* ===================================================================
+   Hero Banner
+   =================================================================== */
+
+.ba-hero-banner {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  margin: 0 auto 32px;
+  max-width: 920px;
+}
+
+.ba-hero-banner-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+}
+
+.ba-hero-banner-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(155deg, rgba(8, 40, 30, 0.6) 0%, rgba(8, 50, 38, 0.82) 100%);
+}
+
+.ba-hero-banner-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 30px 28px 20px;
+}
+
+.ba-hero-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+}
+
+.ba-hero-eyebrow {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  font-weight: 800;
+  color: #7fe6c0;
+  margin: 0 0 5px;
+}
+
+.ba-hero-title {
+  font-size: 28px;
+  font-weight: 800;
+  color: #fff;
+  margin: 0 0 6px;
+  letter-spacing: -0.5px;
+  line-height: 1.15;
+}
+
+.ba-hero-subtitle {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+/* ── Trust strip ── */
+
+.ba-hero-trust-strip {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.13);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 13px 28px;
+}
+
+.ba-hero-trust-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.ba-hero-trust-item img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  flex-shrink: 0;
+}
+
+.ba-hero-trust-divider {
+  width: 1px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.25);
+  margin: 0 8px;
+}
+
+/* ===================================================================
+   Consultation Type Card — image
+   =================================================================== */
+
+.ba-consult-card-img-wrap {
+  position: relative;
+  width: 100%;
+  height: 110px;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+
+.ba-consult-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.ba-consultation-card:hover .ba-consult-card-img {
+  transform: scale(1.05);
+}
+
+.ba-consult-card-img-icon {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ba-primary);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* ===================================================================
+   Doctor avatar — photo support
+   =================================================================== */
+
+.ba-doctor-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+/* ===================================================================
+   Responsive — hero banner
+   =================================================================== */
+
+@media (max-width: 768px) {
+  .ba-hero-banner {
+    min-height: 200px;
+    border-radius: 14px;
+    margin-bottom: 24px;
+  }
+
+  .ba-hero-banner-content {
+    padding: 22px 18px 16px;
+    gap: 14px;
+  }
+
+  .ba-hero-title {
+    font-size: 22px;
+  }
+
+  .ba-hero-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .ba-hero-trust-strip {
+    padding: 11px 18px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .ba-hero-trust-item {
+    flex: 0 0 48%;
+  }
+
+  .ba-hero-trust-divider {
+    display: none;
+  }
+
+  .ba-consult-card-img-wrap {
+    height: 90px;
+  }
+}
+
+@media (max-width: 480px) {
+  .ba-hero-trust-item {
+    flex: 0 0 100%;
+  }
+
+  .ba-consult-card-img-wrap {
+    height: 80px;
   }
 }

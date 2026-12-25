@@ -5,7 +5,8 @@ import profilePhotoUpload from "../config/profilePhotoUpload.js";
 import patientPhotoUpload from "../config/patientPhotoUpload.js";
 import {
   getDoctorProfile,
-  updateDoctorProfile
+  updateDoctorProfile,
+  updateDoctorServiceSlots
 } from "../controllers/profileController.js";
 import {
   getPatientProfile,
@@ -36,11 +37,13 @@ const handlePatientPhotoUpload = (req, res, next) => {
   });
 };
 
-router.get("/doctor", protect, allowRoles("doctor"), getDoctorProfile);
+// The profile controllers verify the current database user is a doctor. Do not
+// rely on the possibly stale role claim embedded in an older login token here.
+router.get("/doctor", protect, getDoctorProfile);
+router.put("/doctor/service-slots", protect, updateDoctorServiceSlots);
 router.put(
   "/doctor",
   protect,
-  allowRoles("doctor"),
   handleProfilePhotoUpload,
   updateDoctorProfile
 );

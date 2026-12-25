@@ -1,14 +1,10 @@
 .doctor-patients-container {
   display: flex;
   flex-direction: column;
-<<<<<<< HEAD
   gap: 1.25rem;
   max-width: 1400px;
   margin: 0 auto;
   color: #17342c;
-=======
-  gap: 2rem;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 /* Loading & Error */
@@ -55,7 +51,6 @@
 
 /* Page Heading */
 .page-heading {
-<<<<<<< HEAD
   margin-bottom: 0;
 }
 
@@ -100,24 +95,6 @@
 .records-overview-stat strong { color: #17342c; font-size: 1.1rem; }
 .records-overview-divider { width: 1px; height: 36px; background: #dce9e0; }
 
-=======
-  margin-bottom: 1rem;
-}
-
-.page-heading h1 {
-  font-size: 2rem;
-  font-weight: 700;
-  color: #0f172a;
-  margin: 0;
-}
-
-.muted {
-  color: #64748b;
-  font-size: 0.95rem;
-  margin-top: 0.5rem;
-}
-
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 /* Search Bar */
 .search-bar {
   display: flex;
@@ -125,7 +102,6 @@
   gap: 0.75rem;
   padding: 0.75rem 1rem;
   background: white;
-<<<<<<< HEAD
   border: 1px solid #dce9e0;
   border-radius: 12px;
   margin-bottom: 0;
@@ -136,13 +112,6 @@
 
 .search-bar:focus-within { border-color: #58aa8e; box-shadow: 0 0 0 3px rgba(24, 132, 108, 0.1); }
 
-=======
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  margin-bottom: 2rem;
-}
-
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 .search-bar input {
   flex: 1;
   border: none;
@@ -152,11 +121,7 @@
 }
 
 .search-bar input::placeholder {
-<<<<<<< HEAD
   color: #91a198;
-=======
-  color: #cbd5e1;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .clear-search {
@@ -176,13 +141,8 @@
 /* Patients Grid */
 .patients-grid {
   display: grid;
-<<<<<<< HEAD
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 285px), 1fr));
   gap: 1.15rem;
-=======
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 1.5rem;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 @media (max-width: 1024px) {
@@ -206,28 +166,18 @@
 /* Patient Card */
 .patient-card {
   background: white;
-<<<<<<< HEAD
   border: 1px solid #dce9e0;
   border-radius: 16px;
   overflow: hidden;
   transition: all 0.2s;
   cursor: pointer;
   box-shadow: 0 5px 18px rgba(20, 62, 48, 0.045);
-=======
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  overflow: hidden;
-  transition: all 0.2s;
-  cursor: pointer;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   display: flex;
   flex-direction: column;
   height: 100%;
 }
 
 .patient-card:hover {
-<<<<<<< HEAD
   border-color: #9bcbb4;
   box-shadow: 0 12px 28px rgba(20, 62, 48, 0.11);
   transform: translateY(-3px);
@@ -236,52 +186,29 @@
 .patient-card:focus-visible { outline: 3px solid rgba(24, 132, 108, 0.32); outline-offset: 3px; }
 
 .patient-card-header {
-  position: relative;
-  padding: 1.25rem 1rem;
-  background: radial-gradient(circle at 85% 20%, rgba(255,255,255,.7), transparent 25%), linear-gradient(135deg, #e9f5ed 0%, #dcefe5 100%);
+  padding: 0.8rem 1.25rem;
+  background: #f4f8f5;
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   border-bottom: 1px solid #e5efe8;
-=======
-  border-color: #cbd5e1;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  transform: translateY(-4px);
-}
-
-.patient-card-header {
-  padding: 1.5rem 1rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  display: flex;
-  justify-content: center;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .patient-avatar {
   display: flex;
   align-items: center;
   justify-content: center;
-<<<<<<< HEAD
-  width: 64px;
-  height: 64px;
+  width: 48px;
+  height: 48px;
   background: linear-gradient(145deg, #17846c, #0e6655);
   border: 3px solid rgba(255,255,255,.9);
-  border-radius: 18px;
-=======
-  width: 80px;
-  height: 80px;
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 12px;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
+  border-radius: 14px;
   color: white;
   font-weight: 700;
-  font-size: 2rem;
+  font-size: 1.35rem;
 }
 
-<<<<<<< HEAD
-.patient-record-label { position: absolute; right: 0.9rem; top: 0.85rem; color: #648174; font-size: 0.58rem; font-weight: 800; letter-spacing: 0.1em; }
+.patient-record-label { color: #587267; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.12em; }
 
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 .patient-card-content {
   padding: 1.5rem;
   flex: 1;
@@ -291,22 +218,30 @@
 }
 
 .patient-card-content h3 {
-<<<<<<< HEAD
   color: #17342c;
-=======
-  color: #0f172a;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   font-size: 1.1rem;
   margin: 0;
   font-weight: 600;
 }
 
+.patient-identity {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.patient-identity-copy {
+  min-width: 0;
+}
+
+.patient-identity-copy h3,
+.patient-identity-copy .patient-email {
+  overflow-wrap: anywhere;
+}
+
 .patient-email {
-<<<<<<< HEAD
   color: #71847b;
-=======
-  color: #64748b;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   font-size: 0.85rem;
   margin: 0;
 }
@@ -317,14 +252,9 @@
   grid-template-columns: 1fr 1fr;
   gap: 1rem;
   padding: 1rem;
-<<<<<<< HEAD
   background: #f5f9f6;
   border: 1px solid #e6eee8;
   border-radius: 11px;
-=======
-  background: #f8fafc;
-  border-radius: 8px;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .stat {
@@ -335,20 +265,12 @@
   display: block;
   font-size: 1.5rem;
   font-weight: 700;
-<<<<<<< HEAD
   color: #16816a;
-=======
-  color: #14b8a6;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .stat-label {
   display: block;
-<<<<<<< HEAD
   color: #61786d;
-=======
-  color: #64748b;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   font-size: 0.75rem;
   margin-top: 0.25rem;
 }
@@ -363,11 +285,7 @@
 }
 
 .patient-contact svg {
-<<<<<<< HEAD
   color: #16816a;
-=======
-  color: #14b8a6;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 /* View Details Button */
@@ -377,17 +295,10 @@
   justify-content: center;
   gap: 0.5rem;
   padding: 0.75rem 1rem;
-<<<<<<< HEAD
   background: #edf7f0;
   border: 1px solid #d6e9dc;
   border-radius: 9px;
   color: #146b56;
-=======
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
-  color: #14b8a6;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
@@ -395,13 +306,8 @@
 }
 
 .view-details:hover {
-<<<<<<< HEAD
   background: #e2f3e8;
   border-color: #89bea1;
-=======
-  background: #e0f2fe;
-  border-color: #14b8a6;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 /* Modal Overlay */
@@ -411,12 +317,8 @@
   left: 0;
   right: 0;
   bottom: 0;
-<<<<<<< HEAD
   background: rgba(8, 28, 22, 0.58);
   backdrop-filter: blur(4px);
-=======
-  background: rgba(0, 0, 0, 0.5);
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   display: flex;
   align-items: center;
   justify-content: center;
@@ -435,14 +337,9 @@
 
 .modal-content {
   background: white;
-<<<<<<< HEAD
   border: 1px solid #dce9e0;
   border-radius: 18px;
   max-width: 680px;
-=======
-  border-radius: 12px;
-  max-width: 600px;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   width: 90%;
   max-height: 90vh;
   overflow-y: auto;
@@ -527,17 +424,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-<<<<<<< HEAD
   width: 68px;
   height: 68px;
   background: linear-gradient(145deg, #17846c, #0e6655);
   border-radius: 18px;
-=======
-  width: 80px;
-  height: 80px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  border-radius: 12px;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   color: white;
   font-weight: 700;
   font-size: 2rem;
@@ -638,15 +528,12 @@
   margin-bottom: 0;
 }
 
-<<<<<<< HEAD
 .record-data-note {
   color: #71847b;
   font-size: 0.82rem;
   margin: -0.5rem 0 1rem;
 }
 
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 .info-row .label {
   color: #64748b;
   font-weight: 500;
@@ -682,14 +569,11 @@
 
 /* Responsive */
 @media (max-width: 768px) {
-<<<<<<< HEAD
   .records-overview { align-items: flex-start; gap: 0.9rem; flex-wrap: wrap; }
   .records-overview-copy { flex: 1 1 100%; }
   .records-overview-divider { display: none; }
   .records-overview-stat { flex: 1 1 40%; padding: 0.75rem; background: #f5f9f6; border-radius: 10px; }
 
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   .page-heading h1 {
     font-size: 1.5rem;
   }

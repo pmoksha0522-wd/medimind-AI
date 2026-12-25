@@ -343,9 +343,19 @@ export const getAllAppointments = async (req, res) => {
     }
 
     if (search) {
-      // Search in appointment reason or patient name
+      const safeSearch = String(search).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const matchingUsers = await User.find({
+        role: { $in: ["patient", "doctor"] },
+        $or: [
+          { name: { $regex: safeSearch, $options: "i" } },
+          { email: { $regex: safeSearch, $options: "i" } }
+        ]
+      }).distinct("_id");
       query.$or = [
-        { reason: { $regex: search, $options: "i" } }
+        { reason: { $regex: safeSearch, $options: "i" } },
+        { patient: { $in: matchingUsers } },
+        { doctor: { $in: matchingUsers } },
+        { appointmentId: { $regex: safeSearch, $options: "i" } }
       ];
     }
 

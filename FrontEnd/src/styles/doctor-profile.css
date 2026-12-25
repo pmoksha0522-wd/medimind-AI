@@ -349,8 +349,8 @@
 }
 
 .dp-card-icon.blue {
-  background: var(--dp-blue-soft);
-  color: var(--dp-blue);
+  background: var(--dp-teal-soft);
+  color: var(--dp-teal);
 }
 
 .dp-card-icon.teal {
@@ -359,8 +359,8 @@
 }
 
 .dp-card-icon.indigo {
-  background: #eef0fc;
-  color: var(--dp-indigo);
+  background: var(--dp-teal-soft);
+  color: var(--dp-teal);
 }
 
 .dp-card-header h2 {
@@ -405,9 +405,9 @@
   height: 34px;
   border-radius: 10px;
   flex-shrink: 0;
-  background: #f1f7fc;
-  border: 1px solid #e4eff8;
-  color: #2b6ca3;
+  background: var(--dp-teal-soft);
+  border: 1px solid #ccebe5;
+  color: var(--dp-teal);
 }
 
 .dp-info-copy {
@@ -552,7 +552,7 @@
 }
 
 .dp-block-heading svg {
-  color: #2b6ca3;
+  color: var(--dp-teal);
   flex-shrink: 0;
 }
 
@@ -624,13 +624,13 @@
 }
 
 .dp-session-icon.morning {
-  background: #fff5df;
-  color: #b97507;
+  background: var(--dp-teal-soft);
+  color: var(--dp-teal);
 }
 
 .dp-session-icon.evening {
-  background: #ebeffb;
-  color: #4054b3;
+  background: var(--dp-teal-soft);
+  color: var(--dp-teal);
 }
 
 .dp-session-copy {
@@ -911,8 +911,8 @@
 }
 
 .dp-form-section-icon.blue {
-  background: var(--dp-blue-soft);
-  color: var(--dp-blue);
+  background: var(--dp-teal-soft);
+  color: var(--dp-teal);
 }
 
 .dp-form-section-icon.teal {
@@ -921,8 +921,8 @@
 }
 
 .dp-form-section-icon.indigo {
-  background: #eef0fc;
-  color: var(--dp-indigo);
+  background: var(--dp-teal-soft);
+  color: var(--dp-teal);
 }
 
 .dp-form-section-header h3 {
@@ -1578,3 +1578,74 @@
     padding: 28px 20px;
   }
 }
+.dp-service-slots { grid-column: 1 / -1; margin-bottom: 22px; overflow: hidden; }
+.dp-service-tab-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+.dp-service-tab-row > span { padding: 12px 18px; border-radius: 12px; background: #edf5fb; color: #243746; font-size: 13px; font-weight: 650; }
+.dp-service-tab-row > span.active, .dp-holiday-btn { color: white; background: #35108f; }
+.dp-holiday-btn { margin-left: auto; border: 0; border-radius: 11px; padding: 13px 20px; font-weight: 750; cursor: pointer; }
+.dp-service-card-grid { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+.dp-service-card { position: relative; display: flex; width: 150px; min-height: 166px; flex-direction: column; align-items: center; justify-content: center; gap: 9px; padding: 14px; border: 1px solid #ddd3f1; border-radius: 15px; background: #fff; color: #20143f; cursor: pointer; }
+.dp-service-card.active { border-color: #35108f; box-shadow: 0 0 0 1px #35108f; }
+.dp-service-card.active::after { content: "✓"; position: absolute; top: -9px; right: -7px; display: grid; place-items: center; width: 23px; height: 23px; border-radius: 50%; background: #35108f; color: #fff; }
+.dp-service-card-icon { display: grid; place-items: center; width: 74px; height: 74px; position: relative; border-radius: 13px; background: #35108f; color: white; }
+.dp-service-card-icon svg:last-child { position: absolute; right: 8px; bottom: 8px; }
+.dp-service-card strong { text-align: center; font-size: 13px; line-height: 1.25; }
+.dp-service-card small { padding: 3px 10px; border-radius: 20px; background: #f0ebfa; color: #35108f; font-size: 10px; font-weight: 700; }
+.dp-service-subtabs { display: flex; gap: 26px; overflow-x: auto; border-bottom: 1px solid #e7e3ef; }
+.dp-service-subtabs button { padding: 12px 0; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #4e4b59; white-space: nowrap; cursor: pointer; }
+.dp-service-subtabs button.active { border-color: #35108f; color: #35108f; }
+.dp-service-timezone { display: flex; align-items: center; gap: 12px; margin-top: 18px; padding: 12px 14px; border-left: 4px solid #35108f; border-radius: 8px; background: #f7f8fa; color: #35108f; }
+.dp-service-timezone select { min-width: 180px; padding: 9px 12px; border: 1px solid #dedee5; border-radius: 10px; background: white; color: #657078; }
+.dp-service-timezone > span { margin-left: auto; padding: 6px 9px; border: 1px solid #ececf0; border-radius: 5px; background: white; color: #8b8b96; font-size: 12px; }
+.dp-service-calendar-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 10px; border-radius: 11px; background: #f1f5f8; }
+.dp-service-legend, .dp-service-legend span, .dp-service-calendar-actions, .dp-service-calendar-actions button { display: flex; align-items: center; gap: 7px; }
+.dp-service-legend { gap: 18px; color: #687786; font-size: 12px; }
+.dp-service-legend i { width: 13px; height: 13px; border-radius: 4px; background: #35108f; }
+.dp-service-legend i.blocked { background: #dfb99d; }
+.dp-service-calendar-actions select, .dp-service-calendar-actions button { min-height: 40px; padding: 0 13px; border: 1px solid #dedde7; border-radius: 10px; background: white; color: #6c5b9c; font-weight: 650; }
+.dp-service-calendar-actions button { cursor: pointer; }
+.dp-service-calendar-actions button:last-child { background: #35108f; color: white; }
+.dp-service-hint { margin: 12px 0; color: #647486; font-size: 12px; }
+.dp-week-controls { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 6px 0 10px; color: #4f5261; font-size: 13px; font-weight: 700; }
+.dp-week-controls button { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid #e3deed; border-radius: 8px; background: white; color: #35108f; cursor: pointer; }
+.dp-week-calendar { overflow-x: auto; padding: 8px; border: 1px solid #e5e1ec; border-radius: 12px; background: white; }
+.dp-week-head, .dp-week-body { display: grid; grid-template-columns: 42px repeat(7, minmax(115px, 1fr)); min-width: 880px; }
+.dp-week-head > div { display: flex; justify-content: center; gap: 7px; padding: 9px; border: 1px solid #ebe8f1; color: #353040; font-size: 13px; font-weight: 700; }
+.dp-week-head small { color: #7d718d; }
+.dp-hour-rail { position: relative; height: 840px; }
+.dp-hour-rail span { position: absolute; top: calc(var(--hour-index) * 35px - 7px); right: 4px; color: #7d8190; font-size: 10px; }
+.dp-hour-rail span:nth-child(1) { top: -4px; }
+.dp-hour-rail span:nth-child(2) { top: 31px; }
+.dp-hour-rail span:nth-child(3) { top: 66px; }
+.dp-hour-rail span:nth-child(4) { top: 101px; }
+.dp-hour-rail span:nth-child(5) { top: 136px; }
+.dp-hour-rail span:nth-child(6) { top: 171px; }
+.dp-hour-rail span:nth-child(7) { top: 206px; }
+.dp-hour-rail span:nth-child(8) { top: 241px; }
+.dp-hour-rail span:nth-child(9) { top: 276px; }
+.dp-hour-rail span:nth-child(10) { top: 311px; }
+.dp-hour-rail span:nth-child(11) { top: 346px; }
+.dp-hour-rail span:nth-child(12) { top: 381px; }
+.dp-hour-rail span:nth-child(13) { top: 416px; }
+.dp-hour-rail span:nth-child(14) { top: 451px; }
+.dp-hour-rail span:nth-child(15) { top: 486px; }
+.dp-hour-rail span:nth-child(16) { top: 521px; }
+.dp-hour-rail span:nth-child(17) { top: 556px; }
+.dp-hour-rail span:nth-child(18) { top: 591px; }
+.dp-hour-rail span:nth-child(19) { top: 626px; }
+.dp-hour-rail span:nth-child(20) { top: 661px; }
+.dp-hour-rail span:nth-child(21) { top: 696px; }
+.dp-hour-rail span:nth-child(22) { top: 731px; }
+.dp-hour-rail span:nth-child(23) { top: 766px; }
+.dp-hour-rail span:nth-child(24) { top: 801px; }
+.dp-hour-rail span:nth-child(25) { top: 836px; }
+.dp-week-day { position: relative; display: flex; flex-direction: column; height: 840px; touch-action: none; cursor: crosshair; }
+.dp-week-day > i { flex: 0 0 35px; border-top: 1px solid #eeeaf3; border-right: 1px solid #eeeaf3; }
+.dp-service-event { position: absolute; z-index: 2; left: 3px; right: 3px; display: flex; flex-direction: column; gap: 3px; overflow: hidden; padding: 5px; border: 0; border-radius: 7px; background: #35108f; color: white; text-align: left; font-size: 10px; cursor: pointer; }
+.dp-service-event.blocked { background: #dfb99d; }
+.dp-service-event strong { font-size: 11px; font-weight: 500; }
+.dp-service-event > i { position: absolute; top: 4px; right: 4px; display: none; }
+.dp-service-event:hover > i { display: block; }
+.dp-service-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; color: #138b7d; font-size: 12px; }
+.dp-service-footer button { display: inline-flex; align-items: center; gap: 7px; padding: 10px 14px; border: 0; border-radius: 9px; background: #35108f; color: #fff; font-weight: 700; cursor: pointer; }
+@media (max-width: 700px) { .dp-service-timezone, .dp-service-calendar-tools, .dp-service-footer { align-items: flex-start; flex-direction: column; } .dp-service-timezone > span { margin-left: 0; } .dp-service-calendar-actions { flex-wrap: wrap; } .dp-service-card { width: calc(50% - 8px); } }

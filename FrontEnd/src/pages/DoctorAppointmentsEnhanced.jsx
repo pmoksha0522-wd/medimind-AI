@@ -5,7 +5,6 @@ import {
   Search, Loader, AlertCircle, Phone, Mail, MapPin,
   X, Eye, Filter, Trash2, Video, Home
 } from "lucide-react";
-import { DateRangePicker, parseDateString } from "../components/DatePicker";
 import "../styles/doctor-appointments-enhanced.css";
 import PatientQuestionnaireDetails from "../components/PatientQuestionnaireDetails";
 
@@ -69,8 +68,6 @@ export default function DoctorAppointmentsEnhanced() {
 
   // Filter States
   const [searchTerm, setSearchTerm] = useState("");
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
 
@@ -128,7 +125,6 @@ export default function DoctorAppointmentsEnhanced() {
       ) {
         past.push(apt);
       }
-<<<<<<< HEAD
       // Current includes any request needing the doctor's attention, even when
       // its appointment date is in the future. Confirmed appointments are
       // current on their scheduled day and upcoming before that day.
@@ -136,10 +132,6 @@ export default function DoctorAppointmentsEnhanced() {
         apt.status === "pending" ||
         (aptDate.getTime() === today.getTime() && apt.status === "confirmed")
       ) {
-=======
-      // Current: today and confirmed
-      else if (aptDate.getTime() === today.getTime() && apt.status === "confirmed") {
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
         current.push(apt);
       }
       // Upcoming: future date and confirmed
@@ -173,36 +165,21 @@ export default function DoctorAppointmentsEnhanced() {
       filtered = filtered.filter(apt => apt.consultationType === typeFilter);
     }
 
-    // Filter by date range
-    if (startDate) {
-      const start = parseDateString(startDate);
-      if (start) {
-        start.setHours(0, 0, 0, 0);
-        filtered = filtered.filter(apt => {
-          const aptDate = new Date(apt.appointmentDate);
-          aptDate.setHours(0, 0, 0, 0);
-          return aptDate >= start;
-        });
-      }
-    }
-
-    if (endDate) {
-      const end = parseDateString(endDate);
-      if (end) {
-        end.setHours(23, 59, 59, 999);
-        filtered = filtered.filter(apt => {
-          const aptDate = new Date(apt.appointmentDate);
-          return aptDate <= end;
-        });
-      }
-    }
-
     return filtered;
   };
 
   const { current, upcoming, past } = classifyAppointments();
   
   const getTabData = () => {
+    if (typeFilter !== "all") {
+      return filterAppointments(allAppointments);
+    }
+    if (statusFilter === "pending") return filterAppointments(current);
+    if (statusFilter === "confirmed") return filterAppointments([...current, ...upcoming]);
+    if (["completed", "cancelled", "rejected"].includes(statusFilter)) {
+      return filterAppointments(past);
+    }
+
     const baseData = {
       current: current,
       upcoming: upcoming,
@@ -264,8 +241,6 @@ export default function DoctorAppointmentsEnhanced() {
 
   const clearFilters = () => {
     setSearchTerm("");
-    setStartDate("");
-    setEndDate("");
     setStatusFilter("all");
     setTypeFilter("all");
   };
@@ -286,8 +261,9 @@ export default function DoctorAppointmentsEnhanced() {
       {/* Header */}
       <div className="apts-header">
         <div>
-          <h1>Appointment Management</h1>
-          <p className="muted">Manage and respond to patient appointments</p>
+          <p className="apts-eyebrow">CLINICAL WORKSPACE</p>
+          <h1>Appointments</h1>
+          <p className="muted">Review requests, manage your schedule, and follow up on patient visits.</p>
         </div>
       </div>
 
@@ -324,27 +300,15 @@ export default function DoctorAppointmentsEnhanced() {
           )}
         </div>
 
-        {/* Date Range Picker */}
-        <DateRangePicker
-          id="doc-apt-date-range"
-          className="apt-date-range"
-          value={{ from: startDate, to: endDate }}
-          requireBoth={false}
-          onApply={({ from, to }) => {
-            setStartDate(from);
-            setEndDate(to);
-          }}
-          onClear={() => {
-            setStartDate("");
-            setEndDate("");
-          }}
-          ariaLabel="Filter appointments by date range"
-          placeholder="Select date range"
-        />
-
         {/* Filter Dropdowns */}
         <div className="filters-row">
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="filter-select">
+          <select value={statusFilter} onChange={(e) => {
+            const nextStatus = e.target.value;
+            setStatusFilter(nextStatus);
+            if (nextStatus === "pending") setActiveTab("current");
+            else if (nextStatus === "confirmed") setActiveTab("upcoming");
+            else if (["completed", "cancelled", "rejected"].includes(nextStatus)) setActiveTab("past");
+          }} className="filter-select">
             <option value="all">All Status</option>
             <option value="pending">Pending</option>
             <option value="confirmed">Confirmed</option>
@@ -353,7 +317,9 @@ export default function DoctorAppointmentsEnhanced() {
             <option value="rejected">Rejected</option>
           </select>
 
-          <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="filter-select">
+          <select value={typeFilter} onChange={(e) => {
+            setTypeFilter(e.target.value);
+          }} className="filter-select">
             <option value="all">All Types</option>
             <option value="video">Video Call Consultation</option>
             <option value="phone">Phone Call Consultation</option>
@@ -371,13 +337,9 @@ export default function DoctorAppointmentsEnhanced() {
       {/* Tabs */}
       <div className="apts-tabs">
         {[
-<<<<<<< HEAD
-          { id: "current", label: "Current / Pending", count: current.length },
-=======
-          { id: "current", label: "Current", count: current.length },
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
-          { id: "upcoming", label: "Upcoming", count: upcoming.length },
-          { id: "past", label: "Past", count: past.length }
+          { id: "current", label: "Needs response", count: current.length },
+          { id: "upcoming", label: "Scheduled", count: upcoming.length },
+          { id: "past", label: "History", count: past.length }
         ].map(tab => (
           <button
             key={tab.id}
@@ -395,13 +357,13 @@ export default function DoctorAppointmentsEnhanced() {
           <Calendar size={48} />
           <h3>No Appointments Found</h3>
           <p>
-            {searchTerm || startDate || endDate || statusFilter !== "all" || typeFilter !== "all"
+            {searchTerm || statusFilter !== "all" || typeFilter !== "all"
               ? "No appointments match your filters"
               : "No appointments in this category"}
           </p>
         </div>
       ) : (
-        <div className="apt-grid">
+        <div className={`apt-grid ${activeTab === "past" ? "apt-history-grid" : ""}`}>
           {filteredAppointments.map((appointment) => (
             <div
               key={appointment._id}
@@ -458,6 +420,24 @@ export default function DoctorAppointmentsEnhanced() {
                 <Eye size={16} />
                 View Details
               </button>
+              {appointment.status === "pending" && (
+                <div className="apt-quick-actions" aria-label={`Respond to ${getPatientName(appointment)}'s appointment`}>
+                  <button
+                    className="btn-reject"
+                    onClick={() => handleStatusChange(appointment._id, "rejected")}
+                    disabled={actionLoading}
+                  >
+                    <XCircle size={15} /> Reject
+                  </button>
+                  <button
+                    className="btn-accept"
+                    onClick={() => handleStatusChange(appointment._id, "confirmed")}
+                    disabled={actionLoading}
+                  >
+                    <CheckCircle size={15} /> Accept
+                  </button>
+                </div>
+              )}
             </div>
           ))}
         </div>

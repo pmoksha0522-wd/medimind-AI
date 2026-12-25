@@ -27,12 +27,19 @@ const activities = [
 ];
 
 export default function Dashboard() {
+  let greetingName = "there";
+  try {
+    const signedInUser = JSON.parse(localStorage.getItem("user") || "null");
+    greetingName = signedInUser?.name?.trim().split(/\s+/)[0] || greetingName;
+  } catch {
+    greetingName = "there";
+  }
   return (
     <div className="dashboard-container">
       <div className="dashboard-header">
         <div className="header-content">
           <p className="eyebrow">YOUR HEALTH MATTERS</p>
-          <h1>Hello, Moksha! <span>👋</span></h1>
+          <h1>Hello, {greetingName}! <span>👋</span></h1>
           <p className="header-subtitle">Here's your personal health overview for today.</p>
         </div>
         <Link to="/prediction" className="primary-btn">

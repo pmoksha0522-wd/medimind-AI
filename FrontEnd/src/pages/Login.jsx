@@ -30,10 +30,10 @@ export default function Login() {
     email: location.state?.email || "",
     password: "",
   });
-  const [role, setRole] = useState("patient");
+  const [role, setRole] = useState(location.state?.role || "patient");
   const [fieldErrors, setFieldErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(location.state?.authMessage || "");
   const [loading, setLoading] = useState(false);
   const successMessage = location.state?.successMessage || "";
   const { login } = useAuth();

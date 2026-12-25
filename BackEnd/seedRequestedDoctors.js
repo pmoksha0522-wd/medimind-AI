@@ -34,7 +34,7 @@ const doctorProfiles = [
     experience: 11,
     hospitalName: "MediMind Children's Clinic",
     clinicAddress: "MediMind Children's Clinic, Mumbai, Maharashtra",
-    consultationFee: 700,
+    consultationFee: 1250,
     bio: "Pediatrician supporting children's health and development.",
     rating: 4.9,
     availableServices: ["phone", "clinic"],

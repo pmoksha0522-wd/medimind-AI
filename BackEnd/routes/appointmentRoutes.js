@@ -8,6 +8,8 @@ import {
   getAvailableDoctors,
   getDoctorDetails,
   getAvailableSlots,
+  getDoctorSchedule,
+  updateDoctorSchedule,
   createAppointment,
   createAppointmentByDoctor,
   getPatientAppointments,
@@ -25,6 +27,7 @@ import {
   savePatientQuestionnaire,
   getAppointmentQuestionnaire
 } from "../controllers/appointmentController.js";
+import { createAppointmentPaymentOrder, selectPayAtClinic, verifyAppointmentPayment } from "../controllers/paymentController.js";
 
 const router = express.Router();
 
@@ -65,9 +68,14 @@ router.get("/slots", getAvailableSlots);
 
 // Protected routes
 router.post("/", protect, upload.array("documents", 5), createAppointment);
+router.post("/payment/order", protect, createAppointmentPaymentOrder);
+router.post("/payment/verify", protect, verifyAppointmentPayment);
+router.post("/payment/clinic", protect, selectPayAtClinic);
 router.post("/doctor/create", protect, createAppointmentByDoctor);
 router.get("/my-appointments", protect, getPatientAppointments);
 router.get("/doctor/appointments", protect, getDoctorAppointments);
+router.get("/doctor/schedule", protect, getDoctorSchedule);
+router.put("/doctor/schedule", protect, updateDoctorSchedule);
 router.get("/:appointmentId", protect, getAppointmentDetails);
 router.put("/:appointmentId/status", protect, updateAppointmentStatus);
 router.put("/:appointmentId/cancel", protect, cancelAppointment);

@@ -14,6 +14,17 @@ import {
 } from "lucide-react";
 import "../styles/doctor-patients.css";
 
+const formatAppointmentDate = (value) => {
+  if (!value) return "Date unavailable";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Date unavailable";
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric"
+  }).format(date);
+};
+
 export default function DoctorPatients() {
   const navigate = useNavigate();
   const [patients, setPatients] = useState([]);
@@ -23,10 +34,7 @@ export default function DoctorPatients() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedPatient, setSelectedPatient] = useState(null);
   const [showModal, setShowModal] = useState(false);
-<<<<<<< HEAD
   const completedPatientCount = patients.filter((patient) => patient.completedAppointments > 0).length;
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 
   useEffect(() => {
     fetchPatients();
@@ -116,7 +124,6 @@ export default function DoctorPatients() {
       {/* Page Header */}
       <div className="page-heading">
         <div>
-<<<<<<< HEAD
           <span className="records-eyebrow">CARE MANAGEMENT</span>
           <h1>Patient Records</h1>
           <p className="muted">A clear overview of patients connected to your appointments.</p>
@@ -133,13 +140,6 @@ export default function DoctorPatients() {
         <div className="records-overview-stat"><span>Showing</span><strong>{filteredPatients.length} records</strong></div>
       </section>
 
-=======
-          <h1>Patient Records</h1>
-          <p className="muted">View and manage your patients</p>
-        </div>
-      </div>
-
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
       {error && (
         <div className="patients-error">
           <AlertCircle size={20} />
@@ -151,10 +151,7 @@ export default function DoctorPatients() {
       <div className="search-bar">
         <Search size={18} />
         <input
-<<<<<<< HEAD
           aria-label="Search patient records"
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
           type="text"
           placeholder="Search by patient name, email, or phone..."
           value={searchTerm}
@@ -187,7 +184,6 @@ export default function DoctorPatients() {
             <div
               key={patient._id}
               className="patient-card"
-<<<<<<< HEAD
               role="button"
               tabIndex={0}
               onKeyDown={(event) => {
@@ -197,28 +193,25 @@ export default function DoctorPatients() {
                   setShowModal(true);
                 }
               }}
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
               onClick={() => {
                 setSelectedPatient(patient);
                 setShowModal(true);
               }}
             >
               <div className="patient-card-header">
-                <div className="patient-avatar">
-<<<<<<< HEAD
-                  {patient.name?.charAt(0).toUpperCase() || "P"}
-                </div>
                 <span className="patient-record-label">PATIENT RECORD</span>
-=======
-                  {patient.name?.charAt(0).toUpperCase()}
-                </div>
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
               </div>
 
               <div className="patient-card-content">
-                <h3>{patient.name}</h3>
-                <p className="patient-email">{patient.email}</p>
+                <div className="patient-identity">
+                  <div className="patient-avatar">
+                    {patient.name?.charAt(0).toUpperCase() || "P"}
+                  </div>
+                  <div className="patient-identity-copy">
+                    <h3>{patient.name}</h3>
+                    <p className="patient-email">{patient.email}</p>
+                  </div>
+                </div>
 
                 <div className="patient-stats">
                   <div className="stat">
@@ -229,6 +222,11 @@ export default function DoctorPatients() {
                     <span className="stat-value">{patient.completedAppointments}</span>
                     <span className="stat-label">Completed</span>
                   </div>
+                </div>
+
+                <div className="patient-contact patient-last-appointment">
+                  <Calendar size={14} />
+                  <span>Last appointment: {formatAppointmentDate(patient.lastAppointment)}</span>
                 </div>
 
                 {patient.phone && (
@@ -297,10 +295,7 @@ export default function DoctorPatients() {
               {/* Medical History */}
               <div className="detail-section">
                 <h4>Medical History</h4>
-<<<<<<< HEAD
                 <p className="record-data-note">Visit counts are shown from appointments with this doctor.</p>
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
                 <div className="stats-grid">
                   <div className="stat-card">
                     <Calendar size={20} />

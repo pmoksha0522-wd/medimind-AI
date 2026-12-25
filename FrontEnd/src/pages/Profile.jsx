@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import {
   UserRound,
@@ -135,7 +136,9 @@ const validateForm = (values, photoFile) => {
   }
 
   const phone = String(values.phone || "").trim();
-  if (phone && !isValidPhone(phone)) {
+  if (!phone) {
+    errors.phone = "Mobile number is required to book an appointment.";
+  } else if (!isValidPhone(phone)) {
     errors.phone = "Enter a valid mobile number (7 to 15 digits).";
   }
 
@@ -145,14 +148,18 @@ const validateForm = (values, photoFile) => {
   }
 
   const ageRaw = String(values.age ?? "").trim();
-  if (ageRaw !== "") {
+  if (ageRaw === "") {
+    errors.age = "Age is required to book an appointment.";
+  } else {
     const age = Number(ageRaw);
-    if (!Number.isFinite(age) || !Number.isInteger(age) || age < 0 || age > 125) {
-      errors.age = "Age must be a whole number between 0 and 125.";
+    if (!Number.isFinite(age) || !Number.isInteger(age) || age < 1 || age > 120) {
+      errors.age = "Age must be a whole number between 1 and 120.";
     }
   }
 
-  if (values.gender && !GENDER_OPTIONS.includes(values.gender)) {
+  if (!values.gender) {
+    errors.gender = "Gender is required to book an appointment.";
+  } else if (!GENDER_OPTIONS.includes(values.gender)) {
     errors.gender = "Select a valid gender option.";
   }
 
@@ -233,6 +240,8 @@ function FormField({ id, label, required = false, error, hint, fullWidth = false
 }
 
 export default function Profile() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const { user, login: updateAuthSession } = useAuth();
 
   const [profile, setProfile] = useState(null);
@@ -327,20 +336,14 @@ export default function Profile() {
         const computedAge = calculateAge(value);
         if (computedAge !== null) next.age = String(computedAge);
       }
-<<<<<<< HEAD
       // A manually entered age is authoritative. Clear any old DOB so the
       // save handler/backend cannot replace the entered age with a stale value.
       if (field === "age") next.dateOfBirth = "";
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
       return next;
     });
     clearFieldError(field);
     if (field === "dateOfBirth") clearFieldError("age");
-<<<<<<< HEAD
     if (field === "age") clearFieldError("dateOfBirth");
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   };
 
   const openEdit = () => {
@@ -489,6 +492,12 @@ export default function Profile() {
 
       setSuccessMessage(response.data.message || "Profile updated successfully.");
       closeEdit();
+      if (location.state?.profileRequiredFor === "booking") {
+        navigate(location.state.returnTo || "/book-appointment", {
+          replace: true,
+          state: { profileCompleted: true },
+        });
+      }
     } catch (error) {
       const responseData = error.response?.data;
       if (responseData?.errors && typeof responseData.errors === "object") {
@@ -565,6 +574,16 @@ export default function Profile() {
           </p>
         </div>
       </div>
+
+      {location.state?.profileRequiredFor === "booking" && (
+        <div className="pp-alert pp-alert-info" role="status">
+          <ShieldCheck size={18} aria-hidden="true" />
+          <span>Complete your name, age, gender, phone number, and email to continue booking your appointment.</span>
+          <button type="button" className="pp-alert-close" onClick={openEdit} aria-label="Edit required profile details">
+            <Edit3 size={16} />
+          </button>
+        </div>
+      )}
 
       <div className="pp-profile-card">
         <div className="pp-profile-main">

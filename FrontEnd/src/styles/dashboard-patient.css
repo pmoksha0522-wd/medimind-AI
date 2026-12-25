@@ -49,6 +49,12 @@
   padding: 30px 20px 40px;
 }
 
+.patient-dashboard-container .patient-voice-card{display:flex;align-items:center;gap:17px;padding:20px 22px;border:1px solid #cfe8df;border-radius:17px;background:linear-gradient(110deg,#f0faf6,#fff 78%);box-shadow:0 7px 20px rgba(23,112,87,.06)}
+.patient-voice-icon{display:grid;place-items:center;width:52px;height:52px;flex:0 0 auto;border-radius:16px;background:#16866e;color:#fff;box-shadow:0 7px 14px rgba(22,134,110,.18)}
+.patient-voice-copy{flex:1;min-width:0}.patient-voice-kicker{color:#21846d;font-size:10px;font-weight:800;letter-spacing:.11em}.patient-voice-copy h2{margin:4px 0;color:#1a3930;font-size:18px}.patient-voice-copy p{margin:0;color:#6c7d76;font-size:13px;line-height:1.5}
+.patient-voice-start{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 16px;border-radius:10px;background:#16866e;color:#fff;text-decoration:none;font-size:13px;font-weight:750;white-space:nowrap;transition:background .2s,transform .2s}.patient-voice-start:hover{background:#0f755f;transform:translateY(-1px)}
+@media(max-width:640px){.patient-dashboard-container .patient-voice-card{align-items:flex-start;flex-wrap:wrap;padding:17px}.patient-voice-icon{width:44px;height:44px}.patient-voice-copy{flex:1 1 calc(100% - 62px)}.patient-voice-copy h2{font-size:16px}.patient-voice-start{width:100%}}
+
 /* ===== WELCOME SECTION ===== */
 .patient-dashboard-container .dashboard-welcome {
   display: flex;
@@ -116,6 +122,12 @@
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(24, 168, 137, 0.3);
 }
+
+.patient-emergency-card{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:20px 0 24px;padding:22px 24px;border:1px solid #f3c5c2;border-radius:18px;background:linear-gradient(110deg,#fff8f7,#fff 72%);box-shadow:0 8px 24px rgba(145,35,31,.07)}
+.patient-emergency-copy{min-width:0}.patient-emergency-kicker{display:inline-block;margin-bottom:7px;color:#a73831;font-size:10px;font-weight:850;letter-spacing:.12em}.patient-emergency-copy h2{margin:0;color:#552824;font-size:clamp(18px,2.4vw,24px);line-height:1.25}.patient-emergency-copy p{margin:7px 0;color:#74413d;font-size:13px}.patient-emergency-copy small{display:block;max-width:650px;color:#8a625e;font-size:11px;line-height:1.5}
+.patient-emergency-call{display:flex;align-items:center;gap:12px;flex:0 0 auto;min-width:190px;padding:12px 17px;border:0;border-radius:15px;background:#c62828;color:#fff;text-align:left;box-shadow:0 6px 16px rgba(160,24,24,.23);transition:transform .18s,background .18s,box-shadow .18s}.patient-emergency-call:hover{transform:translateY(-2px);background:#b71c1c;box-shadow:0 9px 20px rgba(160,24,24,.28)}.patient-emergency-call:focus-visible,.patient-emergency-dialog button:focus-visible{outline:3px solid #263f34;outline-offset:3px}.patient-emergency-phone{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:rgba(255,255,255,.17)}.patient-emergency-call strong,.patient-emergency-call b{display:block}.patient-emergency-call strong{font-size:12px}.patient-emergency-call b{margin-top:1px;font-size:22px;line-height:1}
+.patient-emergency-overlay{position:fixed;inset:0;z-index:1500;display:grid;place-items:center;padding:18px;background:rgba(18,30,24,.52);backdrop-filter:blur(3px)}.patient-emergency-dialog{position:relative;width:min(100%,440px);padding:26px;border:1px solid #f1d1ce;border-radius:20px;background:#fff;box-shadow:0 24px 70px rgba(31,24,20,.25);text-align:center}.patient-emergency-close{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:10px;background:#f7f4f3;color:#645d5a}.patient-emergency-dialog-icon{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 14px;border-radius:17px;background:#feeceb;color:#c62828}.patient-emergency-dialog h2{margin:0;color:#3a2926;font-size:21px}.patient-emergency-dialog>p{margin:10px 0 0;color:#685b57;font-size:13px;line-height:1.55}.patient-emergency-dialog .patient-emergency-warning{margin-top:14px;padding:10px 12px;border-radius:10px;background:#fff5e8;color:#79571d;font-size:11px}.patient-emergency-message{margin-top:12px;padding:10px 12px;border:1px solid #edd7b6;border-radius:10px;background:#fff9ef;color:#705323;font-size:12px;line-height:1.5;text-align:left}.patient-emergency-dialog-actions{display:flex;justify-content:center;gap:10px;margin-top:20px}.patient-emergency-dialog-actions button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:120px;padding:10px 15px;border-radius:10px;font-size:13px;font-weight:750}.patient-emergency-cancel{border:1px solid #dce5e0;background:#fff;color:#40534a}.patient-emergency-confirm{border:1px solid #b51e1e;background:#c62828;color:white}
+@media(max-width:640px){.patient-emergency-card{align-items:stretch;flex-direction:column;gap:16px;margin:16px 0 20px;padding:18px}.patient-emergency-call{justify-content:center;width:100%}.patient-emergency-dialog{padding:24px 19px}.patient-emergency-dialog-actions button{flex:1;min-width:0}}
 
 /* ===== ALERT ===== */
 .patient-dashboard-container .alert {

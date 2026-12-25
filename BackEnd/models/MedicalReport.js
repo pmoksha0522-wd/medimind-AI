@@ -33,6 +33,12 @@ const medicalReportSchema = new mongoose.Schema(
       default: ""
     },
 
+    observations: {
+      type: String,
+      default: "",
+      maxlength: 2000
+    },
+
     fileName: {
       type: String,
       default: ""
@@ -56,6 +62,12 @@ const medicalReportSchema = new mongoose.Schema(
     uploadedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User"
+    },
+
+    labBooking: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "LabBooking",
+      default: null
     },
 
     reportDate: {

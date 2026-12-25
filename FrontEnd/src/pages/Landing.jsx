@@ -220,11 +220,7 @@ export default function Landing() {
           </nav>
 
           <div className="mm-nav-actions">
-<<<<<<< HEAD
             <Link to="/login" className="mm-btn mm-btn-primary">
-=======
-            <Link to="/login" className="mm-btn mm-btn-ghost">
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
               Login
             </Link>
             <Link to="/signup" className="mm-btn mm-btn-primary">
@@ -308,31 +304,19 @@ export default function Landing() {
               <Sparkles size={15} />
               <span>MediMind AI · Smart Healthcare Platform</span>
             </div>
-
             <p className="mm-hero-subheading">
               Experience smarter healthcare with digital appointments, health
               analytics, medical reports, and personalized healthcare management
               — all in one platform.
             </p>
-
             <div className="mm-hero-ctas">
-              <Link
-                to="/signup"
-                className="mm-btn mm-btn-hero-primary"
-                data-shadow="box"
-              >
-                Get Started
-                <ArrowRight size={17} />
+              <Link to="/signup" className="mm-btn mm-btn-hero-primary" data-shadow="box">
+                Get Started <ArrowRight size={17} />
               </Link>
-              <button
-                type="button"
-                className="mm-btn mm-btn-hero-secondary"
-                onClick={() => scrollToSection("services")}
-              >
+              <button type="button" className="mm-btn mm-btn-hero-secondary" onClick={() => scrollToSection("services")}>
                 Explore Services
               </button>
             </div>
-
             <div className="mm-hero-trust">
               <ShieldCheck size={16} />
               <span>Smarter Healthcare. Better Decisions. Healthier Lives.</span>
@@ -544,6 +528,31 @@ export default function Landing() {
       </main>
 
       {/* Footer & Contact */}
+      <section className="mm-footer-highlights" aria-label="MediMind AI services">
+        <div className="mm-container">
+          <div className="mm-footer-highlights-heading">
+            <span className="mm-section-eyebrow">CARE, MADE EASIER</span>
+            <h2>Helpful tools for your health journey</h2>
+          </div>
+          <div className="mm-footer-highlights-window">
+            <div className="mm-footer-highlights-track">
+              {[0, 1].flatMap((copy) => [
+                { icon: CalendarCheck, title: "Book an Appointment", detail: "Request a visit with a doctor", accent: "cyan" },
+                { icon: Search, title: "Find a Doctor", detail: "Explore care options", accent: "teal" },
+                { icon: FileText, title: "Medical Reports", detail: "Keep your health records together", accent: "blue" },
+                { icon: Pill, title: "Medicine Reminders", detail: "Stay on track with your routine", accent: "violet" },
+                { icon: ChartNoAxesCombined, title: "Health Analytics", detail: "Follow your health progress", accent: "rose" },
+              ].map(({ icon: Icon, title, detail, accent }) => (
+                <article className={`mm-footer-feature-card mm-feature-${accent}`} key={`${copy}-${title}`} aria-hidden={copy === 1}>
+                  <span className="mm-footer-feature-icon"><Icon size={22} /></span>
+                  <span className="mm-footer-feature-copy"><strong>{title}</strong><small>{detail}</small></span>
+                  <ArrowRight className="mm-footer-feature-arrow" size={17} aria-hidden="true" />
+                </article>
+              )))}
+            </div>
+          </div>
+        </div>
+      </section>
       <footer id="contact" className="mm-footer">
         <div className="mm-container mm-footer-grid">
           <div className="mm-footer-brand">

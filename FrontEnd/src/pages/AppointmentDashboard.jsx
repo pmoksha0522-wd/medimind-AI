@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
+import { useLocation } from "react-router-dom";
 import axios from "axios";
 import {
   Calendar,
@@ -45,6 +46,7 @@ const renderConsultationIcon = (type) => {
 
 export default function AppointmentDashboard() {
   const { user } = useAuth();
+  const location = useLocation();
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("upcoming");
@@ -55,6 +57,11 @@ export default function AppointmentDashboard() {
   useEffect(() => {
     fetchAppointmentData();
   }, []);
+
+  useEffect(() => {
+    const appointmentId = location.state?.appointmentId;
+    if (appointmentId) handleViewDetails(appointmentId);
+  }, [location.state?.appointmentId]);
 
   const fetchAppointmentData = async () => {
     try {

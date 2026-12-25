@@ -1,8 +1,4 @@
-<<<<<<< HEAD
 /* Browse Doctors page — green patient theme */
-=======
-/* Browse Doctors page — blue & white patient theme */
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 
 .browse-doctors-page .bd-retry-btn {
   margin-left: auto;
@@ -106,20 +102,12 @@
 }
 
 .browse-doctors-page .bd-doctor-card:hover {
-<<<<<<< HEAD
   border-color: #b9d8c5;
-=======
-  border-color: #b7d2ea;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   box-shadow: 0 8px 22px rgba(15, 46, 79, 0.08);
 }
 
 .browse-doctors-page .bd-doctor-card.is-unavailable {
-<<<<<<< HEAD
   background: #fbfdfb;
-=======
-  background: #fbfdff;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .browse-doctors-page .bd-card-head {
@@ -137,11 +125,7 @@
   display: grid;
   place-items: center;
   background: var(--mm-blue-soft);
-<<<<<<< HEAD
   border: 1px solid #d6e8db;
-=======
-  border: 1px solid #d5e5f3;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .browse-doctors-page .bd-avatar img {
@@ -215,11 +199,7 @@
   list-style: none;
   margin: 0;
   padding: 12px 0 0;
-<<<<<<< HEAD
   border-top: 1px solid #edf3ee;
-=======
-  border-top: 1px solid #edf3f8;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   display: grid;
   gap: 8px;
 }
@@ -272,11 +252,7 @@
   gap: 4px;
   padding: 4px 8px;
   border-radius: 999px;
-<<<<<<< HEAD
   border: 1px solid #d6e8db;
-=======
-  border: 1px solid #d5e5f3;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   background: var(--mm-blue-light);
   color: var(--mm-blue-dark);
   font-size: 10.5px;

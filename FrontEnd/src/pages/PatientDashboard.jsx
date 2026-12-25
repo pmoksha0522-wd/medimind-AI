@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import axios from "axios";
 import {
-  Heart, Activity, Calendar, FileText, Pill, TrendingUp,
+  Heart, Activity, Calendar, FileText, Pill, TrendingUp, Phone, X, Mic,
   Loader2, AlertCircle, Plus
 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -25,6 +25,7 @@ export default function PatientDashboard() {
   });
   const [recentAppointments, setRecentAppointments] = useState([]);
   const [error, setError] = useState("");
+  const [showEmergencyConfirm, setShowEmergencyConfirm] = useState(false);
 
   useEffect(() => {
     fetchDashboardData();
@@ -46,9 +47,15 @@ export default function PatientDashboard() {
       const completed = appointments.filter(a => a.status === "completed");
       const pending = appointments.filter(a => a.status === "pending");
 
-      // Fetch symptoms
-      const symptomsRes = await axios.get(`${API_URL}/symptoms`, { headers });
-      const symptoms = symptomsRes.data.symptoms || [];
+      // Symptom history is secondary dashboard data. Keep the dashboard usable
+      // when that endpoint is unavailable or the account has no access to it.
+      let symptoms = [];
+      try {
+        const symptomsRes = await axios.get(`${API_URL}/symptoms`, { headers });
+        symptoms = symptomsRes.data.symptoms || [];
+      } catch (symptomsError) {
+        console.warn("Unable to load patient symptom history:", symptomsError.response?.data?.message || symptomsError.message);
+      }
 
       // Fetch reports (if endpoint exists)
       let reports = [];
@@ -73,7 +80,7 @@ export default function PatientDashboard() {
       setRecentAppointments(appointments.slice(0, 5));
     } catch (err) {
       console.error("Error fetching dashboard data:", err);
-      setError("Failed to load dashboard data");
+      setError(err.response?.data?.message || "Failed to load dashboard data. Please check your connection and sign in again if your session has expired.");
     } finally {
       setLoading(false);
     }
@@ -112,6 +119,11 @@ export default function PatientDashboard() {
     return labels[String(type || "").toLowerCase()] || type || "Consultation";
   };
 
+  const confirmEmergencyCall = () => {
+    setShowEmergencyConfirm(false);
+    window.location.href = "tel:108";
+  };
+
   if (loading) {
     return (
       <div className="dashboard-loading">
@@ -139,6 +151,43 @@ export default function PatientDashboard() {
         <div className="alert alert-error">
           <AlertCircle size={20} />
           <p>{error}</p>
+        </div>
+      )}
+
+      <section className="patient-emergency-card" aria-labelledby="patient-emergency-title">
+        <div className="patient-emergency-copy">
+          <span className="patient-emergency-kicker">EMERGENCY SUPPORT · INDIA</span>
+          <h2 id="patient-emergency-title">Need Immediate Medical Assistance?</h2>
+          <p>Call emergency ambulance services immediately.</p>
+          <small>For genuine medical emergencies. If you cannot make a call, ask someone nearby to call 108 for you.</small>
+        </div>
+        <button type="button" className="patient-emergency-call" onClick={() => setShowEmergencyConfirm(true)} aria-label="Call emergency ambulance number 108">
+          <span className="patient-emergency-phone"><Phone size={24} fill="currentColor" /></span>
+          <span><strong>Emergency Call</strong><b>108</b></span>
+        </button>
+      </section>
+
+      <section className="patient-voice-card" aria-labelledby="patient-voice-title">
+        <div className="patient-voice-icon"><Mic size={26} /></div>
+        <div className="patient-voice-copy">
+          <span className="patient-voice-kicker">YOUR AI HEALTH COMPANION</span>
+          <h2 id="patient-voice-title">AI Voice Healthcare Assistant</h2>
+          <p>Talk to your AI healthcare assistant in your preferred language.</p>
+        </div>
+        <Link to="/voice-assistant" className="patient-voice-start"><Mic size={17} />Start Talking</Link>
+      </section>
+
+      {showEmergencyConfirm && (
+        <div className="patient-emergency-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowEmergencyConfirm(false); }}>
+          <section className="patient-emergency-dialog" role="dialog" aria-modal="true" aria-labelledby="patient-emergency-confirm-title">
+            <button type="button" className="patient-emergency-close" aria-label="Close confirmation" onClick={() => setShowEmergencyConfirm(false)}><X size={19} /></button>
+            <span className="patient-emergency-dialog-icon"><Phone size={24} fill="currentColor" /></span>
+            <h2 id="patient-emergency-confirm-title">Call emergency number 108?</h2>
+            <p>This will open your device’s phone app. The official 108 helpline agent will speak with you and handle the emergency response.</p>
+            <p className="patient-emergency-warning">Use this number for genuine medical emergencies. MediMind AI does not place calls or dispatch ambulances.</p>
+            <p className="patient-emergency-fallback">If this device cannot place calls, ask someone nearby to call 108 or contact local emergency services for you.</p>
+            <div className="patient-emergency-dialog-actions"><button type="button" className="patient-emergency-cancel" onClick={() => setShowEmergencyConfirm(false)}>Cancel</button><button type="button" className="patient-emergency-confirm" onClick={confirmEmergencyCall}><Phone size={16} />Call Now</button></div>
+          </section>
         </div>
       )}
 

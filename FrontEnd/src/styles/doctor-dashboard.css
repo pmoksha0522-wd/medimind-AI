@@ -34,7 +34,6 @@
   padding: 2rem;
 }
 
-<<<<<<< HEAD
 .doctor-calendar-section { margin: 1.5rem 0; }
 .doctor-calendar-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 1.4rem; box-shadow: var(--shadow-sm); }
 .doctor-calendar-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
@@ -43,6 +42,8 @@
 .doctor-calendar-nav { display: flex; align-items: center; gap: .8rem; }
 .doctor-calendar-nav button { border: 1px solid var(--border); background: #fff; border-radius: 8px; padding: .4rem; display: grid; place-items: center; cursor: pointer; }
 .doctor-calendar-nav .doctor-calendar-refresh { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .65rem; color: var(--primary-dark); font-weight: 600; }
+.doctor-calendar-nav .doctor-calendar-service-slot { display:inline-flex; align-items:center; gap:.4rem; padding:.45rem .7rem; border-color:#b9dfd2; background:#eaf7f2; color:#087d68; font-weight:700; white-space:nowrap; }
+.doctor-calendar-nav .doctor-calendar-service-slot:hover { border-color:var(--primary); background:#dcf3eb; }
 .doctor-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--border); border-left: 1px solid var(--border); }
 .doctor-calendar-weekday { padding: .55rem .3rem; text-align: center; color: var(--text-muted); font-size: .78rem; font-weight: 700; }
 .doctor-calendar-day, .doctor-calendar-blank { min-height: 76px; border: 0; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); background: white; padding: .5rem; text-align: left; position: relative; }
@@ -78,8 +79,6 @@
   .doctor-calendar-upcoming-row time { grid-column: 1 / -1; }
 }
 
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 /* Loading & Error States */
 .dashboard-loading,
 .dashboard-error {
@@ -203,6 +202,8 @@
   border-color: rgba(255, 255, 255, 0.6);
   transform: translateY(-2px);
 }
+.btn-service-slots { display:flex; align-items:center; gap:.5rem; padding:.75rem 1.25rem; border:2px solid rgba(255,255,255,.72); border-radius:8px; background:#fff; color:#087d68; font-weight:750; cursor:pointer; white-space:nowrap; }
+.btn-service-slots:hover { background:#eaf7f2; transform:translateY(-2px); }
 
 /* Welcome Message Styles */
 .welcome-greeting {
@@ -226,7 +227,7 @@
   font-size: 2.5rem;
   font-weight: 800;
   margin: 0 0 0.5rem 0;
-  color: white;
+  color: #073b36;
 }
 
 /* Metrics Section */
@@ -809,6 +810,8 @@
     justify-content: center;
   }
 
+  .btn-service-slots { width:100%; justify-content:center; }
+
   .metrics-grid {
     grid-template-columns: 1fr;
     gap: 1rem;
@@ -944,7 +947,6 @@
   color: var(--primary-dark);
   text-decoration: underline;
 }
-<<<<<<< HEAD
 
 .mm-doc-calendar { display: grid; gap: 12px; }
 .mm-doc-calendar-event { display: grid; grid-template-columns: minmax(130px, 1fr) minmax(100px, .8fr) minmax(140px, 1.5fr) auto; align-items: center; gap: 16px; width: 100%; padding: 16px 18px; border: 1px solid #dbe4ee; border-radius: 12px; background: #fff; color: #172033; text-align: left; cursor: pointer; }
@@ -953,5 +955,57 @@
 .mm-doc-calendar-date, .mm-doc-calendar-patient { font-weight: 600; }
 .mm-doc-calendar-status { justify-self: end; }
 @media (max-width: 640px) { .mm-doc-calendar-event { grid-template-columns: 1fr 1fr; gap: 8px; } .mm-doc-calendar-status { justify-self: start; } }
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
+
+.mm-doc-schedule { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, .85fr); gap: 20px; align-items: start; }
+.mm-doc-schedule-calendar, .mm-doc-day-editor { background: #fff; border: 1px solid #e3eceb; border-radius: 18px; box-shadow: 0 12px 30px rgba(15, 45, 55, .05); }
+.mm-doc-schedule-calendar { padding: 22px; }
+.mm-doc-schedule-header { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin-bottom: 22px; }
+.mm-doc-schedule-eyebrow { display: block; color: #0f9f91; font-size: 10px; font-weight: 800; letter-spacing: .13em; margin-bottom: 6px; }
+.mm-doc-schedule-header h2, .mm-doc-day-editor-title h3 { margin: 0; color: #132b35; }
+.mm-doc-schedule-header h2 { font-size: 25px; }
+.mm-doc-schedule-header p { margin: 5px 0 0; color: #71858b; font-size: 13px; }
+.mm-doc-month-nav { display: flex; align-items: center; gap: 7px; }
+.mm-doc-month-nav button { display: inline-grid; place-items: center; min-width: 36px; height: 36px; border: 1px solid #dfebea; border-radius: 10px; background: #fff; color: #31515a; cursor: pointer; }
+.mm-doc-month-nav button:nth-child(2) { padding: 0 12px; font-weight: 700; }
+.mm-doc-month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid #e7efee; border-left: 1px solid #e7efee; border-radius: 12px; overflow: hidden; }
+.mm-doc-weekday { padding: 10px 4px; text-align: center; color: #779097; background: #f7faf9; font-size: 11px; font-weight: 800; text-transform: uppercase; }
+.mm-doc-month-day, .mm-doc-month-blank { min-height: 78px; border: 0; border-right: 1px solid #e7efee; border-bottom: 1px solid #e7efee; background: #fff; padding: 9px; text-align: left; color: #24434c; }
+.mm-doc-month-day { cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
+.mm-doc-month-day:hover { background: #f2fbf9; }
+.mm-doc-month-day.selected { background: #e8faf6; box-shadow: inset 0 0 0 2px #17aa9a; }
+.mm-doc-month-day.blocked { background: #fff5f4; }
+.mm-doc-month-day > span { font-weight: 750; }
+.mm-doc-month-day small { color: #0f9688; font-size: 10px; }
+.mm-doc-month-day.blocked small { color: #d15d55; }
+.mm-doc-schedule-legend { display: flex; gap: 18px; margin-top: 15px; color: #788b90; font-size: 11px; }
+.mm-doc-schedule-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.mm-doc-schedule-legend i { width: 7px; height: 7px; display: inline-block; border-radius: 50%; background: #14b8a6; }
+.mm-doc-schedule-legend .blocked-dot { background: #e87970; }
+.mm-doc-day-editor { padding: 20px; }
+.mm-doc-day-editor-title { display: flex; justify-content: space-between; align-items: center; color: #0f9f91; margin-bottom: 18px; }
+.mm-doc-day-editor-title h3 { font-size: 18px; }
+.mm-doc-block-toggle { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 13px; background: #f7faf9; border: 1px solid #e6efed; border-radius: 12px; cursor: pointer; }
+.mm-doc-block-toggle span { display: grid; gap: 4px; color: #2c4850; font-size: 13px; }
+.mm-doc-block-toggle small { color: #829397; font-size: 11px; }
+.mm-doc-block-toggle input { width: 18px; height: 18px; accent-color: #0f9f91; }
+.mm-doc-day-bookings, .mm-doc-edit-slots { margin-top: 20px; }
+.mm-doc-day-bookings h4, .mm-doc-edit-slots-head h4 { margin: 0; color: #29444c; font-size: 13px; }
+.mm-doc-day-bookings h4 span { margin-left: 5px; color: #0f9f91; }
+.mm-doc-day-bookings > p, .mm-doc-no-slots { margin: 10px 0 0; color: #829397; font-size: 12px; }
+.mm-doc-day-bookings > button { width: 100%; display: flex; align-items: center; gap: 12px; margin-top: 9px; padding: 10px; border: 1px solid #e8efee; border-radius: 10px; background: #fff; text-align: left; cursor: pointer; }
+.mm-doc-day-bookings time { color: #0e9789; font-size: 12px; font-weight: 800; }
+.mm-doc-day-bookings button > span { display: grid; gap: 3px; color: #304b52; font-size: 12px; }
+.mm-doc-day-bookings button small { color: #87979a; }
+.mm-doc-edit-slots-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; }
+.mm-doc-edit-slots-head button { display: inline-flex; align-items: center; gap: 4px; padding: 6px 8px; border: 0; border-radius: 8px; color: #0e9486; background: #eaf9f6; font-size: 11px; font-weight: 700; cursor: pointer; }
+.mm-doc-edit-slots-head button:disabled { opacity: .5; cursor: not-allowed; }
+.mm-doc-edit-slot { display: flex; align-items: center; gap: 6px; margin-top: 7px; padding: 7px; border: 1px solid #e7efed; border-radius: 9px; color: #91a0a3; font-size: 11px; }
+.mm-doc-edit-slot input { min-width: 0; flex: 1; border: 0; background: transparent; color: #29464e; font: inherit; font-weight: 700; }
+.mm-doc-edit-slot small { color: #d07842; font-weight: 700; }
+.mm-doc-edit-slot button { display: grid; place-items: center; border: 0; background: transparent; color: #a3afb0; cursor: pointer; }
+.mm-doc-edit-slot.booked { background: #fffaf1; }
+.mm-doc-schedule-notice { margin: 12px 0 0; color: #0f8c7e; font-size: 12px; }
+.mm-doc-save-schedule { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 14px; padding: 11px; border: 0; border-radius: 10px; background: #0e9d8e; color: #fff; font-weight: 750; cursor: pointer; }
+.mm-doc-save-schedule:disabled { opacity: .65; cursor: wait; }
+@media (max-width: 900px) { .mm-doc-schedule { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .mm-doc-schedule-calendar { padding: 14px; } .mm-doc-schedule-header { align-items: flex-start; flex-direction: column; } .mm-doc-month-day, .mm-doc-month-blank { min-height: 62px; padding: 6px; } .mm-doc-month-day small { font-size: 8px; } }

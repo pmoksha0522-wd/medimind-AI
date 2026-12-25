@@ -60,6 +60,23 @@ export default function DoctorMedicalReports() {
     }
   };
 
+  const openReportFile = async (report) => {
+    try {
+      const response = await axios.get(
+        `http://localhost:5000/api/reports/${report._id}/file`,
+        {
+          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+          responseType: "blob"
+        }
+      );
+      const fileUrl = URL.createObjectURL(response.data);
+      window.open(fileUrl, "_blank", "noopener,noreferrer");
+      window.setTimeout(() => URL.revokeObjectURL(fileUrl), 60000);
+    } catch (err) {
+      setError(err.response?.data?.message || "Unable to open this report file");
+    }
+  };
+
   const filterReports = () => {
     let filtered = reports;
 
@@ -69,7 +86,8 @@ export default function DoctorMedicalReports() {
         report.reportType?.toLowerCase().includes(term) ||
         report.patient?.name?.toLowerCase().includes(term) ||
         report.patient?.email?.toLowerCase().includes(term) ||
-        report.diagnosis?.toLowerCase().includes(term)
+        report.description?.toLowerCase().includes(term) ||
+        report.title?.toLowerCase().includes(term)
       );
     }
 
@@ -184,10 +202,10 @@ export default function DoctorMedicalReports() {
                   <FileText size={24} />
                 </div>
                 <div className="report-title">
-                  <h4>{report.reportType || "Medical Report"}</h4>
+                  <h4>{report.title || report.reportType || "Medical Report"}</h4>
                   <p className="report-date">
                     <Calendar size={14} />
-                    {new Date(report.uploadedDate || report.createdAt).toLocaleDateString()}
+                    {new Date(report.reportDate || report.createdAt).toLocaleDateString()}
                   </p>
                 </div>
               </div>
@@ -197,8 +215,8 @@ export default function DoctorMedicalReports() {
                   <User size={16} />
                   <span>{report.patient?.name || "Unknown Patient"}</span>
                 </div>
-                {report.diagnosis && (
-                  <p className="diagnosis-preview">{report.diagnosis.substring(0, 80)}...</p>
+                {report.description && (
+                  <p className="diagnosis-preview">{report.description.substring(0, 80)}{report.description.length > 80 ? "…" : ""}</p>
                 )}
               </div>
 
@@ -235,7 +253,7 @@ export default function DoctorMedicalReports() {
                   </div>
                   <div className="report-date-badge">
                     <Calendar size={16} />
-                    {new Date(selectedReport.uploadedDate || selectedReport.createdAt).toLocaleDateString()}
+                    {new Date(selectedReport.reportDate || selectedReport.createdAt).toLocaleDateString()}
                   </div>
                 </div>
               </div>
@@ -255,11 +273,11 @@ export default function DoctorMedicalReports() {
               </div>
 
               {/* Diagnosis */}
-              {selectedReport.diagnosis && (
+              {selectedReport.description && (
                 <div className="detail-section">
-                  <h3>Diagnosis</h3>
+                  <h3>Report Description</h3>
                   <div className="diagnosis-box">
-                    {selectedReport.diagnosis}
+                    {selectedReport.description}
                   </div>
                 </div>
               )}
@@ -289,17 +307,20 @@ export default function DoctorMedicalReports() {
               </div>
 
               {/* File Information */}
-              {selectedReport.reportFile && (
+              {selectedReport.fileUrl && (
                 <div className="detail-section">
                   <h3>Attached File</h3>
                   <div className="file-info">
                     <FileText size={18} />
                     <div>
-                      <p className="file-name">{selectedReport.reportFile.filename || "Report File"}</p>
+                      <p className="file-name">{selectedReport.fileName || "Report File"}</p>
                       <p className="file-size">
-                        Size: {((selectedReport.reportFile.size || 0) / 1024).toFixed(2)} KB
+                        Size: {((selectedReport.fileSize || 0) / 1024).toFixed(2)} KB
                       </p>
                     </div>
+                    <button type="button" className="btn-secondary" onClick={() => openReportFile(selectedReport)}>
+                      <Eye size={16} /> Open report
+                    </button>
                   </div>
                 </div>
               )}

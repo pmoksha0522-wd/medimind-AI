@@ -18,6 +18,13 @@ export const chatProtect = (req, res, next) => {
       });
     }
 
+    // Standard JWTs carry the account key as `id`; Mongoose user documents use
+    // `_id`. Keep both names available to every chatbot handler.
+    req.user._id = req.user._id || req.user.id;
+    if (!req.user._id) {
+      return res.status(401).json({ message: "Invalid session. Please login again." });
+    }
+
     // Ensure user role is valid for chatbot
     if (!["patient", "doctor", "admin"].includes(req.user.role)) {
       return res.status(403).json({
@@ -39,7 +46,10 @@ export const chatProtect = (req, res, next) => {
  */
 export const verifyConversationOwnership = async (req, res, next) => {
   try {
-    const { conversationId } = req.params;
+    const conversationId = req.params.conversationId || req.params.id;
+    if (!conversationId) {
+      return res.status(400).json({ message: "Conversation ID is required." });
+    }
     const userId = req.user._id;
     const userRole = req.user.role;
 

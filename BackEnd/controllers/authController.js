@@ -9,7 +9,8 @@ const createToken = (user) => {
   return jwt.sign(
     {
       id: user._id,
-      role: user.role
+      role: user.role,
+      email: String(user.email || "").trim().toLowerCase()
     },
     process.env.JWT_SECRET,
     { expiresIn: "1d" }

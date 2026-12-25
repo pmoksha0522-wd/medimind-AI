@@ -66,7 +66,7 @@ const doctorProfiles = [
     experience: 8,
     hospitalName: "MediMind Care Centre",
     clinicAddress: "MediMind Care Centre, Mumbai, Maharashtra",
-    consultationFee: 900,
+    consultationFee: 1250,
     bio: "Demo doctor profile for appointment booking.",
     rating: 4.8,
     availableServices: ["phone", "clinic", "home-visit"],

@@ -238,18 +238,23 @@
   align-items: center;
   gap: 1rem;
   padding: 1rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  border-radius: 8px;
+  background: linear-gradient(135deg, #f1faf5 0%, #e4f5ed 100%);
+  color: #176b52;
+  border: 1px solid #d2ebdd;
+  border-radius: 12px;
   text-decoration: none;
   font-weight: 600;
-  transition: all 0.2s;
+  transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s;
 }
 
 .action-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+  background: linear-gradient(135deg, #e8f7ef 0%, #d8f0e4 100%);
+  box-shadow: 0 5px 14px rgba(21, 120, 85, 0.14);
 }
+
+.action-btn svg:first-child { color: #159d81; }
+.action-btn:focus-visible { outline: 3px solid #159d81; outline-offset: 2px; }
 
 .action-btn svg:last-child {
   opacity: 0;

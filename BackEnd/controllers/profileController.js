@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import fs from "fs";
 import path from "path";
 import User from "../models/User.js";
+import Appointment from "../models/Appointment.js";
 
 const WEEK_DAYS = [
   "Monday",
@@ -162,6 +163,7 @@ const serializeDoctor = (doctor) => {
     eveningStart: doctor.eveningStart || "16:00",
     eveningEnd: doctor.eveningEnd || "20:00",
     consultationDuration: doctor.consultationDuration ?? 30,
+    serviceSlotSchedules: Array.isArray(doctor.serviceSlotSchedules) ? doctor.serviceSlotSchedules : [],
     createdAt: doctor.createdAt,
     updatedAt: doctor.updatedAt
   };
@@ -192,14 +194,21 @@ const removeLocalProfilePhoto = (photoUrl) => {
 };
 
 const getDoctorFromRequest = async (req, res) => {
-  const userId = req.user?.id;
-  if (!mongoose.Types.ObjectId.isValid(userId)) {
-    res.status(401).json({ success: false, message: "Invalid session. Please log in again." });
-    return null;
+  const userId = req.user?.id || req.user?._id || req.user?.userId || req.user?.sub;
+  const doctorRole = { $regex: /^doctor$/i };
+  let doctor = mongoose.Types.ObjectId.isValid(userId)
+    ? await User.findOne({ _id: userId, role: doctorRole })
+    : null;
+  // A signed token may outlive a local database reseed and retain an old ID.
+  // Email is also signed into newly issued tokens, so use it only as a safe
+  // fallback to find the same authenticated doctor account.
+  const email = String(req.user?.email || "").trim().toLowerCase();
+  if (!doctor && email) {
+    const escapedEmail = email.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    doctor = await User.findOne({ email: { $regex: new RegExp(`^${escapedEmail}$`, "i") }, role: doctorRole });
   }
-  const doctor = await User.findOne({ _id: userId, role: "doctor" });
   if (!doctor) {
-    res.status(404).json({ success: false, message: "Doctor profile not found." });
+    res.status(401).json({ success: false, message: "This login is not linked to a doctor profile. Please sign in again with your doctor account." });
     return null;
   }
   return doctor;
@@ -220,6 +229,92 @@ export const getDoctorProfile = async (req, res) => {
       success: false,
       message: "Unable to load doctor profile. Please try again."
     });
+  }
+};
+
+export const updateDoctorServiceSlots = async (req, res) => {
+  try {
+    const doctor = await getDoctorFromRequest(req, res);
+    if (!doctor) return;
+    const allowedTypes = ["video", "phone", "clinic", "home-visit", "in-person"];
+    const consultationType = String(req.body?.consultationType || "");
+    const slots = req.body?.slots;
+    if (!allowedTypes.includes(consultationType) || !Array.isArray(slots)) {
+      return res.status(400).json({ success: false, message: "Invalid service slot schedule" });
+    }
+    const normalized = slots.map((slot) => ({
+      consultationType,
+      dayOfWeek: new Date(`${slot.date}T00:00:00`).getDay(),
+      startTime: String(slot.startTime || ""),
+      endTime: String(slot.endTime || ""),
+      isConfigured: true,
+      isBlocked: false
+    }));
+    if (normalized.some((slot, index) => !/^\d{4}-\d{2}-\d{2}$/.test(String(slots[index]?.date || "")) || (slot.startTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(slot.startTime)) || (slot.endTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(slot.endTime)) || (slot.startTime && slot.endTime && slot.startTime >= slot.endTime))) {
+      return res.status(400).json({ success: false, message: "Schedule contains invalid dates or times" });
+    }
+    const dayOfWeeks = new Set(normalized.map((slot) => slot.dayOfWeek));
+    for (const dayOfWeek of dayOfWeeks) {
+      const daySlots = normalized.filter((slot) => slot.dayOfWeek === dayOfWeek && slot.startTime && slot.endTime).sort((a, b) => a.startTime.localeCompare(b.startTime));
+      if (daySlots.some((slot, index) => index > 0 && daySlots[index - 1].endTime > slot.startTime)) {
+        return res.status(400).json({ success: false, message: "Available time blocks cannot overlap" });
+      }
+    }
+    const futureAppointments = await Appointment.find({
+      doctor: doctor._id,
+      status: { $in: ["pending", "confirmed"] },
+      appointmentDate: { $gte: new Date(new Date().setHours(0, 0, 0, 0)) },
+      consultationType: { $in: consultationType === "clinic" || consultationType === "in-person" ? ["clinic", "in-person"] : [consultationType] }
+    }).select("appointmentDate appointmentTime consultationType");
+    for (const appointment of futureAppointments) {
+      const dayOfWeek = new Date(appointment.appointmentDate).getDay();
+      if (!dayOfWeeks.has(dayOfWeek)) continue;
+      const daySlots = normalized.filter((slot) => slot.dayOfWeek === dayOfWeek);
+      const [appointmentHours, appointmentMinutes] = String(appointment.appointmentTime || "").split(":").map(Number);
+      const appointmentMinute = appointmentHours * 60 + appointmentMinutes;
+      const duration = Number(doctor.consultationDuration) || 30;
+      const stillCovered = daySlots.some((slot) => {
+        if (!slot.startTime || !slot.endTime) return false;
+        const [startHours, startMinutes] = slot.startTime.split(":").map(Number);
+        const [endHours, endMinutes] = slot.endTime.split(":").map(Number);
+        return appointmentMinute >= startHours * 60 + startMinutes && appointmentMinute + duration <= endHours * 60 + endMinutes;
+      });
+      if (!stillCovered) {
+        return res.status(409).json({ success: false, message: "Availability cannot remove a time with a booked patient appointment" });
+      }
+    }
+    const nextSchedules = [
+      ...(doctor.serviceSlotSchedules || []).filter((slot) => slot.consultationType !== consultationType || !dayOfWeeks.has(slot.dayOfWeek)),
+      ...normalized
+    ];
+    doctor.serviceSlotSchedules = nextSchedules;
+    await doctor.save({ validateBeforeSave: true });
+
+    // Read the value back from MongoDB so the UI only reports success after
+    // the schedule is durably stored, rather than echoing the request payload.
+    const savedDoctor = await User.findById(doctor._id).select("serviceSlotSchedules").lean();
+    if (!savedDoctor) return res.status(404).json({ success: false, message: "Doctor profile not found while verifying saved availability" });
+    const savedSlots = Array.isArray(savedDoctor.serviceSlotSchedules) ? savedDoctor.serviceSlotSchedules : [];
+    const actualSlots = JSON.stringify(savedSlots
+      .filter((slot) => slot.consultationType === consultationType && dayOfWeeks.has(slot.dayOfWeek))
+      .map((slot) => ({
+        consultationType: slot.consultationType,
+        dayOfWeek: slot.dayOfWeek,
+        startTime: slot.startTime,
+        endTime: slot.endTime
+      })));
+    const expectedForService = JSON.stringify(normalized.map((slot) => ({
+      consultationType: slot.consultationType,
+      dayOfWeek: slot.dayOfWeek,
+      startTime: slot.startTime,
+      endTime: slot.endTime
+    })));
+    if (actualSlots !== expectedForService) {
+      return res.status(500).json({ success: false, message: "Availability could not be verified after saving. Please try again." });
+    }
+    return res.status(200).json({ success: true, slots: savedSlots });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message || "Unable to save service slots" });
   }
 };
 

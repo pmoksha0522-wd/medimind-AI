@@ -101,16 +101,10 @@ export default function DoctorDetails() {
 
   const getNextSevenDays = () => {
     const dates = [];
-<<<<<<< HEAD
     for (let i = 1; dates.length < 7; i++) {
       const date = new Date();
       date.setDate(date.getDate() + i);
       if ([0, 6].includes(date.getDay())) continue;
-=======
-    for (let i = 1; i <= 7; i++) {
-      const date = new Date();
-      date.setDate(date.getDate() + i);
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
       dates.push(date);
     }
     return dates;
@@ -125,13 +119,10 @@ export default function DoctorDetails() {
   };
 
   const handleBookAppointment = async () => {
-<<<<<<< HEAD
     if (!selectedDate || [0, 6].includes(new Date(selectedDate).getDay())) {
       setError("Please select a weekday appointment date");
       return;
     }
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
     if (!bookingData.name || !bookingData.reason || !bookingData.symptoms || !bookingData.phone) {
       setError("Please fill all required fields");
       return;

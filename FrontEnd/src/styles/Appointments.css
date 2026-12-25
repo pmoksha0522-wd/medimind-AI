@@ -819,11 +819,7 @@
 }
 
 .apt-card.completed {
-<<<<<<< HEAD
   border-left: 4px solid #11836b;
-=======
-  border-left: 4px solid #3b82f6;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   opacity: 0.9;
 }
 
@@ -876,11 +872,7 @@
 
 .badge-completed {
   background: rgba(59, 130, 246, 0.1);
-<<<<<<< HEAD
   color: #11836b;
-=======
-  color: #3b82f6;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .badge-cancelled,
@@ -901,11 +893,7 @@
 
 .apt-badge-completed {
   background: rgba(59, 130, 246, 0.1);
-<<<<<<< HEAD
   color: #11836b;
-=======
-  color: #3b82f6;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .apt-badge-cancelled,
@@ -925,11 +913,7 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-<<<<<<< HEAD
   background: linear-gradient(135deg, #159d81, #159d81);
-=======
-  background: linear-gradient(135deg, #159d81, #06b6d4);
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   color: white;
   display: flex;
   align-items: center;
@@ -1125,11 +1109,7 @@
   width: 64px;
   height: 64px;
   border-radius: 50%;
-<<<<<<< HEAD
   background: linear-gradient(135deg, #159d81, #159d81);
-=======
-  background: linear-gradient(135deg, #159d81, #06b6d4);
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   color: white;
   display: flex;
   align-items: center;

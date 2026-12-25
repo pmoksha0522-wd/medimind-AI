@@ -16,6 +16,7 @@ import {
   Loader,
   MapPin,
   Phone,
+  ShieldCheck,
   User,
   Users,
   Video,
@@ -23,10 +24,7 @@ import {
 import DatePicker, {
   formatDisplayDate,
   getTodayString,
-<<<<<<< HEAD
   parseDateString,
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 } from "../components/DatePicker";
 import "../styles/BookAppointment.css";
 
@@ -45,7 +43,6 @@ const REASON_OPTIONS = [
   "Other",
 ];
 
-<<<<<<< HEAD
 const GENERAL_CARE_SPECIALTIES = [
   "general physician",
   "general practitioner",
@@ -55,12 +52,12 @@ const GENERAL_CARE_SPECIALTIES = [
 ];
 
 const SPECIALTIES_BY_REASON = {
-  Fever: ["infectious disease"],
-  Infection: ["infectious disease"],
+  Fever: ["infectious disease", ...GENERAL_CARE_SPECIALTIES],
+  Infection: ["infectious disease", ...GENERAL_CARE_SPECIALTIES],
   Headache: ["neurolog"],
-  "Body Pain": ["orthop", "rheumat", "pain medicine", "physiatry", "physical medicine"],
-  "Cough and Cold": ["pulmon", "respiratory", "infectious disease"],
-  "Stomach Problems": ["gastroenter", "digestive"],
+  "Body Pain": ["orthop", "rheumat", "pain medicine", "physiatry", "physical medicine", ...GENERAL_CARE_SPECIALTIES],
+  "Cough and Cold": ["pulmon", "respiratory", "infectious disease", ...GENERAL_CARE_SPECIALTIES],
+  "Stomach Problems": ["gastroenter", "digestive", ...GENERAL_CARE_SPECIALTIES],
   "Skin Problems": ["dermatolog", "skin"],
   "General Health Checkup": [],
 };
@@ -68,13 +65,21 @@ const SPECIALTIES_BY_REASON = {
 const getRelevantDoctors = (doctors, reasons, symptoms = "") => {
   if (reasons.length === 1 && reasons[0] === "Follow-up Consultation") return doctors;
 
-  const otherText = reasons.includes("Other") ? String(symptoms).toLowerCase() : "";
-  const specialtyKeywords = [
-    ...GENERAL_CARE_SPECIALTIES,
-    ...reasons.flatMap((reason) => SPECIALTIES_BY_REASON[reason] || []),
-  ];
+  // Follow-up is commonly selected alongside a concern; it must not make the
+  // specialty-specific selection fall back to general care.
+  const relevantReasons = reasons.filter((reason) => reason !== "Follow-up Consultation");
 
-  if (reasons.includes("Other")) {
+  const otherText = relevantReasons.includes("Other") ? String(symptoms).toLowerCase() : "";
+  const specialtyReasons = relevantReasons.filter((reason) =>
+    Object.hasOwn(SPECIALTIES_BY_REASON, reason) &&
+    (SPECIALTIES_BY_REASON[reason] || []).length > 0
+  );
+  const explicitSpecialtyKeywords = specialtyReasons.flatMap(
+    (reason) => SPECIALTIES_BY_REASON[reason] || []
+  );
+  const specialtyKeywords = [...explicitSpecialtyKeywords];
+
+  if (relevantReasons.includes("Other")) {
     if (/heart|chest|palpitation|cardiac/.test(otherText)) specialtyKeywords.push("cardiolog");
     if (/skin|rash|acne|itch/.test(otherText)) specialtyKeywords.push("dermatolog", "skin");
     if (/joint|bone|muscle|back pain|body pain/.test(otherText)) specialtyKeywords.push("orthop", "rheumat", "pain medicine");
@@ -82,46 +87,57 @@ const getRelevantDoctors = (doctors, reasons, symptoms = "") => {
     if (/headache|migraine|seizure|nerve/.test(otherText)) specialtyKeywords.push("neurolog");
   }
 
-  return doctors.filter((doctor) => {
+  if (relevantReasons.includes("Follow-up Consultation") && specialtyKeywords.length === 0) {
+    return doctors;
+  }
+
+  // General physicians are a fallback only for general or unclassified concerns.
+  if (specialtyKeywords.length === 0) specialtyKeywords.push(...GENERAL_CARE_SPECIALTIES);
+
+  const matchedDoctors = doctors.filter((doctor) => {
     const specialization = String(doctor.specialization || "").toLowerCase();
     return specialtyKeywords.some((keyword) => specialization.includes(keyword));
   });
+
+  return matchedDoctors;
 };
 
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 const CONSULTATION_OPTIONS = [
   {
     value: "video",
     title: "Video Call Consultation",
     badge: "Video Call",
     icon: Video,
-    description:
-      "Consult with your doctor from the comfort of home through a secure video consultation.",
+    image: "https://images.unsplash.com/photo-1587351021759-3e566b6af7cc?auto=format&fit=crop&w=400&q=80",
+    imageAlt: "Doctor on a video call consultation",
+    description: "Consult with your doctor from the comfort of home through a secure video consultation.",
   },
   {
     value: "phone",
     title: "Phone Call Consultation",
     badge: "Phone Call",
     icon: Phone,
-    description:
-      "Speak with your doctor directly over a phone call from wherever you are.",
+    image: "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=400&q=80",
+    imageAlt: "Doctor available for a phone consultation",
+    description: "Speak with your doctor directly over a phone call from wherever you are.",
   },
   {
     value: "home-visit",
     title: "Home Visit Consultation",
     badge: "Home Visit",
     icon: Home,
-    description:
-      "Have the doctor visit you at home for a convenient in-person consultation.",
+    image: "https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?auto=format&fit=crop&w=400&q=80",
+    imageAlt: "Doctor visiting a patient at home",
+    description: "Have the doctor visit you at home for a convenient in-person consultation.",
   },
   {
     value: "clinic",
     title: "Clinic Consultation",
     badge: "Clinic Visit",
     icon: MapPin,
-    description:
-      "Visit the doctor at the clinic for a face-to-face consultation.",
+    image: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=400&q=80",
+    imageAlt: "Modern clinic reception for in-person visit",
+    description: "Visit the doctor at the clinic for a face-to-face consultation.",
   },
 ];
 
@@ -137,12 +153,10 @@ const VALID_CONSULTATION_TYPES = ["video", "phone", "home-visit", "clinic"];
 
 const STEPS = [
   { id: 1, label: "Terms & Agreement" },
-<<<<<<< HEAD
   { id: 2, label: "Appointment For" },
   { id: 3, label: "Health Concern" },
   { id: 4, label: "Consultation Type" },
-  { id: 5, label: "Select Doctor" },
-  { id: 6, label: "Date & Time" },
+  { id: 5, label: "Doctor, Date & Time" },
   { id: 7, label: "Review" },
 ];
 
@@ -158,17 +172,43 @@ const DEMO_DOCTOR = {
   isDemo: true,
 };
 
-=======
-  { id: 2, label: "Basic Information" },
-  { id: 3, label: "Appointment For" },
-  { id: 4, label: "Health Concern" },
-  { id: 5, label: "Consultation Type" },
-  { id: 6, label: "Select Doctor" },
-  { id: 7, label: "Date & Time" },
-  { id: 8, label: "Review" },
-];
+const DEMO_SPECIALISTS = {
+  "Skin Problems": { _id: "demo-doctor-skin", name: "Dr. Maya Sharma", specialization: "Dermatologist" },
+  "Stomach Problems": { _id: "demo-doctor-digestive", name: "Dr. Maya Sharma", specialization: "Gastroenterologist" },
+  "Headache": { _id: "demo-doctor-neuro", name: "Dr. Maya Sharma", specialization: "Neurologist" },
+  "Cough and Cold": { _id: "demo-doctor-respiratory", name: "Dr. Maya Sharma", specialization: "Pulmonologist" },
+  Infection: { _id: "demo-doctor-infectious", name: "Dr. Maya Sharma", specialization: "Infectious Disease Specialist" },
+  Fever: { _id: "demo-doctor-infectious", name: "Dr. Maya Sharma", specialization: "Infectious Disease Specialist" },
+  "Body Pain": { _id: "demo-doctor-orthopedic", name: "Dr. Maya Sharma", specialization: "Orthopedic Specialist" },
+};
 
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
+const getDemoDoctorsForReasons = (reasons, symptoms) => {
+  const specialists = reasons
+    .map((reason) => DEMO_SPECIALISTS[reason])
+    .filter(Boolean);
+  if (reasons.includes("Other")) {
+    const text = String(symptoms || "").toLowerCase();
+    const matchingReason = Object.entries({
+      skin: "Skin Problems", rash: "Skin Problems", acne: "Skin Problems", itch: "Skin Problems",
+      stomach: "Stomach Problems", digestive: "Stomach Problems", headache: "Headache", migraine: "Headache",
+      cough: "Cough and Cold", breathing: "Cough and Cold", fever: "Fever", infection: "Infection",
+      bone: "Body Pain", joint: "Body Pain", muscle: "Body Pain",
+    }).find(([keyword]) => text.includes(keyword));
+    if (matchingReason) specialists.push(DEMO_SPECIALISTS[matchingReason[1]]);
+  }
+  const demos = specialists.length ? specialists : [DEMO_DOCTOR];
+  return demos.map((doctor) => ({
+    ...DEMO_DOCTOR,
+    ...doctor,
+    qualifications: doctor.qualifications || DEMO_DOCTOR.qualifications,
+    experience: doctor.experience || DEMO_DOCTOR.experience,
+    hospitalName: doctor.hospitalName || DEMO_DOCTOR.hospitalName,
+    consultationFee: doctor.consultationFee || DEMO_DOCTOR.consultationFee,
+    rating: doctor.rating || DEMO_DOCTOR.rating,
+    isDemo: true,
+  }));
+};
+
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const normalizeGender = (value) => {
@@ -216,26 +256,6 @@ const FIELD_IDS = {
   appointmentTime: "ba-slots-list",
 };
 
-<<<<<<< HEAD
-=======
-const PHASE_ERRORS = {
-  1: ["terms"],
-  2: ["basicName", "basicAge", "basicGender", "basicPhone", "basicEmail"],
-  3: [
-    "recipientName",
-    "recipientAge",
-    "recipientGender",
-    "recipientPhone",
-    "recipientEmail",
-    "recipientRelationship",
-  ],
-  4: ["reason", "symptoms"],
-  5: ["consultationType"],
-  6: ["doctorId"],
-  7: ["appointmentDate", "appointmentTime"],
-};
-
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 const PHASE_FOR_ERROR = {
   terms: 1,
   basicName: 2,
@@ -243,7 +263,6 @@ const PHASE_FOR_ERROR = {
   basicGender: 2,
   basicPhone: 2,
   basicEmail: 2,
-<<<<<<< HEAD
   recipientName: 2,
   recipientAge: 2,
   recipientGender: 2,
@@ -256,20 +275,6 @@ const PHASE_FOR_ERROR = {
   doctorId: 5,
   appointmentDate: 6,
   appointmentTime: 6,
-=======
-  recipientName: 3,
-  recipientAge: 3,
-  recipientGender: 3,
-  recipientPhone: 3,
-  recipientEmail: 3,
-  recipientRelationship: 3,
-  reason: 4,
-  symptoms: 4,
-  consultationType: 5,
-  doctorId: 6,
-  appointmentDate: 7,
-  appointmentTime: 7,
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 };
 
 const PhaseHeading = ({ kicker, title, description }) => (
@@ -298,10 +303,10 @@ export default function BookAppointment() {
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-<<<<<<< HEAD
-  const [paymentConfirmed, setPaymentConfirmed] = useState(false);
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
+  const [paymentMethod, setPaymentMethod] = useState("razorpay");
+  const [razorpayConfigured, setRazorpayConfigured] = useState(true);
+  const [pendingPaymentAppointment, setPendingPaymentAppointment] = useState(null);
+  const [paymentStatus, setPaymentStatus] = useState("idle");
   const [createdAppointment, setCreatedAppointment] = useState(null);
   const [profileLoading, setProfileLoading] = useState(true);
 
@@ -359,6 +364,33 @@ export default function BookAppointment() {
         });
         const patient = response.data?.patient || response.data?.user;
 
+        const profileComplete = Boolean(
+          patient?.name?.trim() &&
+          Number.isInteger(Number(patient?.age)) &&
+          Number(patient.age) >= 1 && Number(patient.age) <= 120 &&
+          normalizeGender(patient?.gender) &&
+          patient?.phone?.trim() &&
+          patient?.email?.trim()
+        );
+
+        if (active && patient && !profileComplete && !location.state?.profileCompleted) {
+          navigate("/profile", {
+            replace: true,
+            state: {
+              returnTo: "/book-appointment",
+              profileRequiredFor: "booking",
+              missingProfileFields: [
+                !patient.name?.trim() && "name",
+                !(Number.isInteger(Number(patient.age)) && Number(patient.age) >= 1 && Number(patient.age) <= 120) && "age",
+                !normalizeGender(patient.gender) && "gender",
+                !patient.phone?.trim() && "phone",
+                !patient.email?.trim() && "email",
+              ].filter(Boolean),
+            },
+          });
+          return;
+        }
+
         if (active && patient && !basicEditedRef.current) {
           setFormData((prev) => ({
             ...prev,
@@ -383,7 +415,7 @@ export default function BookAppointment() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [location.state?.profileCompleted, navigate]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -391,11 +423,7 @@ export default function BookAppointment() {
 
   // Fetch doctors when the doctor selection step is active
   useEffect(() => {
-<<<<<<< HEAD
     if (phase !== 5 || !formData.consultationType) return;
-=======
-    if (phase !== 6 || !formData.consultationType) return;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 
     let active = true;
 
@@ -405,39 +433,25 @@ export default function BookAppointment() {
       try {
         const token = localStorage.getItem("token");
         const response = await axios.get(`${API_BASE}/api/appointments/doctors`, {
-<<<<<<< HEAD
           params: {
             consultationType: formData.consultationType,
             availability: "all",
           },
-=======
-          params: { consultationType: formData.consultationType },
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
           headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
 
         if (!active) return;
 
         if (response.data.success) {
-<<<<<<< HEAD
           const availableDoctors = response.data.doctors || [];
           setDoctors(getRelevantDoctors(availableDoctors, formData.reasons, formData.symptoms));
         } else {
-          setDoctors(getRelevantDoctors([DEMO_DOCTOR], formData.reasons, formData.symptoms));
-=======
-          setDoctors(response.data.doctors || []);
-        } else {
-          setDoctorsError("Unable to load doctors right now.");
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
+          setDoctors(getDemoDoctorsForReasons(formData.reasons, formData.symptoms));
         }
       } catch (error) {
         console.error("Error fetching doctors:", error);
         if (active) {
-<<<<<<< HEAD
-          setDoctors(getRelevantDoctors([DEMO_DOCTOR], formData.reasons, formData.symptoms));
-=======
-          setDoctorsError("Unable to load doctors right now. Please try again.");
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
+          setDoctors(getDemoDoctorsForReasons(formData.reasons, formData.symptoms));
         }
       } finally {
         if (active) setDoctorsLoading(false);
@@ -448,20 +462,12 @@ export default function BookAppointment() {
     return () => {
       active = false;
     };
-<<<<<<< HEAD
   }, [phase, formData.consultationType, formData.reasons, formData.symptoms, doctorsRefreshKey]);
-=======
-  }, [phase, formData.consultationType, doctorsRefreshKey]);
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 
   // Fetch time slots for the selected doctor and date
   useEffect(() => {
     if (
-<<<<<<< HEAD
-      phase !== 6 ||
-=======
-      phase !== 7 ||
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
+      phase !== 5 ||
       !formData.doctorId ||
       !formData.appointmentDate ||
       !formData.consultationType
@@ -471,26 +477,24 @@ export default function BookAppointment() {
 
     let active = true;
 
-<<<<<<< HEAD
-    const selectedDate = parseDateString(formData.appointmentDate);
-    if (selectedDate && [0, 6].includes(selectedDate.getDay())) {
-      setSlots([]);
-      setSlotsError("");
-      setSlotsLoading(false);
-      return () => {
-        active = false;
-      };
-    }
-
     if (formData.doctor?.isDemo) {
-      setSlots([
-        { startTime: "09:00", endTime: "09:30", isBooked: false },
-        { startTime: "10:00", endTime: "10:30", isBooked: false },
-        { startTime: "11:00", endTime: "11:30", isBooked: false },
-        { startTime: "14:00", endTime: "14:30", isBooked: false },
-        { startTime: "15:00", endTime: "15:30", isBooked: false },
-        { startTime: "16:00", endTime: "16:30", isBooked: false },
-      ]);
+      const duration = Number(formData.doctor.consultationDuration) || 30;
+      const toMinutes = (time) => {
+        const [hours, minutes] = String(time || "").split(":").map(Number);
+        return hours * 60 + minutes;
+      };
+      const demoSlots = [];
+      [
+        [formData.doctor.morningSessionEnabled !== false, formData.doctor.morningStart || "09:00", formData.doctor.morningEnd || "12:00"],
+        [formData.doctor.eveningSessionEnabled !== false, formData.doctor.eveningStart || "16:00", formData.doctor.eveningEnd || "20:00"],
+      ].forEach(([enabled, start, end]) => {
+        if (!enabled) return;
+        for (let minute = toMinutes(start); minute + duration <= toMinutes(end); minute += duration) {
+          const format = (value) => `${String(Math.floor(value / 60)).padStart(2, "0")}:${String(value % 60).padStart(2, "0")}`;
+          demoSlots.push({ startTime: format(minute), endTime: format(minute + duration), isBooked: false });
+        }
+      });
+      setSlots(demoSlots);
       setSlotsError("");
       setSlotsLoading(false);
       return () => {
@@ -498,8 +502,6 @@ export default function BookAppointment() {
       };
     }
 
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
     const fetchSlots = async () => {
       setSlotsLoading(true);
       setSlotsError("");
@@ -538,10 +540,7 @@ export default function BookAppointment() {
   }, [
     phase,
     formData.doctorId,
-<<<<<<< HEAD
     formData.doctor,
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
     formData.appointmentDate,
     formData.consultationType,
   ]);
@@ -691,7 +690,6 @@ export default function BookAppointment() {
           ? {}
           : { terms: "Please accept the terms and conditions" };
       case 2:
-<<<<<<< HEAD
         return formData.bookingFor === "myself"
           ? {}
           : validateRecipient();
@@ -701,24 +699,9 @@ export default function BookAppointment() {
         return VALID_CONSULTATION_TYPES.includes(formData.consultationType)
           ? {}
           : { consultationType: "Please select a consultation type" };
-      case 5:
-        return formData.doctorId ? {} : { doctorId: "Please select a doctor" };
-      case 6: {
-=======
-        return validateBasicInfo();
-      case 3:
-        return validateRecipient();
-      case 4:
-        return validateReasonStep();
-      case 5:
-        return VALID_CONSULTATION_TYPES.includes(formData.consultationType)
-          ? {}
-          : { consultationType: "Please select a consultation type" };
-      case 6:
-        return formData.doctorId ? {} : { doctorId: "Please select a doctor" };
-      case 7: {
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
+      case 5: {
         const nextErrors = {};
+        if (!formData.doctorId) nextErrors.doctorId = "Please select a doctor";
         if (!formData.appointmentDate) {
           nextErrors.appointmentDate = "Please select an appointment date";
         } else if (formData.appointmentDate < getTodayString()) {
@@ -736,11 +719,7 @@ export default function BookAppointment() {
 
   const validateAll = () => {
     const allErrors = {};
-<<<<<<< HEAD
-    for (let step = 1; step <= 6; step += 1) {
-=======
-    for (let step = 1; step <= 7; step += 1) {
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
+    for (let step = 1; step <= 5; step += 1) {
       const stepErrors = validatePhase(step);
       Object.assign(allErrors, stepErrors);
     }
@@ -757,17 +736,13 @@ export default function BookAppointment() {
     }
 
     setErrors({});
-<<<<<<< HEAD
-    setPhase((prev) => Math.min(7, prev + 1));
-=======
-    setPhase((prev) => Math.min(8, prev + 1));
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
+    setPhase((prev) => (prev === 5 ? 7 : Math.min(5, prev + 1)));
   };
 
   const handlePreviousStep = () => {
     setErrors({});
     setSubmitError("");
-    setPhase((prev) => Math.max(1, prev - 1));
+    setPhase((prev) => (prev === 7 ? 5 : Math.max(1, prev - 1)));
   };
 
   const handleTermsChange = (checked) => {
@@ -834,7 +809,6 @@ export default function BookAppointment() {
       ...prev,
       reasons: nextReasons,
       symptoms: hasOther ? prev.symptoms : "",
-<<<<<<< HEAD
       doctorId: "",
       doctor: null,
       appointmentDate: "",
@@ -842,9 +816,6 @@ export default function BookAppointment() {
     }));
     setDoctors([]);
     setSlots([]);
-=======
-    }));
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 
     if (nextReasons.length > 0) clearError("reason");
     if (!hasOther) clearError("symptoms");
@@ -885,11 +856,6 @@ export default function BookAppointment() {
   };
 
   const handleDateChange = (value) => {
-<<<<<<< HEAD
-    const selectedDate = parseDateString(value);
-    if (selectedDate && [0, 6].includes(selectedDate.getDay())) return;
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
     setFormData((prev) => ({
       ...prev,
       appointmentDate: value,
@@ -907,7 +873,116 @@ export default function BookAppointment() {
     clearError("appointmentTime");
   };
 
+  const startRazorpayCheckout = async (appointment) => {
+    setPaymentStatus("starting");
+    const token = localStorage.getItem("token");
+    let orderResponse;
+    try {
+      orderResponse = await axios.post(
+        `${API_BASE}/api/appointments/payment/order`,
+        { appointmentId: appointment._id },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+    } catch (error) {
+      const message = error.response?.data?.message || "Unable to create payment order";
+      if (/razorpay is not configured/i.test(message)) setRazorpayConfigured(false);
+      throw new Error(/razorpay is not configured/i.test(message)
+        ? "Online payment is not enabled yet. Choose Pay at clinic, or ask the administrator to add Razorpay test keys to BackEnd/.env."
+        : message);
+    }
+    const { keyId, order } = orderResponse.data;
+
+    if (!window.Razorpay) {
+      await new Promise((resolve, reject) => {
+        const existingScript = document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]');
+        if (existingScript) {
+          existingScript.addEventListener("load", resolve, { once: true });
+          existingScript.addEventListener("error", () => reject(new Error("Unable to load Razorpay checkout")), { once: true });
+          return;
+        }
+        const script = document.createElement("script");
+        script.src = "https://checkout.razorpay.com/v1/checkout.js";
+        script.async = true;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error("Unable to load Razorpay checkout"));
+        document.body.appendChild(script);
+      });
+    }
+
+    const checkout = new window.Razorpay({
+      key: keyId,
+      amount: order.amount,
+      currency: order.currency,
+      name: "MediMind AI",
+      description: `Appointment with ${formData.doctor?.name || "your doctor"}`,
+      image: `${window.location.origin}/favicon.ico`,
+      order_id: order.id,
+      prefill: {
+        name: formData.basicInfo.name,
+        email: formData.basicInfo.email,
+        contact: formData.basicInfo.phone,
+      },
+      theme: { color: "#159d81" },
+      retry: { enabled: true, max_count: 2 },
+      modal: { confirm_close: true },
+      handler: async (paymentResponse) => {
+        setPaymentStatus("verifying");
+        setSubmitError("");
+        try {
+          const verified = await axios.post(
+            `${API_BASE}/api/appointments/payment/verify`,
+            { appointmentId: appointment._id, ...paymentResponse },
+            { headers: { Authorization: `Bearer ${token}` } }
+          );
+          setPendingPaymentAppointment(null);
+          setPaymentStatus("paid");
+          setCreatedAppointment(verified.data.appointment || appointment);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } catch (error) {
+          setPaymentStatus("verification_failed");
+          setSubmitError(error.response?.data?.message || "Payment verification failed. Please contact support before retrying.");
+        }
+      },
+      modal: {
+        ondismiss: () => {
+          setPaymentStatus("cancelled");
+          setSubmitError("Payment was not completed. Your appointment is saved and you can retry payment or choose pay at clinic.");
+        },
+      },
+    });
+    checkout.on("payment.failed", (response) => {
+      setPaymentStatus("failed");
+      setSubmitError(response.error?.description || "Payment failed. Please try another method or retry.");
+    });
+    checkout.open();
+  };
+
   const handleConfirmBooking = async () => {
+    if (pendingPaymentAppointment) {
+      setSubmitting(true);
+      setSubmitError("");
+      try {
+        if (paymentMethod === "razorpay") {
+          await startRazorpayCheckout(pendingPaymentAppointment);
+        } else {
+          const response = await axios.post(
+            `${API_BASE}/api/appointments/payment/clinic`,
+            { appointmentId: pendingPaymentAppointment._id },
+            { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } }
+          );
+          setCreatedAppointment(response.data.appointment || pendingPaymentAppointment);
+          setPendingPaymentAppointment(null);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      } catch (error) {
+        setPaymentStatus("failed");
+        setSubmitError(error.response?.data?.message || error.message || "Unable to start Razorpay checkout");
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
+
     const allErrors = validateAll();
     if (Object.keys(allErrors).length > 0) {
       const firstKey = Object.keys(allErrors)[0];
@@ -923,6 +998,7 @@ export default function BookAppointment() {
     }
 
     setSubmitting(true);
+    setPaymentStatus(paymentMethod === "razorpay" ? "starting" : "idle");
     setSubmitError("");
 
     try {
@@ -997,6 +1073,13 @@ export default function BookAppointment() {
       );
       payload.append("additionalCharges", "0");
       payload.append("termsAccepted", "true");
+      payload.append("paymentMethod", paymentMethod);
+
+      if (paymentMethod === "razorpay" && !razorpayConfigured) {
+        setSubmitError("Online payment is not enabled yet. Choose Pay at clinic, or ask the administrator to add Razorpay test keys to BackEnd/.env.");
+        setPaymentStatus("failed");
+        return;
+      }
 
       const response = await axios.post(`${API_BASE}/api/appointments`, payload, {
         headers: {
@@ -1006,8 +1089,13 @@ export default function BookAppointment() {
       });
 
       if (response.data.success) {
-        setCreatedAppointment(response.data.appointment);
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (paymentMethod === "razorpay") {
+          setPendingPaymentAppointment(response.data.appointment);
+          await startRazorpayCheckout(response.data.appointment);
+        } else {
+          setCreatedAppointment(response.data.appointment);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
       } else {
         setSubmitError(
           response.data.message || "Failed to create appointment. Please try again."
@@ -1024,25 +1112,11 @@ export default function BookAppointment() {
     }
   };
 
-<<<<<<< HEAD
-  const handleProceedToPayment = () => {
-    const confirmed = window.confirm(
-      "Are you sure you want to proceed with the payment using Razorpay?"
-    );
-    if (confirmed) setPaymentConfirmed(true);
-  };
-
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   const renderCurrentPhase = () => {
     switch (phase) {
       case 1:
         return (
-<<<<<<< HEAD
           <div className="ba-phase" key={phase}>
-=======
-          <div className="ba-phase">
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
             <PhaseHeading
               kicker="Step 1 • Terms & Agreement"
               title="Terms & Agreement"
@@ -1091,167 +1165,9 @@ export default function BookAppointment() {
 
       case 2:
         return (
-<<<<<<< HEAD
           <div className="ba-phase" key={phase}>
             <PhaseHeading
               kicker="Step 2 • Appointment For"
-=======
-          <div className="ba-phase">
-            <PhaseHeading
-              kicker="Step 2 • Basic Information"
-              title="Basic Information"
-              description="Confirm your contact details for this appointment. We've prefilled what we have from your profile."
-            />
-
-            {profileLoading && (
-              <div className="ba-profile-loading" role="status">
-                <Loader size={16} className="spinner" />
-                <span>Loading your profile details...</span>
-              </div>
-            )}
-
-            <div className="ba-form-grid">
-              <div className={`ba-field ${errors.basicName ? "has-error" : ""}`}>
-                <label htmlFor="ba-basic-name">
-                  Patient Name <span className="ba-required">*</span>
-                </label>
-                <input
-                  id="ba-basic-name"
-                  type="text"
-                  value={formData.basicInfo.name}
-                  onChange={(event) =>
-                    handleBasicChange("name", event.target.value)
-                  }
-                  placeholder="Enter your full name"
-                  autoComplete="name"
-                  className={errors.basicName ? "ba-input-error" : ""}
-                  aria-invalid={Boolean(errors.basicName)}
-                  aria-describedby={
-                    errors.basicName ? "ba-basic-name-error" : undefined
-                  }
-                />
-                <FieldError
-                  id="ba-basic-name-error"
-                  message={errors.basicName}
-                />
-              </div>
-
-              <div className={`ba-field ${errors.basicAge ? "has-error" : ""}`}>
-                <label htmlFor="ba-basic-age">
-                  Age <span className="ba-required">*</span>
-                </label>
-                <input
-                  id="ba-basic-age"
-                  type="number"
-                  min="1"
-                  max="120"
-                  step="1"
-                  value={formData.basicInfo.age}
-                  onChange={(event) =>
-                    handleBasicChange("age", event.target.value)
-                  }
-                  placeholder="Enter your age"
-                  className={errors.basicAge ? "ba-input-error" : ""}
-                  aria-invalid={Boolean(errors.basicAge)}
-                  aria-describedby={
-                    errors.basicAge ? "ba-basic-age-error" : undefined
-                  }
-                />
-                <FieldError id="ba-basic-age-error" message={errors.basicAge} />
-              </div>
-
-              <div
-                className={`ba-field ${errors.basicGender ? "has-error" : ""}`}
-              >
-                <label htmlFor="ba-basic-gender">
-                  Gender <span className="ba-required">*</span>
-                </label>
-                <select
-                  id="ba-basic-gender"
-                  value={formData.basicInfo.gender}
-                  onChange={(event) =>
-                    handleBasicChange("gender", event.target.value)
-                  }
-                  className={errors.basicGender ? "ba-input-error" : ""}
-                  aria-invalid={Boolean(errors.basicGender)}
-                  aria-describedby={
-                    errors.basicGender ? "ba-basic-gender-error" : undefined
-                  }
-                >
-                  <option value="">Select gender</option>
-                  <option value="male">Male</option>
-                  <option value="female">Female</option>
-                  <option value="other">Other</option>
-                </select>
-                <FieldError
-                  id="ba-basic-gender-error"
-                  message={errors.basicGender}
-                />
-              </div>
-
-              <div
-                className={`ba-field ${errors.basicPhone ? "has-error" : ""}`}
-              >
-                <label htmlFor="ba-basic-phone">
-                  Mobile Number <span className="ba-required">*</span>
-                </label>
-                <input
-                  id="ba-basic-phone"
-                  type="tel"
-                  value={formData.basicInfo.phone}
-                  onChange={(event) =>
-                    handleBasicChange("phone", event.target.value)
-                  }
-                  placeholder="Enter your mobile number"
-                  autoComplete="tel"
-                  className={errors.basicPhone ? "ba-input-error" : ""}
-                  aria-invalid={Boolean(errors.basicPhone)}
-                  aria-describedby={
-                    errors.basicPhone ? "ba-basic-phone-error" : undefined
-                  }
-                />
-                <FieldError
-                  id="ba-basic-phone-error"
-                  message={errors.basicPhone}
-                />
-              </div>
-
-              <div
-                className={`ba-field ba-field-full ${errors.basicEmail ? "has-error" : ""}`}
-              >
-                <label htmlFor="ba-basic-email">
-                  Email Address <span className="ba-required">*</span>
-                </label>
-                <input
-                  id="ba-basic-email"
-                  type="email"
-                  value={formData.basicInfo.email}
-                  onChange={(event) =>
-                    handleBasicChange("email", event.target.value)
-                  }
-                  placeholder="Enter your email address"
-                  autoComplete="email"
-                  className={errors.basicEmail ? "ba-input-error" : ""}
-                  aria-invalid={Boolean(errors.basicEmail)}
-                  aria-describedby={
-                    errors.basicEmail ? "ba-basic-email-error" : undefined
-                  }
-                />
-                <FieldError
-                  id="ba-basic-email-error"
-                  message={errors.basicEmail}
-                />
-              </div>
-            </div>
-          </div>
-        );
-
-      case 3:
-        return (
-          <div className="ba-phase">
-            <PhaseHeading
-              kicker="Step 3 • Appointment For"
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
               title="Who is this appointment for?"
               description="Let us know whether you are booking this consultation for yourself or for someone else."
             />
@@ -1304,53 +1220,7 @@ export default function BookAppointment() {
               </button>
             </div>
 
-<<<<<<< HEAD
             {formData.bookingFor === "someone-else" && (
-=======
-            {formData.bookingFor === "myself" ? (
-              <div className="ba-profile-summary">
-                <div className="ba-profile-summary-header">
-                  <Heart size={18} />
-                  <div>
-                    <h3>Your Profile Information</h3>
-                    <p>
-                      This information is used automatically for your appointment.
-                    </p>
-                  </div>
-                </div>
-                <div className="ba-summary-grid">
-                  <div>
-                    <span>Full Name</span>
-                    <strong>{formData.basicInfo.name || "Not provided"}</strong>
-                  </div>
-                  <div>
-                    <span>Age</span>
-                    <strong>
-                      {formData.basicInfo.age
-                        ? `${formData.basicInfo.age} years`
-                        : "Not provided"}
-                    </strong>
-                  </div>
-                  <div>
-                    <span>Gender</span>
-                    <strong>
-                      {formData.basicInfo.gender
-                        ? capitalize(formData.basicInfo.gender)
-                        : "Not provided"}
-                    </strong>
-                  </div>
-                  <div>
-                    <span>Mobile Number</span>
-                    <strong>{formData.basicInfo.phone || "Not provided"}</strong>
-                  </div>
-                  <div>
-                    <span>Email Address</span>
-                    <strong>{formData.basicInfo.email || "Not provided"}</strong>
-                  </div>
-                </div>
-              </div>
-            ) : (
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
               <div className="ba-recipient-card">
                 <h3>Patient / Recipient Details</h3>
                 <p className="ba-recipient-desc">
@@ -1542,19 +1412,11 @@ export default function BookAppointment() {
           </div>
         );
 
-<<<<<<< HEAD
       case 3:
         return (
           <div className="ba-phase" key={phase}>
             <PhaseHeading
               kicker="Step 3 • Health Concern"
-=======
-      case 4:
-        return (
-          <div className="ba-phase">
-            <PhaseHeading
-              kicker="Step 4 • Health Concern"
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
               title="What is the main reason for your consultation?"
               description="Select one or more options that best describe the reason for today's visit."
             />
@@ -1627,19 +1489,11 @@ export default function BookAppointment() {
           </div>
         );
 
-<<<<<<< HEAD
       case 4:
         return (
           <div className="ba-phase" key={phase}>
             <PhaseHeading
               kicker="Step 4 • Consultation Type"
-=======
-      case 5:
-        return (
-          <div className="ba-phase">
-            <PhaseHeading
-              kicker="Step 5 • Consultation Type"
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
               title="How would you like to consult?"
               description="Choose how you would prefer to consult with your doctor."
             />
@@ -1662,9 +1516,7 @@ export default function BookAppointment() {
                   <label
                     key={option.value}
                     htmlFor={inputId}
-                    className={`ba-consultation-card ${
-                      selected ? "selected" : ""
-                    }`}
+                    className={`ba-consultation-card ${selected ? "selected" : ""}`}
                   >
                     <input
                       id={inputId}
@@ -1672,22 +1524,25 @@ export default function BookAppointment() {
                       name="consultation-type"
                       value={option.value}
                       checked={selected}
-                      onChange={() =>
-                        handleConsultationTypeChange(option.value)
-                      }
+                      onChange={() => handleConsultationTypeChange(option.value)}
                       className="ba-consult-card-input"
                       aria-invalid={Boolean(errors.consultationType)}
                     />
-                    <span className="ba-consultation-icon" aria-hidden="true">
-                      <OptionIcon size={26} />
-                    </span>
+                    <div className="ba-consult-card-img-wrap">
+                      <img
+                        src={option.image}
+                        alt={option.imageAlt}
+                        className="ba-consult-card-img"
+                        loading="lazy"
+                      />
+                      <span className="ba-consult-card-img-icon" aria-hidden="true">
+                        <OptionIcon size={18} />
+                      </span>
+                    </div>
                     <span className="ba-badge">{option.badge}</span>
                     <h3>{option.title}</h3>
                     <p>{option.description}</p>
-                    <span
-                      className="ba-option-check ba-consult-check"
-                      aria-hidden="true"
-                    >
+                    <span className="ba-option-check ba-consult-check" aria-hidden="true">
                       <Check size={13} strokeWidth={3} />
                     </span>
                   </label>
@@ -1713,19 +1568,11 @@ export default function BookAppointment() {
           </div>
         );
 
-<<<<<<< HEAD
       case 5:
         return (
           <div className="ba-phase" key={phase}>
             <PhaseHeading
               kicker="Step 5 • Select Doctor"
-=======
-      case 6:
-        return (
-          <div className="ba-phase">
-            <PhaseHeading
-              kicker="Step 6 • Select Doctor"
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
               title="Choose your doctor"
               description={`Showing available doctors for ${getConsultationLabel(
                 formData.consultationType
@@ -1754,14 +1601,26 @@ export default function BookAppointment() {
             ) : doctors.length === 0 ? (
               <div className="ba-info-box">
                 <p>
-<<<<<<< HEAD
-                  No available doctors match the selected health concern.
-                  Please try a different concern or check again later.
-=======
-                  No doctors are currently available for this consultation type.
-                  Please try another consultation type.
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
+                  {formData.reasons.some((reason) => SPECIALTIES_BY_REASON[reason]?.length)
+                    ? `No doctor for your selected specialty currently offers ${getConsultationLabel(formData.consultationType)}. Go back to Step 4 and choose Video Call, Phone Call, or Clinic Consultation to see the available matching specialists.`
+                    : `No doctors are currently available for ${getConsultationLabel(formData.consultationType)}. Go back to Step 4 and choose another consultation type.`}
                 </p>
+                <button
+                  type="button"
+                  className="ba-retry-btn"
+                  onClick={() => {
+                    setFormData((prev) => ({
+                      ...prev,
+                      doctorId: "",
+                      doctor: null,
+                      appointmentDate: "",
+                      appointmentTime: "",
+                    }));
+                    setPhase(4);
+                  }}
+                >
+                  Change consultation type
+                </button>
               </div>
             ) : (
               <div
@@ -1788,10 +1647,7 @@ export default function BookAppointment() {
                       </span>
                       <div className="ba-doctor-info">
                         <h3>{doctor.name}</h3>
-<<<<<<< HEAD
                         {doctor.isDemo && <span className="ba-demo-badge">Demo profile · sample listing</span>}
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
                         {doctor.specialization && (
                           <p className="ba-specialization">
                             {doctor.specialization}
@@ -1832,22 +1688,57 @@ export default function BookAppointment() {
             )}
 
             <FieldError id="ba-doctor-error" message={errors.doctorId} />
+
+            <PhaseHeading
+              kicker="Appointment time"
+              title="Select date and time"
+              description={`Choose a convenient date and time with ${formData.doctor?.name || "your selected doctor"}.`}
+            />
+            <div className={`ba-field ba-date-field ${errors.appointmentDate ? "has-error" : ""}`}>
+              <label htmlFor="ba-appointment-date">Appointment Date <span className="ba-required">*</span></label>
+              <DatePicker
+                id="ba-appointment-date"
+                value={formData.appointmentDate}
+                onChange={handleDateChange}
+                min={getTodayString()}
+                placeholder="DD/MM/YYYY"
+                ariaLabel="Appointment date"
+                ariaInvalid={Boolean(errors.appointmentDate)}
+                ariaDescribedBy={errors.appointmentDate ? "ba-appointment-date-error" : undefined}
+              />
+              <FieldError id="ba-appointment-date-error" message={errors.appointmentDate} />
+            </div>
+            {!formData.doctorId ? (
+              <div className="ba-info-box"><p>Select a doctor to view available appointment times.</p></div>
+            ) : !formData.appointmentDate ? (
+              <div className="ba-info-box"><p>Select a date to view available time slots.</p></div>
+            ) : slotsLoading ? (
+              <div className="ba-loading" role="status"><Loader size={24} className="spinner" /><p>Loading available time slots...</p></div>
+            ) : slotsError ? (
+              <div className="ba-error" role="alert"><AlertCircle size={18} /><span>{slotsError}</span></div>
+            ) : slots.length === 0 ? (
+              <div id="ba-slots-list" tabIndex={-1} className="ba-info-box"><p>No time slots are available for this date. Please choose another date.</p></div>
+            ) : (
+              <div className={`ba-field ${errors.appointmentTime ? "has-error" : ""}`}>
+                <label id="ba-time-slots-label">Available Time Slots <span className="ba-required">*</span></label>
+                <div id="ba-slots-list" tabIndex={-1} className="ba-slots-grid" role="group" aria-labelledby="ba-time-slots-label" aria-invalid={Boolean(errors.appointmentTime)} aria-describedby={errors.appointmentTime ? "ba-appointment-time-error" : undefined}>
+                  {slots.map((slot, index) => {
+                    const selected = formData.appointmentTime === slot.startTime;
+                    const slotLabel = slot.endTime ? `${slot.startTime} - ${slot.endTime}` : slot.startTime;
+                    return <button key={`${slot.startTime}-${index}`} type="button" className={`ba-slot-btn ${selected ? "selected" : ""}`} disabled={slot.isBooked} onClick={() => handleTimeSelect(slot.startTime)} aria-pressed={selected}>{slotLabel}</button>;
+                  })}
+                </div>
+                <FieldError id="ba-appointment-time-error" message={errors.appointmentTime} />
+              </div>
+            )}
           </div>
         );
 
-<<<<<<< HEAD
       case 6:
         return (
           <div className="ba-phase" key={phase}>
             <PhaseHeading
               kicker="Step 6 • Date & Time"
-=======
-      case 7:
-        return (
-          <div className="ba-phase">
-            <PhaseHeading
-              kicker="Step 7 • Date & Time"
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
               title="Select date and time"
               description={`Choose a convenient date and time with ${
                 formData.doctor?.name || "your selected doctor"
@@ -1865,10 +1756,6 @@ export default function BookAppointment() {
                 value={formData.appointmentDate}
                 onChange={handleDateChange}
                 min={getTodayString()}
-<<<<<<< HEAD
-                disableWeekends
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
                 placeholder="DD/MM/YYYY"
                 ariaLabel="Appointment date"
                 ariaInvalid={Boolean(errors.appointmentDate)}
@@ -1953,11 +1840,7 @@ export default function BookAppointment() {
           </div>
         );
 
-<<<<<<< HEAD
       case 7: {
-=======
-      case 8: {
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
         const isSomeoneElse = formData.bookingFor === "someone-else";
         const recipient = formData.recipient;
         const basic = formData.basicInfo;
@@ -1969,15 +1852,9 @@ export default function BookAppointment() {
         );
 
         return (
-<<<<<<< HEAD
           <div className="ba-phase" key={phase}>
             <PhaseHeading
-              kicker="Step 7 • Review & Confirm"
-=======
-          <div className="ba-phase">
-            <PhaseHeading
-              kicker="Step 8 • Review & Confirm"
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
+              kicker="Step 6 • Review & Confirm"
               title="Review your appointment"
               description="Please check all details before confirming your booking."
             />
@@ -1986,6 +1863,12 @@ export default function BookAppointment() {
               <div className="ba-error" role="alert">
                 <AlertCircle size={18} />
                 <span>{submitError}</span>
+              </div>
+            )}
+            {paymentStatus === "verifying" && (
+              <div className="ba-payment-progress" role="status" aria-live="polite">
+                <Loader size={18} className="spinner" />
+                <span>Payment received. Verifying it securely… Please keep this page open.</span>
               </div>
             )}
 
@@ -2134,28 +2017,46 @@ export default function BookAppointment() {
                 <strong>₹{consultationFee}</strong>
               </div>
               <div className="ba-summary-item ba-total">
-                <span>Total Amount</span>
-                <strong>₹{consultationFee}</strong>
+                <span>{paymentMethod === "razorpay" ? "Pay securely now" : "Total amount due"}</span>
+                <strong>₹{Number(consultationFee).toLocaleString("en-IN")}</strong>
               </div>
-<<<<<<< HEAD
-              <div className="ba-payment-method" aria-label="Payment method">
-                <span className="ba-payment-method-mark" aria-hidden="true">R</span>
-                <span><strong>Razorpay</strong><small>Online payment</small></span>
-                <span className="ba-payment-selected">Selected</span>
+              <fieldset className="ba-payment-options">
+                <legend>Choose payment method</legend>
+                <label className={`ba-payment-method ${paymentMethod === "razorpay" ? "is-selected" : ""}`}>
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value="razorpay"
+                    checked={paymentMethod === "razorpay"}
+                    onChange={() => setPaymentMethod("razorpay")}
+                  />
+                  <span className="ba-payment-method-mark" aria-hidden="true">R</span>
+                  <span><strong>Pay online with Razorpay</strong><small>{razorpayConfigured ? "UPI, cards, net banking and wallets" : "Unavailable until Razorpay test keys are configured"}</small></span>
+                  <span className={`ba-payment-selected ${paymentMethod === "razorpay" ? "is-visible" : ""}`}>
+                    {paymentMethod === "razorpay" ? "Selected" : ""}
+                  </span>
+                </label>
+                <label className={`ba-payment-method ${paymentMethod === "pay_at_clinic" ? "is-selected" : ""}`}>
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value="pay_at_clinic"
+                    checked={paymentMethod === "pay_at_clinic"}
+                    onChange={() => setPaymentMethod("pay_at_clinic")}
+                  />
+                  <span className="ba-payment-method-mark" aria-hidden="true">₹</span>
+                  <span><strong>Pay at clinic</strong><small>Pay the doctor during your visit</small></span>
+                  <span className={`ba-payment-selected ${paymentMethod === "pay_at_clinic" ? "is-visible" : ""}`}>
+                    {paymentMethod === "pay_at_clinic" ? "Selected" : ""}
+                  </span>
+                </label>
+              </fieldset>
+              <div className="ba-payment-security" role="note">
+                <span className="ba-payment-security-icon"><ShieldCheck size={17} /></span>
+                <span><strong>Secure payment</strong><small>Your payment details are handled securely by Razorpay. MediMind AI never stores your card or UPI credentials.</small></span>
               </div>
             </div>
 
-            {paymentConfirmed && (
-              <div className="ba-confirmation-box" role="status">
-                <CheckCircle size={18} />
-                <span>You confirmed you want to proceed. Book the appointment to send your request to the doctor.</span>
-              </div>
-            )}
-
-=======
-            </div>
-
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
             <div className="ba-confirmation-box">
               <CheckCircle size={18} />
               <span>
@@ -2250,10 +2151,53 @@ export default function BookAppointment() {
     );
   }
 
-  const progressPercent = (phase / STEPS.length) * 100;
+  const displayStep = phase === 7 ? STEPS.length : phase;
+  const progressPercent = (displayStep / STEPS.length) * 100;
+  const consultationFee = formData.doctor?.consultationFee ?? 500;
 
   return (
     <div className="ba-container">
+
+      {/* ── Hero Banner ── */}
+      <div className="ba-hero-banner">
+        <img
+          className="ba-hero-banner-img"
+          src="https://images.unsplash.com/photo-1631217868264-e5b90bb7e133?auto=format&fit=crop&w=1400&q=80"
+          alt="Doctor ready for a patient consultation"
+          loading="eager"
+        />
+        <div className="ba-hero-banner-overlay" />
+        <div className="ba-hero-banner-content">
+          <div className="ba-hero-icon"><Calendar size={26} /></div>
+          <div>
+            <p className="ba-hero-eyebrow">MEDIMIND AI</p>
+            <h1 className="ba-hero-title">Book an Appointment</h1>
+            <p className="ba-hero-subtitle">Connect with the right doctor in a few simple steps.</p>
+          </div>
+        </div>
+        <div className="ba-hero-trust-strip">
+          <div className="ba-hero-trust-item">
+            <img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=120&h=120&q=80" alt="Verified doctors" />
+            <span>Verified doctors</span>
+          </div>
+          <div className="ba-hero-trust-divider" />
+          <div className="ba-hero-trust-item">
+            <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=120&h=120&q=80" alt="Video, phone & clinic options" />
+            <span>Video, phone & clinic</span>
+          </div>
+          <div className="ba-hero-trust-divider" />
+          <div className="ba-hero-trust-item">
+            <img src="https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?auto=format&fit=crop&w=120&h=120&q=80" alt="Home visit available" />
+            <span>Home visits available</span>
+          </div>
+          <div className="ba-hero-trust-divider" />
+          <div className="ba-hero-trust-item">
+            <img src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=120&h=120&q=80" alt="Instant confirmation" />
+            <span>Instant confirmation</span>
+          </div>
+        </div>
+      </div>
+
       <div className="ba-progress">
         <div className="ba-stepper" aria-label="Booking progress">
           {STEPS.map((step) => (
@@ -2278,16 +2222,12 @@ export default function BookAppointment() {
           />
         </div>
         <div className="ba-progress-text">
-          Step {phase} of {STEPS.length} • {STEPS[phase - 1].label}
+          Step {displayStep} of {STEPS.length} • {STEPS[displayStep - 1].label}
         </div>
       </div>
 
       <div className="ba-content">
-<<<<<<< HEAD
         {submitError && phase !== 7 && (
-=======
-        {submitError && phase !== 8 && (
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
           <div className="ba-error" role="alert">
             <AlertCircle size={18} />
             <span>{submitError}</span>
@@ -2307,11 +2247,7 @@ export default function BookAppointment() {
             Previous
           </button>
 
-<<<<<<< HEAD
           {phase < 7 ? (
-=======
-          {phase < 8 ? (
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
             <button
               type="button"
               className="ba-btn-next"
@@ -2320,44 +2256,24 @@ export default function BookAppointment() {
               Next
               <ChevronRight size={18} />
             </button>
-<<<<<<< HEAD
-          ) : paymentConfirmed ? (
-              <button
-                type="button"
-                className="ba-btn-next"
-                onClick={handleConfirmBooking}
-                disabled={submitting}
-              >
-                {submitting ? <><Loader size={16} className="spinner" /> Processing...</> : <><CheckCircle size={18} /> Book Appointment</>}
-              </button>
-            ) : (
-              <button type="button" className="ba-btn-next" onClick={handleProceedToPayment}>
-                Proceed to Pay
-                <ChevronRight size={18} />
-              </button>
-            )}
-=======
           ) : (
             <button
               type="button"
               className="ba-btn-next"
               onClick={handleConfirmBooking}
-              disabled={submitting}
+              disabled={submitting || paymentStatus === "verifying"}
             >
               {submitting ? (
-                <>
-                  <Loader size={16} className="spinner" />
-                  Processing...
-                </>
+                <><Loader size={16} className="spinner" /> Processing...</>
+              ) : pendingPaymentAppointment ? (
+                <>Retry Razorpay Payment <ChevronRight size={18} /></>
+              ) : paymentMethod === "razorpay" ? (
+                <>Pay ₹{consultationFee} with Razorpay <ChevronRight size={18} /></>
               ) : (
-                <>
-                  <CheckCircle size={18} />
-                  Confirm Booking
-                </>
+                <>Book and Pay at Clinic <CheckCircle size={18} /></>
               )}
             </button>
           )}
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
         </div>
       </div>
     </div>

@@ -150,6 +150,17 @@ const userSchema = new mongoose.Schema(
       min: 5,
       max: 240
     },
+    serviceSlotSchedules: {
+      type: [{
+        consultationType: { type: String, enum: ["video", "phone", "clinic", "home-visit", "in-person"] },
+        dayOfWeek: { type: Number, min: 0, max: 6 },
+        startTime: String,
+        endTime: String,
+        isConfigured: { type: Boolean, default: true },
+        isBlocked: { type: Boolean, default: false }
+      }],
+      default: []
+    },
     rating: {
       type: Number,
       default: 0,
@@ -164,16 +175,13 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: true
     },
-<<<<<<< HEAD
     isDirectoryListed: {
       type: Boolean,
       default: true
     },
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
     availableServices: {
       type: [String],
-      enum: ["phone", "clinic", "home-visit"],
+      enum: ["video", "phone", "clinic", "home-visit", "in-person"],
       default: ["phone", "clinic"]
     },
     // Verification status

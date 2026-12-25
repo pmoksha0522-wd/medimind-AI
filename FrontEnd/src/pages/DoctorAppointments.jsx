@@ -119,10 +119,13 @@ export default function DoctorAppointments() {
 
     // Search by patient name
     if (searchTerm.trim()) {
-      const term = searchTerm.toLowerCase();
-      filtered = filtered.filter(apt =>
-        apt.patient?.name?.toLowerCase().includes(term)
-      );
+      const term = searchTerm.trim().toLocaleLowerCase().replace(/\s+/g, " ");
+      filtered = filtered.filter((apt) => {
+        const patientNames = [apt.patient?.name, apt.patientDetails?.name]
+          .filter(Boolean)
+          .map((name) => String(name).toLocaleLowerCase().replace(/\s+/g, " "));
+        return patientNames.some((name) => name.includes(term));
+      });
     }
 
     // Filter by date range

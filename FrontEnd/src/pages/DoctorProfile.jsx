@@ -28,7 +28,12 @@ import {
   Languages,
   FileText,
   Briefcase,
-  ShieldCheck
+  ShieldCheck,
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  Copy,
+  Trash2
 } from "lucide-react";
 import "../styles/doctor-profile.css";
 
@@ -343,6 +348,23 @@ export default function DoctorProfile() {
   const [photoFile, setPhotoFile] = useState(null);
   const [photoPreview, setPhotoPreview] = useState(null);
   const [successMessage, setSuccessMessage] = useState("");
+  const [serviceSlotTab, setServiceSlotTab] = useState("video");
+  const [serviceWeek, setServiceWeek] = useState(() => {
+    const now = new Date();
+    const monday = new Date(now);
+    monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+    monday.setHours(0, 0, 0, 0);
+    return monday;
+  });
+  const [serviceSlots, setServiceSlots] = useState({});
+  const [serviceDragging, setServiceDragging] = useState(null);
+  const [serviceEditing, setServiceEditing] = useState(null);
+  const [serviceMessage, setServiceMessage] = useState("");
+  const [serviceTimezone, setServiceTimezone] = useState("Asia/Kolkata");
+  const [calendarNow, setCalendarNow] = useState(new Date());
+  const [copySourceDay, setCopySourceDay] = useState(0);
+  const [editingServiceSlot, setEditingServiceSlot] = useState(null);
+  const initializedServiceSchedules = useRef(new Set());
   const fileInputRef = useRef(null);
 
   const fetchProfile = async () => {
@@ -360,6 +382,33 @@ export default function DoctorProfile() {
       });
       if (response.data?.success && response.data.doctor) {
         setProfile(response.data.doctor);
+        const stored = {};
+        for (const slot of response.data.doctor.serviceSlotSchedules || []) {
+          const date = new Date();
+          const dayOffset = (slot.dayOfWeek - date.getDay() + 7) % 7;
+          date.setDate(date.getDate() + dayOffset);
+          const key = `${slot.consultationType}:${toDateKey(date)}`;
+          stored[key] = [...(stored[key] || []), { startTime: slot.startTime, endTime: slot.endTime, isBlocked: slot.isBlocked }];
+        }
+        setServiceSlots((current) => ({ ...stored, ...current }));
+        if (!(response.data.doctor.serviceSlotSchedules || []).some((slot) => slot.consultationType === serviceSlotTab) && !initializedServiceSchedules.current.has(serviceSlotTab)) {
+          initializedServiceSchedules.current.add(serviceSlotTab);
+          const initial = {};
+          weekDays.forEach((day) => {
+            const weekday = WEEK_DAYS[(day.getDay() + 6) % 7];
+            const working = !response.data.doctor.workingDays?.length || response.data.doctor.workingDays.includes(weekday);
+            const duration = Number(response.data.doctor.consultationDuration) || 30;
+            const mins = (time) => { const [h, m] = String(time || "").split(":").map(Number); return h * 60 + m; };
+            const fmt = (value) => `${String(Math.floor(value / 60)).padStart(2, "0")}:${String(value % 60).padStart(2, "0")}`;
+            const generated = [];
+            if (working) [[response.data.doctor.morningSessionEnabled !== false, response.data.doctor.morningStart || "09:00", response.data.doctor.morningEnd || "12:00"], [response.data.doctor.eveningSessionEnabled !== false, response.data.doctor.eveningStart || "16:00", response.data.doctor.eveningEnd || "20:00"]].forEach(([enabled, start, end]) => {
+              if (!enabled) return;
+              for (let minute = mins(start); minute + duration <= mins(end); minute += duration) generated.push({ startTime: fmt(minute), endTime: fmt(minute + duration), isBlocked: false });
+            });
+            initial[`${serviceSlotTab}:${toDateKey(day)}`] = generated;
+          });
+          setServiceSlots((current) => ({ ...current, ...initial }));
+        }
       } else {
         setLoadError(response.data?.message || "Unable to load doctor profile.");
       }
@@ -373,6 +422,106 @@ export default function DoctorProfile() {
       setLoading(false);
     }
   };
+
+  const serviceTypes = [
+    ["video", "Video Consultation"],
+    ["phone", "Phone Consultation"],
+    ["clinic", "Clinic Consultation"],
+    ["home-visit", "Home Visit Consultation"]
+  ];
+  useEffect(() => {
+    const timer = window.setInterval(() => setCalendarNow(new Date()), 60000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const toDateKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  const weekDays = Array.from({ length: 7 }, (_, index) => {
+    const day = new Date(serviceWeek);
+    day.setDate(serviceWeek.getDate() + index);
+    return day;
+  });
+  const slotsForDay = (date) => {
+    const key = `${serviceSlotTab}:${toDateKey(date)}`;
+    const dayOfWeek = date.getDay();
+    const savedSlots = (profile?.serviceSlotSchedules || []).filter((slot) => slot.consultationType === serviceSlotTab && slot.dayOfWeek === dayOfWeek && slot.isConfigured !== false && slot.startTime && slot.endTime);
+    if (Object.hasOwn(serviceSlots, key)) return serviceSlots[key];
+    if (savedSlots.length || (profile?.serviceSlotSchedules || []).some((slot) => slot.consultationType === serviceSlotTab && slot.dayOfWeek === dayOfWeek && slot.isConfigured !== false)) return savedSlots.map((slot) => ({ startTime: slot.startTime, endTime: slot.endTime, isBlocked: false }));
+    const currentProfile = profile || {};
+    const duration = Number(currentProfile.consultationDuration) || 30;
+    const asMinutes = (time) => { const [h, m] = String(time || "").split(":").map(Number); return h * 60 + m; };
+    const display = (minutes) => `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+    const weekday = WEEK_DAYS[(date.getDay() + 6) % 7];
+    if (currentProfile.workingDays?.length && !currentProfile.workingDays.includes(weekday)) return [];
+    const output = [];
+    [[currentProfile.morningSessionEnabled !== false, currentProfile.morningStart || "09:00", currentProfile.morningEnd || "12:00"], [currentProfile.eveningSessionEnabled !== false, currentProfile.eveningStart || "16:00", currentProfile.eveningEnd || "20:00"]].forEach(([enabled, start, end]) => {
+      if (!enabled) return;
+      for (let minute = asMinutes(start); minute + duration <= asMinutes(end); minute += duration) output.push({ startTime: display(minute), endTime: display(minute + duration), isBlocked: false });
+    });
+    return output;
+  };
+
+  const persistServiceSlots = async (next) => {
+    setServiceSlots(next);
+    setServiceMessage("Saving schedule…");
+    try {
+      const token = localStorage.getItem("token");
+      const entries = weekDays.flatMap((day) => {
+        const dayKey = `${serviceSlotTab}:${toDateKey(day)}`;
+        const daySlots = Object.hasOwn(next, dayKey) ? next[dayKey] : slotsForDay(day);
+        return daySlots.length ? daySlots.map((slot) => ({ date: toDateKey(day), startTime: slot.startTime, endTime: slot.endTime, isBlocked: Boolean(slot.isBlocked) })) : [{ date: toDateKey(day), startTime: "", endTime: "", isBlocked: true }];
+      });
+      const response = await axios.put(`${API_BASE}/api/profile/doctor/service-slots`, { consultationType: serviceSlotTab, timezone: serviceTimezone, slots: entries }, { headers: { Authorization: `Bearer ${token}` } });
+      if (response.data?.success) {
+        setProfile((current) => ({ ...current, serviceSlotSchedules: response.data.slots || [] }));
+        setServiceMessage("Service slots saved and patient booking updated.");
+      }
+      else setServiceMessage("Unable to save service slots.");
+    } catch (error) {
+      setServiceMessage(error.response?.data?.message || "Unable to save service slots.");
+    }
+  };
+
+  const updateDaySlots = (date, updater) => {
+    const key = `${serviceSlotTab}:${toDateKey(date)}`;
+    const next = { ...serviceSlots, [key]: updater(serviceSlots[key] || slotsForDay(date)) };
+    persistServiceSlots(next);
+  };
+
+  const beginCalendarDrag = (event, date) => {
+    if (event.target.closest(".dp-service-event")) return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const minute = Math.max(0, Math.min(23 * 60 + 30, Math.floor(((event.clientY - bounds.top) / bounds.height * 48)) * 30));
+    setServiceDragging({ date, start: minute, current: minute });
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const moveCalendarDrag = (event) => {
+    if (!serviceDragging) return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const minute = Math.max(0, Math.min(23 * 60 + 30, Math.floor(((event.clientY - bounds.top) / bounds.height * 48)) * 30));
+    setServiceDragging((current) => current ? { ...current, current: minute } : null);
+  };
+  const finishCalendarDrag = () => {
+    if (serviceEditing) {
+      const end = Math.max(serviceEditing.start + 30, serviceEditing.current);
+      const display = (minute) => `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
+      updateDaySlots(serviceEditing.date, (slots) => slots.map((slot, index) => index === serviceEditing.index ? { ...slot, ...(serviceEditing.mode === "resize" ? { endTime: display(Math.min(end, 1260)) } : { startTime: display(Math.min(serviceEditing.current, 1260 - (serviceEditing.end - serviceEditing.start))), endTime: display(Math.min(serviceEditing.current + serviceEditing.end - serviceEditing.start, 1260)) }) } : slot));
+      setServiceEditing(null);
+      return;
+    }
+    if (!serviceDragging) return;
+    const start = Math.min(serviceDragging.start, serviceDragging.current);
+    const end = Math.max(serviceDragging.start, serviceDragging.current) + 30;
+    const display = (minute) => `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
+    updateDaySlots(serviceDragging.date, (slots) => [...slots, { startTime: display(start), endTime: display(Math.min(end, 1440)), isBlocked: false }].sort((a, b) => a.startTime.localeCompare(b.startTime)));
+    setServiceDragging(null);
+  };
+
+  const copyServiceDay = (sourceDate) => {
+    const source = slotsForDay(sourceDate);
+    const next = { ...serviceSlots };
+    weekDays.forEach((day) => { if (toDateKey(day) !== toDateKey(sourceDate)) next[`${serviceSlotTab}:${toDateKey(day)}`] = source.map((slot) => ({ ...slot })); });
+    persistServiceSlots(next);
+  };
+  const markDayOff = (date) => updateDaySlots(date, () => []);
 
   useEffect(() => {
     if (!user || user.role !== "doctor") {

@@ -7,13 +7,9 @@
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
-<<<<<<< HEAD
     "seed": "node seed.js",
     "seed:doctors": "node seedDoctors.js",
     "seed:requested-doctors": "node seedRequestedDoctors.js"
-=======
-    "seed": "node seed.js"
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

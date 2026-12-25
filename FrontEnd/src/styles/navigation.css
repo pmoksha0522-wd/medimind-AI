@@ -1,10 +1,6 @@
 /* Navigation Styles */
 .main-navigation {
-<<<<<<< HEAD
   background: linear-gradient(135deg, #103f32 0%, #14705a 100%);
-=======
-  background: linear-gradient(135deg, #1a365d 0%, #2d5a8c 100%);
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
   position: sticky;
   top: 0;
@@ -113,28 +109,6 @@
   flex-shrink: 0;
 }
 
-<<<<<<< HEAD
-.theme-toggle-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 38px;
-  padding: 0 11px;
-  color: rgba(255, 255, 255, 0.88);
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 10px;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
-}
-.theme-toggle-btn:hover { background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.3); }
-.theme-toggle-btn:focus-visible { outline: 2px solid #a7f3d0; outline-offset: 2px; }
-
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 .nav-icon-btn {
   position: relative;
   background: none;
@@ -605,11 +579,6 @@
 }
 
 @media (max-width: 768px) {
-<<<<<<< HEAD
-  .theme-toggle-btn span { display: none; }
-  .theme-toggle-btn { width: 38px; padding: 0; }
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   .nav-container {
     gap: 10px;
     padding: 0 15px;
@@ -693,4 +662,50 @@
   .nav-right {
     gap: 8px;
   }
+}
+
+/* Give Patient Records a distinct icon tile and a clearly separate label. */
+.nav-link-patient-records {
+  gap: 11px;
+  padding-left: 10px;
+}
+
+.nav-link-patient-records .nav-link-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #d7f4e5;
+}
+
+.nav-link-patient-records.active .nav-link-icon {
+  border-color: rgba(24, 168, 137, 0.45);
+  background: rgba(24, 168, 137, 0.2);
+  color: #72e0bd;
+}
+
+.mobile-nav-link-patient-records {
+  gap: 12px;
+}
+
+.mobile-nav-link-patient-records .mobile-nav-link-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border: 1px solid #dcebe3;
+  border-radius: 10px;
+  background: #f0f7f3;
+  color: #14745e;
+}
+
+.mobile-nav-link-patient-records.active .mobile-nav-link-icon {
+  border-color: #b9dfcd;
+  background: #e3f4ea;
+  color: #0f755d;
 }

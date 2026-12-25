@@ -442,6 +442,14 @@ const appointmentSchema = new mongoose.Schema(
       default: 0
     },
 
+    payment: {
+      method: { type: String, enum: ["razorpay", "pay_at_clinic"], default: "razorpay" },
+      orderId: { type: String, default: "" },
+      paymentId: { type: String, default: "" },
+      status: { type: String, enum: ["pending", "created", "paid", "failed"], default: "pending" },
+      paidAt: { type: Date, default: null }
+    },
+
     status: {
       type: String,
       enum: [
@@ -605,7 +613,6 @@ const appointmentSchema = new mongoose.Schema(
 // Appointment indexes
 appointmentSchema.index({ patient: 1, appointmentDate: 1 });
 appointmentSchema.index({ doctor: 1, appointmentDate: 1 });
-<<<<<<< HEAD
 // The database enforces one active appointment per doctor, day, and time,
 // including concurrent booking requests. Cancelled/rejected records release it.
 appointmentSchema.index(
@@ -616,8 +623,6 @@ appointmentSchema.index(
     partialFilterExpression: { status: { $in: ["pending", "confirmed"] } }
   }
 );
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 
 const Appointment =
   mongoose.models.Appointment ||

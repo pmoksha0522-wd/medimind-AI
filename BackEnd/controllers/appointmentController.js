@@ -63,7 +63,6 @@ const CONSULTATION_TYPE_LABELS = {
 
 // Legacy availability types remain supported for the new consultation choices.
 const getAvailabilityConsultationTypes = (consultationType) => {
-  if (consultationType === "video") return ["video", "phone"];
   if (consultationType === "in-person") return ["in-person", "clinic"];
   if (consultationType === "clinic") return ["clinic", "in-person"];
   return [consultationType];
@@ -224,11 +223,7 @@ export const getAvailableDoctors = async (req, res) => {
       sort
     } = req.query;
 
-<<<<<<< HEAD
     const filter = { role: "doctor", isDirectoryListed: { $ne: false } };
-=======
-    const filter = { role: "doctor" };
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
     const availabilityMode =
       typeof availability === "string" ? availability.trim().toLowerCase() : "available";
 
@@ -265,24 +260,22 @@ export const getAvailableDoctors = async (req, res) => {
 
     let doctors = await User.find(filter)
       .select(
-        "name specialization qualifications experience hospitalName clinicAddress consultationFee languages rating bio profilePhoto availableServices isAvailable workingDays availableFrom availableTo morningSessionEnabled morningStart morningEnd eveningSessionEnabled eveningStart eveningEnd consultationDuration"
+        "name specialization qualifications experience hospitalName clinicAddress consultationFee languages rating bio profilePhoto availableServices isAvailable workingDays availableFrom availableTo morningSessionEnabled morningStart morningEnd eveningSessionEnabled eveningStart eveningEnd consultationDuration serviceSlotSchedules"
       )
       .sort(sortOption)
       .lean();
 
-    // Filter by consultation type if needed (only if availableServices is set)
-    // Video Call and In-Person are new booking choices, so all available doctors
-    // can receive them even if their legacy availableServices list predates them.
-    if (
-      consultationType &&
-      doctors.length > 0 &&
-      !["video", "in-person"].includes(consultationType)
-    ) {
+    // Filter by consultation type only when a doctor's services are explicitly
+    // configured. Older profiles without this field remain bookable for every type.
+    if (consultationType && doctors.length > 0) {
+      const compatibleTypes = getAvailabilityConsultationTypes(consultationType);
       doctors = doctors.filter(doc => {
-        if (doc.availableServices && Array.isArray(doc.availableServices)) {
-          return doc.availableServices.includes(consultationType);
-        }
-        return true;
+        const configuredServices = Array.isArray(doc.availableServices) ? doc.availableServices : null;
+        const profileSupportsService = !configuredServices || compatibleTypes.some((type) => configuredServices.includes(type));
+        const calendarSupportsService = Array.isArray(doc.serviceSlotSchedules) && doc.serviceSlotSchedules.some(
+          (slot) => compatibleTypes.includes(slot.consultationType) && slot.isConfigured !== false && slot.startTime && slot.endTime && !slot.isBlocked
+        );
+        return profileSupportsService || calendarSupportsService;
       });
     }
 
@@ -348,53 +341,74 @@ export const getAvailableSlots = async (req, res) => {
       });
     }
 
-    const targetDate = new Date(date);
+    // Parse date-only values in local time so getDay() matches the weekday
+    // the patient selected, independent of the server's UTC offset.
+    const targetDate = /^\d{4}-\d{2}-\d{2}$/.test(String(date))
+      ? new Date(`${date}T00:00:00`)
+      : new Date(date);
     targetDate.setHours(0, 0, 0, 0);
 
-<<<<<<< HEAD
-    if ([0, 6].includes(targetDate.getDay())) {
-      return res.status(200).json({ success: true, slots: [] });
-    }
-
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
     const nextDate = new Date(targetDate);
     nextDate.setDate(nextDate.getDate() + 1);
 
+    const doctor = await User.findOne({ _id: doctorId, role: "doctor" })
+      .select("isAvailable consultationDuration serviceSlotSchedules");
+    if (!doctor || doctor.isAvailable === false) {
+      return res.status(200).json({ success: true, slots: [] });
+    }
     const availabilityTypes = getAvailabilityConsultationTypes(consultationType);
+    const recurring = (doctor.serviceSlotSchedules || []).filter((slot) => availabilityTypes.includes(slot.consultationType) && slot.dayOfWeek === targetDate.getDay());
+    const scheduleConfigured = recurring.some((slot) => slot.isConfigured !== false);
     const availabilityQuery = {
       doctor: doctorId,
-      date: { $gte: targetDate, $lt: nextDate },
-      isAvailable: true
+      date: { $gte: targetDate, $lt: nextDate }
     };
 
-    let availability = await DoctorAvailability.findOne({
-      ...availabilityQuery,
-      consultationType
-    });
+    let availability = null;
+    if (!scheduleConfigured) {
+      availability = await DoctorAvailability.findOne({ ...availabilityQuery, consultationType });
 
-    if (!availability && availabilityTypes.length > 1) {
-      availability = await DoctorAvailability.findOne({
-        ...availabilityQuery,
-        consultationType: { $in: availabilityTypes.slice(1) }
-      });
+      if (!availability && availabilityTypes.length > 1) {
+        availability = await DoctorAvailability.findOne({
+          ...availabilityQuery,
+          consultationType: { $in: availabilityTypes.slice(1) }
+        });
+      }
+
+      if (!availability && availabilityTypes.includes("clinic")) {
+        availability = await DoctorAvailability.findOne({ ...availabilityQuery, consultationType: "clinic" });
+      }
     }
 
-<<<<<<< HEAD
-    const baseSlots = availability
+    if (availability?.isAvailable === false) {
+      return res.status(200).json({ success: true, slots: [] });
+    }
+
+    const generatedSlots = [];
+    if (scheduleConfigured) {
+        const duration = Number(doctor.consultationDuration) || 30;
+        const toMinutes = (value) => Number(value.slice(0, 2)) * 60 + Number(value.slice(3));
+        const formatTime = (minute) => `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
+        for (const slot of recurring) {
+          if (slot.isBlocked) continue;
+          if (!slot.startTime || !slot.endTime || !/^([01]\d|2[0-3]):[0-5]\d$/.test(slot.startTime) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(slot.endTime)) continue;
+          const startMinute = toMinutes(slot.startTime);
+          const endMinute = toMinutes(slot.endTime);
+          for (let minute = startMinute; minute + duration <= endMinute; minute += duration) {
+            generatedSlots.push({ startTime: formatTime(minute), endTime: formatTime(minute + duration), isBooked: false });
+          }
+        }
+    }
+
+    const baseSlots = scheduleConfigured
+      ? generatedSlots
+      : availability
       ? availability.timeSlots.map(slot => ({
           startTime: slot.startTime,
           endTime: slot.endTime,
-          isBooked: Boolean(slot.isBooked)
+          isBooked: false
         }))
-      : [
-        { startTime: "09:00", endTime: "09:30", isBooked: false },
-        { startTime: "10:00", endTime: "10:30", isBooked: false },
-        { startTime: "11:00", endTime: "11:30", isBooked: false },
-        { startTime: "14:00", endTime: "14:30", isBooked: false },
-        { startTime: "15:00", endTime: "15:30", isBooked: false },
-        { startTime: "16:00", endTime: "16:30", isBooked: false }
-      ];
+      : [];
 
     // Appointments also reserve default slots when a doctor has no explicit
     // DoctorAvailability record. Include those bookings in the response too.
@@ -406,44 +420,84 @@ export const getAvailableSlots = async (req, res) => {
     const bookedTimes = new Set(bookedAppointments.map(item => item.appointmentTime));
     const availableSlots = baseSlots.map(slot => ({
       ...slot,
-      isBooked: slot.isBooked || bookedTimes.has(slot.startTime)
+      isBooked: bookedTimes.has(slot.startTime)
     }));
 
     res.status(200).json({
       success: true,
       slots: availableSlots,
       message: availability ? undefined : "Default slots available"
-=======
-    if (!availability) {
-      // Return default time slots if none exist
-      const defaultSlots = [
-        { startTime: "09:00", endTime: "09:30", isBooked: false },
-        { startTime: "10:00", endTime: "10:30", isBooked: false },
-        { startTime: "11:00", endTime: "11:30", isBooked: false },
-        { startTime: "02:00", endTime: "02:30", isBooked: false },
-        { startTime: "03:00", endTime: "03:30", isBooked: false },
-        { startTime: "04:00", endTime: "04:30", isBooked: false }
-      ];
-
-      return res.status(200).json({
-        success: true,
-        slots: defaultSlots,
-        message: "Default slots available"
-      });
-    }
-
-    const availableSlots = availability.timeSlots.filter(slot => !slot.isBooked);
-
-    res.status(200).json({
-      success: true,
-      slots: availableSlots
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
     });
   } catch (error) {
     res.status(500).json({
       success: false,
       message: error.message
     });
+  }
+};
+
+export const getDoctorSchedule = async (req, res) => {
+  try {
+    const doctorId = req.user.id;
+    const { startDate, endDate } = req.query;
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    if (!startDate || !endDate || Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || start > end) {
+      return res.status(400).json({ success: false, message: "A valid schedule date range is required" });
+    }
+    start.setHours(0, 0, 0, 0);
+    end.setHours(23, 59, 59, 999);
+    const [doctor, appointments, availability] = await Promise.all([
+      User.findOne({ _id: doctorId, role: "doctor" }).select("name workingDays isAvailable morningSessionEnabled morningStart morningEnd eveningSessionEnabled eveningStart eveningEnd consultationDuration"),
+      Appointment.find({ doctor: doctorId, appointmentDate: { $gte: start, $lte: end }, status: { $in: ["pending", "confirmed"] } }).select("appointmentDate appointmentTime status patientDetails patient consultationType" ).populate("patient", "name"),
+      DoctorAvailability.find({ doctor: doctorId, date: { $gte: start, $lte: end } })
+    ]);
+    if (!doctor) return res.status(404).json({ success: false, message: "Doctor not found" });
+    res.status(200).json({ success: true, doctor, appointments, availability });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const updateDoctorSchedule = async (req, res) => {
+  try {
+    const doctorId = req.user.id;
+    const { date, blocked, timeSlots } = req.body || {};
+    const targetDate = new Date(date);
+    if (!date || Number.isNaN(targetDate.getTime())) return res.status(400).json({ success: false, message: "A valid schedule date is required" });
+    targetDate.setHours(0, 0, 0, 0);
+    if (![true, false].includes(blocked) || !Array.isArray(timeSlots)) return res.status(400).json({ success: false, message: "Invalid schedule update" });
+    const normalized = timeSlots.map(slot => ({ startTime: String(slot.startTime || ""), endTime: String(slot.endTime || "") }));
+    if (normalized.some(slot => !/^([01]\d|2[0-3]):[0-5]\d$/.test(slot.startTime) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(slot.endTime) || slot.startTime >= slot.endTime)) {
+      return res.status(400).json({ success: false, message: "Schedule contains invalid time slots" });
+    }
+    const appointments = await Appointment.find({ doctor: doctorId, appointmentDate: { $gte: targetDate, $lt: new Date(targetDate.getTime() + 86400000) }, status: { $in: ["pending", "confirmed"] } }).select("appointmentTime");
+    const booked = new Set(appointments.map(item => item.appointmentTime));
+    if (normalized.some((slot, index) => normalized.slice(index + 1).some(other => slot.startTime < other.endTime && slot.endTime > other.startTime))) {
+      return res.status(400).json({ success: false, message: "Time slots cannot overlap" });
+    }
+    if ([...booked].some(time => !normalized.some(slot => slot.startTime === time))) {
+      return res.status(409).json({ success: false, message: "A booked appointment cannot be removed" });
+    }
+    if (blocked && booked.size) return res.status(409).json({ success: false, message: "A day with booked appointments cannot be closed" });
+    if (normalized.some(slot => booked.has(slot.startTime) && slot.endTime !== timeSlots.find(item => item.startTime === slot.startTime)?.endTime)) {
+      return res.status(409).json({ success: false, message: "A booked appointment time cannot be changed" });
+    }
+    const grouped = new Map();
+    for (const item of normalized) {
+      const type = req.body.consultationType || "clinic";
+      if (!grouped.has(type)) grouped.set(type, []);
+      grouped.get(type).push({ ...item, isBooked: booked.has(item.startTime) });
+    }
+    const types = grouped.size ? [...grouped.entries()] : [[req.body.consultationType || "clinic", []]];
+    const results = await Promise.all(types.map(([consultationType, slots]) => DoctorAvailability.findOneAndUpdate(
+      { doctor: doctorId, date: targetDate, consultationType },
+      { $set: { isAvailable: !blocked, timeSlots: slots } },
+      { upsert: true, new: true, runValidators: true }
+    )));
+    res.status(200).json({ success: true, availability: results });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
   }
 };
 
@@ -481,8 +535,11 @@ export const createAppointment = async (req, res) => {
       doctorId,
       consultationFee,
       additionalCharges,
+      paymentMethod,
       termsAccepted
     } = req.body;
+
+    const selectedPaymentMethod = paymentMethod === "pay_at_clinic" ? "pay_at_clinic" : "razorpay";
 
     const termsAgreed = termsAccepted === true || termsAccepted === "true";
     if (!termsAgreed) {
@@ -579,7 +636,7 @@ export const createAppointment = async (req, res) => {
     const savedSymptoms = reasonValidation.symptoms;
 
     // Verify doctor exists
-    const doctor = await User.findOne({ _id: doctorId, role: "doctor" });
+      const doctor = await User.findOne({ _id: doctorId, role: "doctor" });
     if (!doctor) {
       return res.status(404).json({
         success: false,
@@ -588,19 +645,20 @@ export const createAppointment = async (req, res) => {
     }
 
     // Check slot availability before booking
-    const targetDate = new Date(appointmentDate);
+    // Booking forms submit YYYY-MM-DD. Keep the selected calendar day intact
+    // instead of letting UTC parsing shift its weekday in some timezones.
+    const targetDate = /^\d{4}-\d{2}-\d{2}$/.test(String(appointmentDate))
+      ? new Date(`${appointmentDate}T00:00:00`)
+      : new Date(appointmentDate);
     targetDate.setHours(0, 0, 0, 0);
 
-<<<<<<< HEAD
-    if (Number.isNaN(targetDate.getTime()) || [0, 6].includes(targetDate.getDay())) {
+    if (Number.isNaN(targetDate.getTime())) {
       return res.status(400).json({
         success: false,
-        message: "Appointments are available Monday through Friday only"
+        message: "Please select a valid appointment date"
       });
     }
 
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
     const nextDate = new Date(targetDate);
     nextDate.setDate(nextDate.getDate() + 1);
 
@@ -609,22 +667,42 @@ export const createAppointment = async (req, res) => {
       date: { $gte: targetDate, $lt: nextDate }
     };
     const availabilityTypes = getAvailabilityConsultationTypes(consultationType);
+    const recurringSlots = (doctor.serviceSlotSchedules || []).filter((slot) => availabilityTypes.includes(slot.consultationType) && slot.dayOfWeek === targetDate.getDay());
+    const scheduleConfigured = recurringSlots.some((slot) => slot.isConfigured !== false);
+    let availability = null;
 
-    let availability = await DoctorAvailability.findOne({
-      ...availabilityQuery,
-      consultationType
-    });
-
-    if (!availability && availabilityTypes.length > 1) {
-      availability = await DoctorAvailability.findOne({
-        ...availabilityQuery,
-        consultationType: { $in: availabilityTypes.slice(1) }
+    if (scheduleConfigured) {
+      const minuteOfDay = (value) => {
+        const match = /^(\d{2}):(\d{2})$/.exec(String(value || ""));
+        return match ? Number(match[1]) * 60 + Number(match[2]) : NaN;
+      };
+      const appointmentMinute = minuteOfDay(appointmentTime);
+      const duration = Number(doctor.consultationDuration) || 30;
+      const inSession = recurringSlots.some((slot) => {
+        if (slot.isBlocked) return false;
+        const startMinute = minuteOfDay(slot.startTime);
+        const endMinute = minuteOfDay(slot.endTime);
+        return Number.isFinite(startMinute) && Number.isFinite(endMinute) && appointmentMinute >= startMinute && appointmentMinute + duration <= endMinute && (appointmentMinute - startMinute) % duration === 0;
       });
+      if (doctor.isAvailable === false || !Number.isFinite(appointmentMinute) || !inSession) {
+        return res.status(400).json({ success: false, message: "Selected time slot is outside the doctor's saved availability" });
+      }
+    } else {
+      availability = await DoctorAvailability.findOne({ ...availabilityQuery, consultationType });
+      if (!availability && availabilityTypes.length > 1) {
+        availability = await DoctorAvailability.findOne({ ...availabilityQuery, consultationType: { $in: availabilityTypes.slice(1) } });
+      }
+      if (!availability && availabilityTypes.includes("clinic")) {
+        availability = await DoctorAvailability.findOne({ ...availabilityQuery, consultationType: "clinic" });
+      }
     }
 
-    if (availability) {
+    if (!scheduleConfigured && availability) {
+      if (availability.isAvailable === false) {
+        return res.status(400).json({ success: false, message: "The doctor is unavailable on this date" });
+      }
       const timeSlot = availability.timeSlots.find(
-        slot => slot.startTime === appointmentTime && !slot.isBooked
+        slot => slot.startTime === appointmentTime
       );
 
       if (!timeSlot) {
@@ -633,6 +711,11 @@ export const createAppointment = async (req, res) => {
           message: "Selected time slot is not available"
         });
       }
+    } else if (!scheduleConfigured) {
+      return res.status(400).json({
+        success: false,
+        message: "The doctor has not published availability for this service and date"
+      });
     }
 
     // Check for existing appointment at same time
@@ -644,19 +727,15 @@ export const createAppointment = async (req, res) => {
     });
 
     if (existingAppointment) {
-<<<<<<< HEAD
       return res.status(409).json({
-=======
-      return res.status(400).json({
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
         success: false,
         message: "This time slot is already booked"
       });
     }
 
     const appointmentId = generateAppointmentId();
-    const consultationFeeValue = Number(consultationFee) || doctor.consultationFee || 0;
-    const additionalChargesValue = Number(additionalCharges) || 0;
+    const consultationFeeValue = Number(doctor.consultationFee) || 0;
+    const additionalChargesValue = 0;
     const totalAmount = consultationFeeValue + additionalChargesValue;
 
     // Handle uploaded documents
@@ -730,6 +809,7 @@ export const createAppointment = async (req, res) => {
       consultationFee: consultationFeeValue,
       additionalCharges: additionalChargesValue,
       totalAmount,
+      payment: { method: selectedPaymentMethod, status: "pending" },
       status: "pending",
       termsAccepted: true,
       clinicAddress: doctor.clinicAddress || null,
@@ -800,15 +880,12 @@ export const createAppointment = async (req, res) => {
     });
   } catch (error) {
     console.error("Appointment creation error:", error);
-<<<<<<< HEAD
     if (error.code === 11000 && error.keyPattern?.appointmentTime) {
       return res.status(409).json({
         success: false,
         message: "This time slot was just booked. Please select another time."
       });
     }
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
     res.status(500).json({
       success: false,
       message: error.message || "Failed to create appointment"
@@ -902,11 +979,7 @@ export const createAppointmentByDoctor = async (req, res) => {
     });
 
     if (existingAppointment) {
-<<<<<<< HEAD
       return res.status(409).json({
-=======
-      return res.status(400).json({
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
         success: false,
         message: "This time slot is already booked for this doctor"
       });
@@ -960,15 +1033,12 @@ export const createAppointmentByDoctor = async (req, res) => {
     });
   } catch (error) {
     console.error("Appointment creation by doctor error:", error);
-<<<<<<< HEAD
     if (error.code === 11000 && error.keyPattern?.appointmentTime) {
       return res.status(409).json({
         success: false,
         message: "This time slot was just booked. Please select another time."
       });
     }
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
     res.status(500).json({
       success: false,
       message: error.message || "Failed to create appointment"
@@ -1007,19 +1077,26 @@ export const getPatientAppointments = async (req, res) => {
 // Get doctor appointments
 export const getDoctorAppointments = async (req, res) => {
   try {
-    const userId = req.user.id;
     const { status } = req.query;
 
-    // Verify user is a doctor
-    const user = await User.findById(userId);
-    if (user.role !== "doctor") {
+    const userId = req.user?.id || req.user?._id || req.user?.userId || req.user?.sub;
+    const doctorRole = { $regex: /^doctor$/i };
+    let doctor = /^[a-f\d]{24}$/i.test(String(userId || ""))
+      ? await User.findOne({ _id: userId, role: doctorRole })
+      : null;
+    const email = String(req.user?.email || "").trim();
+    if (!doctor && email) {
+      const escapedEmail = email.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      doctor = await User.findOne({ email: { $regex: new RegExp(`^${escapedEmail}$`, "i") }, role: doctorRole });
+    }
+    if (!doctor) {
       return res.status(403).json({
         success: false,
         message: "Only doctors can view their appointments"
       });
     }
 
-    let filter = { doctor: userId };
+    let filter = { doctor: doctor._id };
     if (status) {
       filter.status = status;
     }
@@ -1179,6 +1256,28 @@ export const cancelAppointment = async (req, res) => {
 
     appointment.status = "cancelled";
     const updatedAppointment = await appointment.save();
+
+    // Release a legacy date-specific availability slot when its appointment is
+    // cancelled. Recurring schedules derive booked state from active appointments.
+    const appointmentDate = new Date(appointment.appointmentDate);
+    appointmentDate.setHours(0, 0, 0, 0);
+    const nextDate = new Date(appointmentDate);
+    nextDate.setDate(nextDate.getDate() + 1);
+    const availability = await DoctorAvailability.findOne({
+      doctor: appointment.doctor,
+      date: { $gte: appointmentDate, $lt: nextDate }
+    });
+    if (availability) {
+      const timeSlot = availability.timeSlots.find((slot) =>
+        slot.startTime === appointment.appointmentTime &&
+        (!slot.appointmentId || String(slot.appointmentId) === String(appointment._id))
+      );
+      if (timeSlot) {
+        timeSlot.isBooked = false;
+        timeSlot.appointmentId = undefined;
+        await availability.save();
+      }
+    }
 
     // Create notifications
     const doctorNotification = new Notification({
@@ -1813,7 +1912,6 @@ export const getDoctorAppointmentDashboard = async (req, res) => {
     // Get pending requests
     const pending = appointments.filter(a => a.status === "pending");
 
-<<<<<<< HEAD
     // Keep the doctor's calendar populated with every active booked slot.
     const calendarAppointments = appointments
       .filter(a => ["pending", "confirmed"].includes(a.status))
@@ -1822,8 +1920,6 @@ export const getDoctorAppointmentDashboard = async (req, res) => {
         return dateDifference || String(a.appointmentTime).localeCompare(String(b.appointmentTime));
       });
 
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
     // Get today's appointments
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -1841,10 +1937,7 @@ export const getDoctorAppointmentDashboard = async (req, res) => {
       success: true,
       stats,
       pendingRequests: pending,
-<<<<<<< HEAD
       calendarAppointments,
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
       todayAppointments,
       followUpsNeeded: followUpsNeeded.slice(0, 5),
       totalAppointments: appointments.length

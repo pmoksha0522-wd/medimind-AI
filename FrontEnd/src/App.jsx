@@ -16,46 +16,38 @@ import Reports from "./pages/Reports";
 import Reminders from "./pages/Reminders";
 import Analytics from "./pages/Analytics";
 import Notifications from "./pages/Notifications";
-import Chatbot from "./pages/Chatbot";
 import AIHealthAssistant from "./pages/AIHealthAssistant";
 import HealthAssistant from "./pages/HealthAssistant";
+import AIVoiceAssistant from "./pages/AIVoiceAssistant";
 import ConsultationServices from "./pages/ConsultationServices";
 import BookAppointment from "./pages/BookAppointment";
 import PatientQuestionnaire from "./pages/PatientQuestionnaire";
 import DoctorDetails from "./pages/DoctorDetails";
 import BrowseDoctors from "./pages/BrowseDoctors";
-<<<<<<< HEAD
-=======
 import AppointmentDashboard from "./pages/AppointmentDashboard";
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 import DoctorAppointmentDashboard from "./pages/DoctorAppointmentDashboard";
 import DoctorLayout from "./pages/DoctorLayout";
 import DoctorDashboard from "./pages/DoctorDashboard";
 import DoctorProfile from "./pages/DoctorProfile";
+import DoctorServiceSlots from "./pages/DoctorServiceSlots";
 import DoctorAppointmentsEnhanced from "./pages/DoctorAppointmentsEnhanced";
 import DoctorPatients from "./pages/DoctorPatients";
 import DoctorMedicalReports from "./pages/DoctorMedicalReports";
 import AdminLayout from "./pages/AdminLayout";
 import AdminDashboard from "./pages/AdminDashboard";
+import AdminProfile from "./pages/AdminProfile";
+import AdminPeople from "./pages/AdminPeople";
+import AdminAppointments from "./pages/AdminAppointments";
+import AdminUsers from "./pages/AdminUsers";
+import PathologyLab from "./pages/PathologyLab";
 
 function ProtectedRoute({ allowedRoles = null }) {
   const { user } = useAuth();
-<<<<<<< HEAD
   const role = user?.role ?? null;
-  
   if (!user || typeof user !== "object") {
     return <Navigate to="/login" replace />;
   }
-  
   if (allowedRoles && !allowedRoles.includes(role)) {
-=======
-  
-  if (!user) {
-    return <Navigate to="/login" replace />;
-  }
-  
-  if (allowedRoles && !allowedRoles.includes(user.role)) {
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
     return <Navigate to="/" replace />;
   }
   
@@ -75,11 +67,8 @@ function AuthenticatedLayout() {
 
 function AppRoutes() {
   const { user } = useAuth();
-<<<<<<< HEAD
   const role = user?.role ?? null;
   const isAuthenticated = Boolean(user && typeof user === "object" && role);
-=======
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 
   return (
     <Routes>
@@ -87,11 +76,7 @@ function AppRoutes() {
 
       <Route
         path="/login"
-<<<<<<< HEAD
         element={isAuthenticated ? <Navigate to="/" replace /> : <Login />}
-=======
-        element={user ? <Navigate to="/" replace /> : <Login />}
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
       />
 
       <Route
@@ -101,17 +86,12 @@ function AppRoutes() {
 
       <Route
         path="/signup"
-<<<<<<< HEAD
         element={isAuthenticated ? <Navigate to="/" replace /> : <Signup />}
-=======
-        element={user ? <Navigate to="/" replace /> : <Signup />}
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
       />
 
       {/* Dashboard Route - Main entry point after login */}
       <Route
         path="/"
-<<<<<<< HEAD
         element={isAuthenticated ? <AuthenticatedLayout /> : <Landing />}
       >
         {isAuthenticated && (
@@ -119,15 +99,6 @@ function AppRoutes() {
             role === "patient" ? <PatientDashboard /> :
             role === "doctor" ? <Navigate to="/doctor-dashboard" replace /> :
             role === "admin" ? <Navigate to="/admin-dashboard" replace /> :
-=======
-        element={user ? <AuthenticatedLayout /> : <Landing />}
-      >
-        {user && (
-          <Route index element={
-            user.role === "patient" ? <PatientDashboard /> :
-            user.role === "doctor" ? <Navigate to="/doctor-dashboard" replace /> :
-            user.role === "admin" ? <Navigate to="/admin-dashboard" replace /> :
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
             <Dashboard />
           } />
         )}
@@ -138,21 +109,20 @@ function AppRoutes() {
         <Route element={<AuthenticatedLayout />}>
           {/* Patient Routes */}
           <Route element={<ProtectedRoute allowedRoles={["patient", "admin"]} />}>
+            <Route path="/voice-assistant" element={<AIVoiceAssistant />} />
             <Route path="/prediction" element={<Prediction />} />
             <Route path="/symptoms" element={<Symptoms />} />
             <Route path="/browse-doctors" element={<BrowseDoctors />} />
             <Route path="/consultation-services" element={<ConsultationServices />} />
             <Route path="/book-appointment" element={<BookAppointment />} />
             <Route path="/questionnaire/:appointmentId" element={<PatientQuestionnaire />} />
-<<<<<<< HEAD
-=======
             <Route path="/appointment-dashboard" element={<AppointmentDashboard />} />
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
             <Route path="/analytics" element={<Analytics />} />
+            <Route path="/pathology-lab" element={<PathologyLab />} />
           </Route>
 
           {/* Doctor Routes */}
-          <Route element={<ProtectedRoute allowedRoles={["doctor", "admin"]} />}>
+          <Route element={<ProtectedRoute allowedRoles={["doctor"]} />}>
             <Route element={<DoctorLayout />}>
               <Route path="/doctor-dashboard" element={<DoctorDashboard />} />
               <Route path="/doctor-appointments" element={<DoctorAppointmentsEnhanced />} />
@@ -163,6 +133,7 @@ function AppRoutes() {
               <Route path="/doctor-health-analysis" element={<Dashboard />} />
               <Route path="/doctor-notifications" element={<Notifications />} />
               <Route path="/doctor-profile" element={<DoctorProfile />} />
+              <Route path="/doctor-service-slots" element={<DoctorServiceSlots />} />
             </Route>
           </Route>
 
@@ -170,10 +141,11 @@ function AppRoutes() {
           <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
             <Route element={<AdminLayout />}>
               <Route path="/admin-dashboard" element={<AdminDashboard />} />
-              <Route path="/admin/patients" element={<Dashboard />} />
-              <Route path="/admin/doctors" element={<Dashboard />} />
-              <Route path="/admin/appointments" element={<Dashboard />} />
-              <Route path="/admin/users" element={<Dashboard />} />
+              <Route path="/admin/profile" element={<AdminProfile />} />
+              <Route path="/admin/patients" element={<AdminPeople kind="patients" />} />
+              <Route path="/admin/doctors" element={<AdminPeople kind="doctors" />} />
+              <Route path="/admin/appointments" element={<AdminAppointments />} />
+              <Route path="/admin/users" element={<AdminUsers />} />
               <Route path="/admin/approvals" element={<Dashboard />} />
               <Route path="/admin/reports" element={<Dashboard />} />
               <Route path="/admin/settings" element={<Dashboard />} />
@@ -184,18 +156,10 @@ function AppRoutes() {
           {/* Common Routes for All Roles */}
           <Route path="/appointments" element={<Appointments />} />
           <Route path="/doctor/:doctorId" element={<DoctorDetails />} />
-<<<<<<< HEAD
           <Route path="/profile" element={role === "doctor" ? <DoctorProfile /> : <Profile />} />
           <Route path="/reports" element={<Reports />} />
           <Route path="/reminders" element={<Reminders />} />
           <Route path="/notifications" element={role === "patient" ? <Navigate to="/" replace /> : <Notifications />} />
-=======
-          <Route path="/profile" element={user?.role === "doctor" ? <DoctorProfile /> : <Profile />} />
-          <Route path="/reports" element={<Reports />} />
-          <Route path="/reminders" element={<Reminders />} />
-          <Route path="/notifications" element={user?.role === "patient" ? <Navigate to="/" replace /> : <Notifications />} />
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
-          <Route path="/chatbot" element={<Chatbot />} />
           <Route path="/health-assistant" element={<HealthAssistant />} />
           <Route path="/settings" element={<Profile />} />
         </Route>

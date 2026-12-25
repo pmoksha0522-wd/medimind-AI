@@ -3,15 +3,20 @@ import axios from "axios";
 import {
   Activity,
   AlertCircle,
+  AlertTriangle,
+  ArrowRight,
+  Brain,
   Calendar,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   Clock,
   ClipboardList,
+  Heart,
   Info,
   Loader2,
   Search,
+  ShieldCheck,
   Stethoscope,
   Trash2,
   TrendingUp,
@@ -91,62 +96,97 @@ const analysisFromRecord = (record) => ({
   saved: true
 });
 
+const likelihoodPercent = (likelihood) => {
+  const key = String(likelihood || "").toLowerCase();
+  if (key.startsWith("high")) return 85;
+  if (key.startsWith("moderate")) return 55;
+  if (key.startsWith("low")) return 25;
+  return 40;
+};
+
 function AnalysisContent({ analysis }) {
   const meta = urgencyMeta(analysis.urgency);
+
+  const urgencyConfig = {
+    high:     { bg: "sym-urgency-high",     icon: <AlertTriangle size={22} />, tip: "Seek medical attention soon." },
+    moderate: { bg: "sym-urgency-moderate", icon: <Activity size={22} />,      tip: "Monitor closely and consult a doctor if symptoms worsen." },
+    low:      { bg: "sym-urgency-low",      icon: <ShieldCheck size={22} />,   tip: "Rest and self-care are likely sufficient. Consult a doctor if unsure." },
+  };
+  const uc = urgencyConfig[analysis.urgency] || urgencyConfig.low;
+
   return (
     <div className="sym-analysis-content">
-      <div className="sym-analysis-summary">
-        <div className="sym-analysis-tags">
-          <span className={`mm-badge ${meta.className}`}>{meta.label}</span>
-          {analysis.symptoms?.length > 0 && (
-            <span className="mm-badge mm-badge-blue">
-              {analysis.symptoms.length} symptom
-              {analysis.symptoms.length !== 1 ? "s" : ""}
-            </span>
-          )}
+
+      {/* ── Urgency banner ── */}
+      <div className={`sym-urgency-banner ${uc.bg}`}>
+        <span className="sym-urgency-icon">{uc.icon}</span>
+        <div className="sym-urgency-body">
+          <span className="sym-urgency-label">{meta.label}</span>
+          <p className="sym-urgency-tip">{uc.tip}</p>
+        </div>
+        {analysis.symptoms?.length > 0 && (
+          <span className="sym-urgency-count">
+            {analysis.symptoms.length} symptom{analysis.symptoms.length !== 1 ? "s" : ""}
+          </span>
+        )}
+      </div>
+
+      {/* ── AI summary ── */}
+      <div className="sym-ai-summary">
+        <div className="sym-ai-summary-head">
+          <Brain size={16} />
+          <span>AI Assessment</span>
         </div>
         <p>{analysis.aiPrediction}</p>
       </div>
 
-      {Array.isArray(analysis.possibleConditions) &&
-        analysis.possibleConditions.length > 0 && (
-          <div className="sym-analysis-block">
-            <h4>Possible conditions to discuss</h4>
-            <div className="sym-conditions">
-              {analysis.possibleConditions.map((condition, index) => (
+      {/* ── Possible conditions ── */}
+      {Array.isArray(analysis.possibleConditions) && analysis.possibleConditions.length > 0 && (
+        <div className="sym-analysis-block">
+          <h4><Heart size={14} /> Possible conditions to discuss</h4>
+          <div className="sym-conditions">
+            {analysis.possibleConditions.map((condition, index) => {
+              const pct = likelihoodPercent(condition.likelihood);
+              const barClass = condition.likelihood?.toLowerCase().startsWith("high")
+                ? "sym-bar-high"
+                : condition.likelihood?.toLowerCase().startsWith("moderate")
+                ? "sym-bar-moderate"
+                : "sym-bar-low";
+              return (
                 <div className="sym-condition" key={`${condition.name}-${index}`}>
                   <div className="sym-condition-top">
                     <strong>{condition.name}</strong>
-                    <span
-                      className={`mm-badge ${likelihoodClass(
-                        condition.likelihood
-                      )}`}
-                    >
+                    <span className={`mm-badge ${likelihoodClass(condition.likelihood)}`}>
                       {condition.likelihood} likelihood
                     </span>
                   </div>
+                  <div className="sym-likelihood-bar">
+                    <div className={`sym-likelihood-fill ${barClass}`} style={{ width: `${pct}%` }} />
+                  </div>
                   {condition.note && <p>{condition.note}</p>}
                 </div>
-              ))}
-            </div>
+              );
+            })}
           </div>
-        )}
+        </div>
+      )}
 
-      {Array.isArray(analysis.recommendedActions) &&
-        analysis.recommendedActions.length > 0 && (
-          <div className="sym-analysis-block">
-            <h4>Recommended actions</h4>
-            <ul className="sym-actions-list">
-              {analysis.recommendedActions.map((action, index) => (
-                <li key={index}>
-                  <CheckCircle2 size={15} />
-                  <span>{action}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+      {/* ── Recommended actions ── */}
+      {Array.isArray(analysis.recommendedActions) && analysis.recommendedActions.length > 0 && (
+        <div className="sym-analysis-block">
+          <h4><ArrowRight size={14} /> Recommended actions</h4>
+          <ul className="sym-actions-list">
+            {analysis.recommendedActions.map((action, index) => (
+              <li key={index} className="sym-action-item">
+                <span className="sym-action-num">{index + 1}</span>
+                <span>{action}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
+      {/* ── Disclaimer ── */}
       <p className="sym-analysis-disclaimer">
         <Info size={15} />
         <span>
@@ -395,14 +435,58 @@ export default function Symptoms() {
 
   return (
     <div className="mm-patient-page symptoms-page">
-      <header className="mm-page-header">
-        <div className="mm-page-header-copy">
-          <p className="mm-eyebrow">PATIENT HEALTH</p>
-          <h1 className="mm-page-title">Symptom Checker</h1>
-          <p className="mm-page-subtitle">
-            Record, track, and understand your symptoms over time with a
-            preliminary AI-guided analysis saved to your health history.
-          </p>
+      <header className="sym-hero-banner">
+        <img
+          className="sym-hero-banner-img"
+          src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1400&q=80"
+          alt="Doctor reviewing patient health data on a digital screen"
+          loading="eager"
+        />
+        <div className="sym-hero-banner-overlay" />
+        <div className="sym-hero-banner-content">
+          <div className="sym-hero-icon"><Stethoscope size={28} /></div>
+          <div>
+            <p className="mm-eyebrow sym-eyebrow">PATIENT HEALTH</p>
+            <h1 className="mm-page-title sym-hero-title">Symptom Checker</h1>
+            <p className="sym-hero-subtitle">
+              Record, track, and understand your symptoms over time with a
+              preliminary AI-guided analysis saved to your health history.
+            </p>
+          </div>
+        </div>
+        <div className="sym-steps-strip">
+          <div className="sym-step-item">
+            <img
+              src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?auto=format&fit=crop&w=120&h=120&q=80"
+              alt="Select your symptoms"
+            />
+            <div>
+              <strong>1. Pick Symptoms</strong>
+              <span>Choose what you're feeling</span>
+            </div>
+          </div>
+          <div className="sym-step-divider" />
+          <div className="sym-step-item">
+            <img
+              src="https://images.unsplash.com/photo-1551190822-a9333d879b1f?auto=format&fit=crop&w=120&h=120&q=80"
+              alt="AI analyses your symptoms"
+            />
+            <div>
+              <strong>2. AI Analysis</strong>
+              <span>Get a preliminary overview</span>
+            </div>
+          </div>
+          <div className="sym-step-divider" />
+          <div className="sym-step-item">
+            <img
+              src="https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?auto=format&fit=crop&w=120&h=120&q=80"
+              alt="Save your health record"
+            />
+            <div>
+              <strong>3. Save & Track</strong>
+              <span>Build your health history</span>
+            </div>
+          </div>
         </div>
       </header>
 
@@ -574,17 +658,18 @@ export default function Symptoms() {
         </form>
 
         <aside className="mm-card sym-analysis-panel">
-          <div className="mm-section-heading">
-            <div>
-              <h2>AI Symptom Analysis</h2>
-              <p>Preliminary possibilities and recommended actions.</p>
+          <div className="sym-analysis-panel-header">
+            <div className="sym-analysis-panel-title">
+              <div className="sym-analysis-panel-icon">
+                <Brain size={20} />
+              </div>
+              <div>
+                <h2>AI Symptom Analysis</h2>
+                <p>Preliminary possibilities and recommended actions.</p>
+              </div>
             </div>
             {analysis && (
-              <span
-                className={`mm-badge ${
-                  analysis.saved ? "mm-badge-green" : "mm-badge-blue"
-                }`}
-              >
+              <span className={`mm-badge ${analysis.saved ? "mm-badge-green" : "mm-badge-blue"}`}>
                 {analysis.saved ? "Saved record" : "Preview"}
               </span>
             )}
@@ -593,16 +678,18 @@ export default function Symptoms() {
           {analysis ? (
             <AnalysisContent analysis={analysis} />
           ) : (
-            <div className="mm-empty sym-analysis-empty">
-              <span className="mm-empty-icon">
-                <Stethoscope size={24} />
-              </span>
+            <div className="sym-analysis-empty-state">
+              <div className="sym-empty-illustration">
+                <div className="sym-empty-pulse" />
+                <Stethoscope size={32} />
+              </div>
               <h3>No analysis yet</h3>
-              <p>
-                Select your symptoms, then click <strong>Analyze Symptoms</strong>{" "}
-                for a preliminary overview or <strong>Save Symptom Record</strong>{" "}
-                to store the assessment in your history.
-              </p>
+              <p>Select your symptoms and click <strong>Analyze Symptoms</strong> to get a preliminary AI-guided overview.</p>
+              <div className="sym-empty-hints">
+                <span><CheckCircle2 size={13} /> Pick symptoms from the list</span>
+                <span><Zap size={13} /> Click Analyze Symptoms</span>
+                <span><ClipboardList size={13} /> Save to your health history</span>
+              </div>
             </div>
           )}
         </aside>

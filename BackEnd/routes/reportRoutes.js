@@ -6,6 +6,7 @@ import mongoose from "mongoose";
 import { protect } from "../middleware/authMiddleware.js";
 import upload from "../config/multer.js";
 import MedicalReport from "../models/MedicalReport.js";
+import Appointment from "../models/Appointment.js";
 
 const router = express.Router();
 
@@ -82,12 +83,23 @@ const validateReportDate = (value) => {
   return date;
 };
 
+const getReportAccessQuery = async (user) => {
+  if (user.role !== "doctor") return { patient: user.id };
+  const patientIds = await Appointment.distinct("patient", { doctor: user.id });
+  return { patient: { $in: patientIds } };
+};
+
+const canDoctorAccessReport = async (user, report) => {
+  if (user.role !== "doctor") return String(report.patient) === String(user.id);
+  return Boolean(await Appointment.exists({ doctor: user.id, patient: report.patient }));
+};
+
 // GET: All reports belonging to logged-in user
 router.get("/", protect, async (req, res) => {
   try {
-    const reports = await MedicalReport.find({
-      patient: req.user.id
-    }).sort({ reportDate: -1, createdAt: -1 });
+    const reports = await MedicalReport.find(await getReportAccessQuery(req.user))
+      .populate("patient", "name email")
+      .sort({ reportDate: -1, createdAt: -1 });
 
     res.status(200).json({
       success: true,
@@ -234,12 +246,9 @@ router.get("/:id/file", protect, async (req, res) => {
       });
     }
 
-    const report = await MedicalReport.findOne({
-      _id: req.params.id,
-      patient: req.user.id
-    });
+    const report = await MedicalReport.findById(req.params.id);
 
-    if (!report) {
+    if (!report || !(await canDoctorAccessReport(req.user, report))) {
       return res.status(404).json({
         success: false,
         message: "Report not found."
@@ -276,18 +285,28 @@ router.put("/:id", protect, async (req, res) => {
       });
     }
 
-    const { title, reportType, description, reportDate } = req.body || {};
+    const { title, reportType, description, reportDate, observations } = req.body || {};
 
-    const report = await MedicalReport.findOne({
-      _id: req.params.id,
-      patient: req.user.id
-    });
+    const report = await MedicalReport.findById(req.params.id);
 
-    if (!report) {
+    if (!report || !(await canDoctorAccessReport(req.user, report))) {
       return res.status(404).json({
         success: false,
         message: "Report not found."
       });
+    }
+
+    if (observations !== undefined) {
+      if (req.user.role !== "doctor") {
+        return res.status(403).json({ success: false, message: "Only the assigned doctor can add observations." });
+      }
+      const cleanObservations = typeof observations === "string" ? observations.trim() : "";
+      if (!cleanObservations || cleanObservations.length > 2000) {
+        return res.status(400).json({ success: false, message: "Observations must be between 1 and 2000 characters." });
+      }
+      report.observations = cleanObservations;
+      await report.save();
+      return res.json({ success: true, message: "Observations saved.", report });
     }
 
     if (title !== undefined) {

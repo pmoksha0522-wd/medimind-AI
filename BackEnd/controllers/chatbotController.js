@@ -173,7 +173,7 @@ export const getConversation = async (req, res) => {
 export const sendMessage = async (req, res) => {
   try {
     const { id } = req.params;
-    const { content } = req.body;
+    const { content, language } = req.body;
     const userId = req.user._id;
     const userRole = req.user.role;
 
@@ -236,7 +236,8 @@ export const sendMessage = async (req, res) => {
         // Send to AI service
         const aiResponse = await sendMessageToAI(
           content,
-          conversationMessages
+          conversationMessages,
+          language
         );
 
         if (aiResponse.success) {

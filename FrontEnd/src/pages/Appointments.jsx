@@ -145,7 +145,12 @@ export default function Appointments() {
       });
 
       if (response.data.success) {
-        setAppointments(response.data.appointments || []);
+        const patientAppointments = response.data.appointments || [];
+        // Cancelled appointments should disappear from the patient's active list.
+        // Doctor and admin views keep their existing cancellation history.
+        setAppointments(user?.role === "patient"
+          ? patientAppointments.filter((appointment) => appointment.status !== "cancelled")
+          : patientAppointments);
       }
     } catch (err) {
       setError(err.response?.data?.message || "Failed to load appointments");
@@ -1212,7 +1217,7 @@ export default function Appointments() {
               <div className="apt-card-footer">
                 <button
                   className="apt-btn-view"
-                  onClick={() => navigate(`/appointment/${appointment._id}`)}
+                  onClick={() => navigate("/appointment-dashboard", { state: { appointmentId: appointment._id } })}
                 >
                   View Details
                 </button>

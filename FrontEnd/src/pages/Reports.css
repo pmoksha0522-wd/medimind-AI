@@ -1,8 +1,4 @@
-<<<<<<< HEAD
 /* Medical Reports page — green patient theme */
-=======
-/* Medical Reports page — blue & white patient theme */
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 
 .reports-page .rep-header-actions {
   display: flex;
@@ -31,11 +27,7 @@
 }
 
 .reports-page .rep-dropzone {
-<<<<<<< HEAD
   border: 1.5px dashed #a9cdb4;
-=======
-  border: 1.5px dashed #a9c8e5;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   background: var(--mm-blue-light);
   border-radius: 14px;
   text-align: center;
@@ -47,11 +39,7 @@
 .reports-page .rep-dropzone:hover,
 .reports-page .rep-dropzone:focus-visible {
   border-color: var(--mm-blue);
-<<<<<<< HEAD
   background: #edf5ef;
-=======
-  background: #edf5fd;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .reports-page .rep-dropzone.drag-active {
@@ -67,11 +55,7 @@
   border-radius: 13px;
   background: #ffffff;
   color: var(--mm-blue);
-<<<<<<< HEAD
   border: 1px solid #d6e8db;
-=======
-  border: 1px solid #d5e5f3;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   margin-bottom: 4px;
 }
 
@@ -102,11 +86,7 @@
   gap: 11px;
   margin-top: 14px;
   padding: 11px 13px;
-<<<<<<< HEAD
   border: 1px solid #d6e8db;
-=======
-  border: 1px solid #d5e5f3;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   border-radius: 11px;
   background: #ffffff;
 }
@@ -215,22 +195,14 @@
 .reports-page .rep-category-track {
   height: 8px;
   border-radius: 999px;
-<<<<<<< HEAD
   background: #e8f2eb;
-=======
-  background: #e7f0f8;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   overflow: hidden;
 }
 
 .reports-page .rep-category-fill {
   height: 100%;
   border-radius: 999px;
-<<<<<<< HEAD
   background: linear-gradient(90deg, #11836b, #159d81);
-=======
-  background: linear-gradient(90deg, #1b5f9c, #3a86c8);
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   transition: width 0.3s ease;
 }
 
@@ -248,11 +220,7 @@
   align-items: center;
   gap: 8px;
   padding: 0 12px;
-<<<<<<< HEAD
   border: 1px solid #dce8e1;
-=======
-  border: 1px solid #cfdce9;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   border-radius: 10px;
   background: #ffffff;
   color: var(--mm-muted);
@@ -262,11 +230,7 @@
 
 .reports-page .rep-search:focus-within {
   border-color: var(--mm-blue);
-<<<<<<< HEAD
   box-shadow: 0 0 0 3px rgba(17, 131, 107, 0.12);
-=======
-  box-shadow: 0 0 0 3px rgba(27, 95, 156, 0.12);
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .reports-page .rep-search svg {
@@ -292,11 +256,7 @@
   align-items: center;
   gap: 7px;
   padding: 0 10px;
-<<<<<<< HEAD
   border: 1px solid #dce8e1;
-=======
-  border: 1px solid #cfdce9;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   border-radius: 10px;
   background: #ffffff;
   color: var(--mm-muted);
@@ -305,11 +265,7 @@
 
 .reports-page .rep-filter:focus-within {
   border-color: var(--mm-blue);
-<<<<<<< HEAD
   box-shadow: 0 0 0 3px rgba(17, 131, 107, 0.12);
-=======
-  box-shadow: 0 0 0 3px rgba(27, 95, 156, 0.12);
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .reports-page .rep-filter svg {
@@ -346,11 +302,7 @@
 .reports-page .rep-table thead th {
   padding: 11px 12px;
   text-align: left;
-<<<<<<< HEAD
   background: #f7faf7;
-=======
-  background: #f7fafd;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   border-bottom: 1px solid var(--mm-border);
   color: var(--mm-muted);
   font-size: 11px;
@@ -362,11 +314,7 @@
 
 .reports-page .rep-table tbody td {
   padding: 14px 12px;
-<<<<<<< HEAD
   border-bottom: 1px solid #edf3ee;
-=======
-  border-bottom: 1px solid #edf3f8;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   color: var(--mm-body);
   font-size: 12.5px;
   line-height: 1.45;
@@ -378,11 +326,7 @@
 }
 
 .reports-page .rep-row-editing td {
-<<<<<<< HEAD
   background: #f8fbf8;
-=======
-  background: #f8fbff;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .reports-page .rep-name-cell {
@@ -478,11 +422,7 @@
 
 .reports-page .rep-edit-row td {
   padding: 0 12px 14px;
-<<<<<<< HEAD
   background: #f8fbf8;
-=======
-  background: #f8fbff;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .reports-page .rep-edit-panel {
@@ -610,11 +550,7 @@
   }
 
   .reports-page .rep-row-editing {
-<<<<<<< HEAD
     background: #f8fbf8;
-=======
-    background: #f8fbff;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   }
 
   .reports-page .rep-name-text small {

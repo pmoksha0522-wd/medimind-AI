@@ -59,6 +59,36 @@ export const detectEmergencyKeywords = (text) => {
   return EMERGENCY_KEYWORDS.some(keyword => lowerText.includes(keyword));
 };
 
+const createOfflineHealthResponse = (userMessage) => {
+  const text = String(userMessage || "").toLowerCase();
+  const unavailable = "The live AI service is unavailable right now. This offline guide can share general information, but it cannot diagnose or prescribe.\n\n";
+  let guidance;
+
+  if (detectEmergencyKeywords(text)) {
+    guidance = "Your message may describe an urgent situation. Contact emergency services now (India: 112 or 108), or ask someone nearby to call. Do not wait for an AI reply.";
+  } else if (/\b(hello|hi|hey|good morning|good evening)\b/.test(text)) {
+    guidance = "Hello. I can share general health education and help you think through what information to discuss with a clinician. What would you like to know?";
+  } else if (/\b(medicin|medicine|medication|tablet|pill|dose|dosage|prescrib)\b/.test(text)) {
+    guidance = "For medicine choice, dose, or changes to a prescribed treatment, please contact a qualified clinician or pharmacist. Do not start, stop, or change a medicine based on this chat.";
+  } else if (/\b(report|test result|cbc|blood test|lab result|scan result)\b/.test(text)) {
+    guidance = "Lab and scan results need to be interpreted with your symptoms, history, and the report’s reference ranges. Please discuss the full report with your clinician. If you share a value, include its unit and reference range; I can explain general terminology, not diagnose.";
+  } else if (/\b(fever|cough|pain|headache|nausea|rash|dizz|symptom|unwell|sick)\b/.test(text)) {
+    guidance = "I can’t determine the cause of symptoms here. Note when they started, how they change, and any measured temperature or other relevant details, then contact a clinician for advice. Seek urgent care for severe, rapidly worsening, or concerning symptoms.";
+  } else if (/\b(sleep|exercise|hydration|water|diet|nutrition|wellness|healthy)\b/.test(text)) {
+    guidance = "General wellbeing is supported by regular sleep, comfortable activity suited to your ability, adequate fluids, and balanced meals. Individual needs vary, so ask a clinician for advice tailored to your health conditions or medicines.";
+  } else {
+    guidance = "I can help with general health topics, but I can’t provide a reliable personalized answer while the live service is unavailable. Please contact a qualified healthcare provider for personal medical guidance. For severe or urgent symptoms, contact emergency services now.";
+  }
+
+  return {
+    success: true,
+    content: `${unavailable}${guidance}`,
+    aiModel: "offline-health-guide",
+    confidence: 0.2,
+    timestamp: new Date()
+  };
+};
+
 /**
  * Initialize AI service with API key from environment
  * @returns {boolean} - True if service is properly configured
@@ -87,7 +117,7 @@ export const initializeAIService = () => {
  * @param {Array} conversationHistory - Array of previous messages for context
  * @returns {Promise<Object>} - AI response with content, model, and confidence
  */
-export const sendMessageToAI = async (userMessage, conversationHistory = []) => {
+export const sendMessageToAI = async (userMessage, conversationHistory = [], language = "") => {
   try {
     // Validate inputs
     if (!userMessage || typeof userMessage !== "string") {
@@ -95,13 +125,11 @@ export const sendMessageToAI = async (userMessage, conversationHistory = []) => 
     }
 
     if (!process.env.AI_API_KEY || !process.env.AI_API_ENDPOINT) {
-      return getFallbackResponse(
-        "AI service temporarily unavailable. Please try again later or consult a healthcare provider."
-      );
+      return createOfflineHealthResponse(userMessage);
     }
 
     // Build request with conversation context
-    const messages = buildContextMessages(userMessage, conversationHistory);
+    const messages = buildContextMessages(userMessage, conversationHistory, language);
 
     // Make API call with timeout
     const response = await callAIAPI(messages);
@@ -119,22 +147,8 @@ export const sendMessageToAI = async (userMessage, conversationHistory = []) => 
   } catch (error) {
     console.error("AI Service Error:", error.message);
 
-    // Return fallback response on error
-    if (error.code === "TIMEOUT" || error.message.includes("timeout")) {
-      return getFallbackResponse(
-        "Response timeout. Please try again or consult a healthcare provider directly."
-      );
-    }
-
-    if (error.message.includes("API")) {
-      return getFallbackResponse(
-        "Unable to process your request. Please try again later."
-      );
-    }
-
-    return getFallbackResponse(
-      "An error occurred. Please try again or consult a healthcare provider."
-    );
+    // Keep the conversation usable when the provider is rate-limited or unavailable.
+    return createOfflineHealthResponse(userMessage);
   }
 };
 
@@ -145,13 +159,22 @@ export const sendMessageToAI = async (userMessage, conversationHistory = []) => 
  * @param {Array} history - Previous conversation messages
  * @returns {Array} - Formatted messages for API
  */
-const buildContextMessages = (userMessage, history = []) => {
+const buildContextMessages = (userMessage, history = [], language = "") => {
   const messages = [
     {
       role: "system",
       content: MEDICAL_SAFETY_SYSTEM_PROMPT
     }
   ];
+
+  const languageInstructions = {
+    en: "Respond in English.",
+    hi: "Respond in Hindi (हिंदी). Use clear, simple Hindi.",
+    gu: "Respond in Gujarati (ગુજરાતી). Use clear, simple Gujarati."
+  };
+  if (languageInstructions[language]) {
+    messages.push({ role: "system", content: `The patient selected a language for this voice conversation. ${languageInstructions[language]} Keep all medical safety guidance and the emergency recommendation appropriate to India (call 112 or 108 for immediate ambulance assistance).` });
+  }
 
   // Add recent conversation history (limit to last 10 messages for context)
   const recentHistory = history.slice(-10).map(msg => ({
@@ -245,25 +268,6 @@ const validateAIResponse = (response) => {
     content: content.trim(),
     aiModel: response.model || process.env.AI_MODEL,
     confidence: response.confidence || 0.85
-  };
-};
-
-/**
- * Get fallback response when AI service is unavailable
- * @param {string} message - Fallback message
- * @returns {Object} - Fallback response object
- */
-const getFallbackResponse = (message = "") => {
-  const defaultFallback =
-    "I'm having trouble connecting to the AI service right now. " +
-    "For health concerns, please consult a healthcare provider directly or contact emergency services if needed.";
-
-  return {
-    success: false,
-    content: message || defaultFallback,
-    aiModel: "fallback",
-    confidence: 0,
-    timestamp: new Date()
   };
 };
 

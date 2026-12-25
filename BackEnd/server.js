@@ -17,9 +17,9 @@ import predictionRoutes from "./routes/predictionRoutes.js";
 import reportRoutes from "./routes/reportRoutes.js";
 import reminderRoutes from "./routes/reminderRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
-import chatbotRoutes from "./routes/chatbotRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
 import healthAnalysisRoutes from "./routes/healthAnalysisRoutes.js";
+import labRoutes from "./routes/labRoutes.js";
 
 dotenv.config();
 
@@ -74,8 +74,8 @@ app.use("/api/reports", reportRoutes);
 app.use("/api/reminders", reminderRoutes);
 app.use("/api/health-analysis", healthAnalysisRoutes);
 app.use("/api/notifications", notificationRoutes);
-app.use("/api/chatbot", chatbotRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/lab", labRoutes);
 
 const PORT = process.env.PORT || 5000;
 

@@ -1,5 +1,4 @@
 /* =============================================
-<<<<<<< HEAD
    PATIENT PROFILE PAGE - GREEN & WHITE THEME
    ============================================= */
 
@@ -14,22 +13,6 @@
   --pp-body: #36584d;
   --pp-muted: #71847b;
   --pp-border: #dce8e1;
-=======
-   PATIENT PROFILE PAGE - BLUE & WHITE THEME
-   ============================================= */
-
-.patient-profile-page {
-  --pp-navy: #10375c;
-  --pp-blue: #1b5f9c;
-  --pp-blue-dark: #124a7d;
-  --pp-blue-soft: #eaf3fc;
-  --pp-teal: #0e8175;
-  --pp-teal-soft: #e7f6f3;
-  --pp-text: #102a43;
-  --pp-body: #304a63;
-  --pp-muted: #5b7186;
-  --pp-border: #dce8f2;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   --pp-success: #12724f;
   --pp-success-bg: #eaf8f1;
   --pp-danger: #b42318;
@@ -73,11 +56,7 @@
 
 .pp-header-section h1 {
   margin: 0;
-<<<<<<< HEAD
   color: #18352d;
-=======
-  color: #102a43;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   font-family: "Plus Jakarta Sans", sans-serif;
   font-size: 32px;
   font-weight: 800;
@@ -103,15 +82,9 @@
   padding: 28px 30px;
   border-radius: 18px;
   color: #ffffff;
-<<<<<<< HEAD
   background: radial-gradient(circle at 92% 0%, rgba(114, 220, 170, 0.24), transparent 36%),
     linear-gradient(125deg, #103f32 0%, #14705a 55%, #27916f 100%);
   box-shadow: 0 16px 36px rgba(16, 63, 50, 0.18);
-=======
-  background: radial-gradient(circle at 92% 0%, rgba(104, 206, 255, 0.24), transparent 36%),
-    linear-gradient(125deg, #0b3157 0%, #14578f 55%, #1b74b0 100%);
-  box-shadow: 0 16px 36px rgba(11, 49, 87, 0.18);
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .pp-profile-card::before {
@@ -164,11 +137,7 @@
   height: 100%;
   border-radius: 16px;
   object-fit: cover;
-<<<<<<< HEAD
   background: #e4f0e8;
-=======
-  background: #e8f1f9;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .pp-avatar-fallback {
@@ -285,11 +254,7 @@
   border: none;
   border-radius: 11px;
   background: #ffffff;
-<<<<<<< HEAD
   color: #08624f;
-=======
-  color: #124a7c;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   font-family: inherit;
   font-size: 13.5px;
   font-weight: 700;
@@ -300,11 +265,7 @@
 }
 
 .pp-edit-btn:hover {
-<<<<<<< HEAD
   background: #f2f8f4;
-=======
-  background: #f2f8ff;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   transform: translateY(-1px);
 }
 
@@ -378,11 +339,7 @@
   border: 1px solid var(--pp-border);
   border-radius: 16px;
   background: #ffffff;
-<<<<<<< HEAD
   box-shadow: 0 4px 16px rgba(24, 53, 45, 0.05);
-=======
-  box-shadow: 0 4px 16px rgba(16, 42, 67, 0.05);
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .pp-card-header {
@@ -390,11 +347,7 @@
   align-items: center;
   gap: 12px;
   padding-bottom: 16px;
-<<<<<<< HEAD
   border-bottom: 1px solid #e8efe9;
-=======
-  border-bottom: 1px solid #edf3f8;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .pp-card-icon {
@@ -419,11 +372,7 @@
 
 .pp-card-header h2 {
   margin: 0;
-<<<<<<< HEAD
   color: #184637;
-=======
-  color: #123a5f;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   font-size: 18px;
   font-weight: 700;
   line-height: 1.3;
@@ -461,11 +410,7 @@
   height: 34px;
   flex-shrink: 0;
   border-radius: 10px;
-<<<<<<< HEAD
   background: #f0f6f1;
-=======
-  background: #f1f7fd;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   color: var(--pp-blue);
 }
 
@@ -482,11 +427,7 @@
 .pp-info-label {
   display: block;
   margin-bottom: 4px;
-<<<<<<< HEAD
   color: #71847b;
-=======
-  color: #6a8196;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   font-size: 11px;
   font-weight: 700;
   line-height: 1.4;
@@ -496,11 +437,7 @@
 
 .pp-info-value {
   margin: 0;
-<<<<<<< HEAD
   color: #244b3b;
-=======
-  color: #173a5c;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   font-size: 14px;
   font-weight: 600;
   line-height: 1.55;
@@ -509,11 +446,7 @@
 }
 
 .pp-info-value.pp-empty {
-<<<<<<< HEAD
   color: #91a398;
-=======
-  color: #8aa0b3;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   font-weight: 500;
   font-style: italic;
 }
@@ -550,22 +483,13 @@
   gap: 16px;
   flex-shrink: 0;
   padding: 20px 24px;
-<<<<<<< HEAD
   border-bottom: 1px solid #e6eee8;
   background: #fbfdfb;
-=======
-  border-bottom: 1px solid #e7eff6;
-  background: #fbfdff;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .pp-modal-header h2 {
   margin: 0;
-<<<<<<< HEAD
   color: #184637;
-=======
-  color: #123a5f;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   font-size: 20px;
   font-weight: 700;
   line-height: 1.3;
@@ -585,28 +509,16 @@
   width: 36px;
   height: 36px;
   flex-shrink: 0;
-<<<<<<< HEAD
   border: 1px solid #dce8e1;
   border-radius: 10px;
   background: #ffffff;
   color: #4e685b;
-=======
-  border: 1px solid #dbe7f1;
-  border-radius: 10px;
-  background: #ffffff;
-  color: #4e6579;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   cursor: pointer;
 }
 
 .pp-modal-close:hover:not(:disabled) {
-<<<<<<< HEAD
   background: #edf5ef;
   color: #24523f;
-=======
-  background: #eef5fb;
-  color: #173f65;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .pp-modal-close:disabled {
@@ -660,11 +572,7 @@
   flex-direction: column;
   gap: 16px;
   padding-bottom: 22px;
-<<<<<<< HEAD
   border-bottom: 1px solid #e8efe9;
-=======
-  border-bottom: 1px solid #edf3f8;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .pp-form-section:last-child {
@@ -700,11 +608,7 @@
 
 .pp-form-section-header h3 {
   margin: 0;
-<<<<<<< HEAD
   color: #214b3b;
-=======
-  color: #14395c;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   font-size: 16px;
   font-weight: 700;
   line-height: 1.35;
@@ -723,15 +627,9 @@
   align-items: center;
   gap: 18px;
   padding: 16px;
-<<<<<<< HEAD
   border: 1px solid #dfeae2;
   border-radius: 14px;
   background: #f7faf7;
-=======
-  border: 1px solid #dfeaf4;
-  border-radius: 14px;
-  background: #f8fbfe;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .pp-photo-preview {
@@ -744,19 +642,11 @@
   overflow: hidden;
   border-radius: 16px;
   border: 3px solid #ffffff;
-<<<<<<< HEAD
   background: #e4f0e8;
   color: #11836b;
   font-size: 24px;
   font-weight: 800;
   box-shadow: 0 0 0 1px #dce8e1, 0 6px 14px rgba(24, 53, 45, 0.1);
-=======
-  background: #e8f1f9;
-  color: #1b5689;
-  font-size: 24px;
-  font-weight: 800;
-  box-shadow: 0 0 0 1px #d7e5f1, 0 6px 14px rgba(16, 42, 67, 0.1);
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .pp-photo-preview img {
@@ -795,17 +685,10 @@
   justify-content: center;
   gap: 7px;
   padding: 9px 14px;
-<<<<<<< HEAD
   border: 1px solid #b9d8c5;
   border-radius: 9px;
   background: #ffffff;
   color: #08624f;
-=======
-  border: 1px solid #b9d4ea;
-  border-radius: 9px;
-  background: #ffffff;
-  color: #124a7d;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   font-size: 13px;
   font-weight: 700;
   line-height: 1.4;
@@ -814,11 +697,7 @@
 }
 
 .pp-upload-btn:hover {
-<<<<<<< HEAD
   background: #eef6f0;
-=======
-  background: #eef6fd;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .pp-file-input {
@@ -834,11 +713,7 @@
 }
 
 .pp-upload-btn:focus-within {
-<<<<<<< HEAD
   outline: 3px solid rgba(17, 131, 107, 0.22);
-=======
-  outline: 3px solid rgba(27, 95, 156, 0.22);
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   outline-offset: 2px;
 }
 
@@ -858,11 +733,7 @@
 }
 
 .pp-photo-name {
-<<<<<<< HEAD
   color: #71847b;
-=======
-  color: #5b7186;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   font-size: 12px;
   overflow-wrap: anywhere;
 }
@@ -887,11 +758,7 @@
 
 .pp-field-label {
   display: block;
-<<<<<<< HEAD
   color: #365b49;
-=======
-  color: #244761;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   font-size: 12.5px;
   font-weight: 700;
   line-height: 1.4;
@@ -905,17 +772,10 @@
 .pp-input {
   width: 100%;
   padding: 10px 12px;
-<<<<<<< HEAD
   border: 1px solid #d6e5d9;
   border-radius: 9px;
   background: #ffffff;
   color: #244b3b;
-=======
-  border: 1px solid #d6e4f0;
-  border-radius: 9px;
-  background: #ffffff;
-  color: #173a5c;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   font-family: inherit;
   font-size: 13.5px;
   line-height: 1.45;
@@ -923,21 +783,13 @@
 }
 
 .pp-input::placeholder {
-<<<<<<< HEAD
   color: #9bac9f;
-=======
-  color: #9aaebe;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .pp-input:focus {
   outline: none;
   border-color: var(--pp-blue);
-<<<<<<< HEAD
   box-shadow: 0 0 0 3px rgba(17, 131, 107, 0.12);
-=======
-  box-shadow: 0 0 0 3px rgba(27, 95, 156, 0.12);
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .pp-select {
@@ -965,11 +817,7 @@
 }
 
 .pp-field-hint {
-<<<<<<< HEAD
   color: #71847b;
-=======
-  color: #6b8094;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   font-size: 12px;
   line-height: 1.4;
 }
@@ -990,13 +838,8 @@
   gap: 10px;
   flex-shrink: 0;
   padding: 16px 24px;
-<<<<<<< HEAD
   border-top: 1px solid #e6eee8;
   background: #fbfdfb;
-=======
-  border-top: 1px solid #e7eff6;
-  background: #fbfdff;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .pp-btn {
@@ -1031,7 +874,6 @@
 }
 
 .pp-btn-secondary {
-<<<<<<< HEAD
   border: 1px solid #d1e0d5;
   background: #ffffff;
   color: #456354;
@@ -1043,19 +885,6 @@
 
 .pp-btn:focus-visible {
   outline: 3px solid rgba(17, 131, 107, 0.25);
-=======
-  border: 1px solid #cfdeeb;
-  background: #ffffff;
-  color: #35536d;
-}
-
-.pp-btn-secondary:hover:not(:disabled) {
-  background: #f3f8fc;
-}
-
-.pp-btn:focus-visible {
-  outline: 3px solid rgba(27, 95, 156, 0.25);
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   outline-offset: 2px;
 }
 
@@ -1072,20 +901,12 @@
   border-radius: 18px;
   background: #ffffff;
   text-align: center;
-<<<<<<< HEAD
   box-shadow: 0 4px 16px rgba(24, 53, 45, 0.05);
-=======
-  box-shadow: 0 4px 16px rgba(16, 42, 67, 0.05);
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
 }
 
 .pp-state-card h2 {
   margin: 4px 0 0;
-<<<<<<< HEAD
   color: #184637;
-=======
-  color: #123a5f;
->>>>>>> e6ed9c7446f105a52a8b28c3a0213da16979ccf7
   font-size: 20px;
   font-weight: 700;
 }
